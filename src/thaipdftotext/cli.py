@@ -19,6 +19,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("pdf", type=Path, help="Path to input PDF file.")
     parser.add_argument("-o", "--output", type=Path, help="Write plain text output to this file instead of stdout.")
     parser.add_argument(
+        "-q",
+        "--quiet",
+        action="store_true",
+        help="Suppress encoding and anomaly warnings printed to stderr.",
+    )
+    parser.add_argument(
         "--diagnostics-dir",
         type=Path,
         help="Write raw.txt, decoded.txt, pages.jsonl, fonts.json, and summary.json to this directory.",
@@ -31,6 +37,28 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _format_warning(pdf_name: str, page: dict[str, object], warning: str) -> str:
+    prefix = f"warning: {pdf_name}: page {page['pdf_page']}: {warning}"
+    if warning == "unknown_private_use_characters":
+        counts = page["unknown_pua_counts"]
+        if isinstance(counts, dict) and counts:
+            detail = ", ".join(f"{code}: {count}" for code, count in counts.items())
+            return f"{prefix} ({detail})"
+    elif warning == "used_font_without_to_unicode":
+        fonts = page["used_fonts_needing_map_review"]
+        if isinstance(fonts, list) and fonts:
+            return f"{prefix} ({', '.join(str(name) for name in fonts)})"
+    elif warning == "intracluster_space_detected":
+        spaces = page["intracluster_spaces"]
+        if isinstance(spaces, list):
+            return f"{prefix} ({len(spaces)})"
+    elif warning == "content_stream_upward_jump":
+        suspects = page["order_suspects"]
+        if isinstance(suspects, list):
+            return f"{prefix} ({len(suspects)})"
+    return prefix
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -40,6 +68,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     pages, _ = extract_pdf(args.pdf, diagnostics_dir=args.diagnostics_dir)
+
+    if not args.quiet:
+        for page in pages:
+            for warning in page["warnings"]:
+                print(_format_warning(args.pdf.name, page, warning), file=sys.stderr)
 
     rendered_pages = [normalize_thai_text(page["decoded_text"]) for page in pages]
 

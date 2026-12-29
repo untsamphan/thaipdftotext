@@ -14,9 +14,12 @@ Small R&D command-line tool for converting poorly encoded Thai PDFs into plain t
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 
-# Extract plain text to stdout or a file
+# Extract plain text to stdout or a file (warnings go to stderr)
 thaipdftotext input.pdf
 thaipdftotext input.pdf -o output.txt
+
+# Suppress warnings on stderr
+thaipdftotext input.pdf --quiet -o output.txt
 
 # Write full diagnostics (raw.txt, decoded.txt, pages.jsonl, fonts.json, summary.json)
 thaipdftotext input.pdf --diagnostics-dir .tmp/run1
