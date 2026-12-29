@@ -17,6 +17,8 @@ Keep each transformation stage isolated so any defect can be traced to its exact
 
 ## Diagnostic Artifacts
 
+By default, the CLI emits all per-page anomaly warnings to `stderr` while keeping exit code `0` (pass `-q` / `--quiet` to suppress warnings on `stderr`). Fatal errors (such as a missing input PDF) still print to `stderr` and exit `1`.
+
 Passing `--diagnostics-dir` writes five deterministic files:
 
 | File | Contents |
