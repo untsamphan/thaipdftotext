@@ -1,7 +1,7 @@
 ---
 type: Architecture
 title: Staged Conversion Pipeline
-description: Four-stage pipeline keeping raw extraction, PUA decoding, span patches, and Thai normalization strictly separate.
+description: Three-stage pipeline keeping raw extraction, PUA decoding, and Thai normalization strictly separate.
 tags: [architecture, pipeline, pdf, thai]
 status: draft
 generated: { by: agent/gemini-helium, at: "2026-12-29T14:16:00Z" }
@@ -13,8 +13,7 @@ Keep each transformation stage isolated so any defect can be traced to its exact
 
 1. **Extract (`extract.py`)** — Read content stream with `pypdf`, preserve `raw_text`, collect font dictionaries and `ToUnicode` CMaps, and emit anomaly warnings.
 2. **Decode (`decode.py`)** — Translate only documented Windows/Mac Thai PUA glyphs (`PUA_TO_THAI`). Leave unknown PUA codes visible.
-3. **Patch (`patches.py`, optional)** — Apply [checksum-bound span overrides](./checksum-bound-patches.md) for unrecoverable glyphs.
-4. **Normalize (`normalize.py`, optional)** — Apply Thai Unicode normalization (`--normalize`).
+3. **Normalize (`normalize.py`)** — Always apply Thai Unicode normalization.
 
 ## Diagnostic Artifacts
 

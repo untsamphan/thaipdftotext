@@ -9,4 +9,4 @@ Technical know-how for converting poorly encoded Thai PDFs into plain text, dist
 ## Categories
 
 - [Encoding & Layout Pitfalls](./pitfalls/index.md) - Legacy Thai PUA glyphs, `ToUnicode` CMap gaps, broken combining sequences, intracluster spaces, and superscript jumps.
-- [Conversion Pipeline](./pipeline/index.md) - Staged extraction architecture and checksum-bound span override contracts.
+- [Conversion Pipeline](./pipeline/index.md) - Staged extraction, PUA decoding, and Thai normalization architecture.
