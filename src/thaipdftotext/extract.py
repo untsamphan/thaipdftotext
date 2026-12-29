@@ -1,0 +1,245 @@
+"""PDF text extraction with font, ToUnicode CMap, and layout diagnostics."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections import Counter
+from itertools import pairwise
+from pathlib import Path
+from typing import Any
+
+import pypdf
+from pypdf import PdfReader
+
+from thaipdftotext.decode import count_codepoints, decode_glyphs, is_pua
+from thaipdftotext.normalize import find_intracluster_spaces
+
+
+def _write_json(path: Path, value: Any) -> None:
+    path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+
+
+def parse_cmap_source_ranges(cmap: str) -> dict[str, Any]:
+    """Inventory explicit bfchar/bfrange source codes in a ToUnicode CMap."""
+    text = re.sub(r"%[^\r\n]*", "", cmap)
+    ranges: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for kind in ("bfchar", "bfrange"):
+        for block in re.finditer(rf"(\d+)\s+begin{kind}\b(.*?)end{kind}\b", text, re.S):
+            if kind == "bfchar":
+                entries = re.findall(r"<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>", block.group(2))
+                source_pairs = [(entry[0], entry[0]) for entry in entries]
+            else:
+                entries = re.findall(
+                    r"<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<[^>]+>|\[[^\]]*\])",
+                    block.group(2),
+                    re.S,
+                )
+                source_pairs = [(entry[0], entry[1]) for entry in entries]
+                for low, high, destination in entries:
+                    if destination.startswith("[") and len(re.findall(r"<[^>]+>", destination)) != (
+                        int(high, 16) - int(low, 16) + 1
+                    ):
+                        errors.append("bfrange_destination_array_length")
+            if len(entries) != int(block.group(1)):
+                errors.append(f"{kind}_declared_entry_count")
+            for low, high in source_pairs:
+                if len(low) != len(high) or len(low) % 2 or int(high, 16) < int(low, 16):
+                    errors.append("invalid_source_range")
+                    continue
+                ranges.append({"start": low.upper(), "end": high.upper(), "bytes": len(low) // 2})
+    if "usecmap" in text:
+        errors.append("inherited_cmap_not_resolved")
+    if not ranges:
+        errors.append("no_explicit_source_mapping")
+    return {
+        "source_code_ranges": ranges,
+        "source_code_widths": sorted({entry["bytes"] for entry in ranges}),
+        "parse_errors": sorted(set(errors)),
+    }
+
+
+def _collect_fonts(page: Any, inventory: dict[str, Any]) -> list[str]:
+    resources = page.get("/Resources", {})
+    fonts = resources.get("/Font", {})
+    keys: list[str] = []
+    for resource_name, reference in fonts.items():
+        font = reference.get_object()
+        cmap = font.get("/ToUnicode")
+        map_bytes = cmap.get_object().get_data() if cmap is not None else b""
+        descriptor = {
+            "base_font": str(font.get("/BaseFont", "")),
+            "subtype": str(font.get("/Subtype", "")),
+            "encoding": str(font.get("/Encoding", "")),
+            "has_to_unicode": cmap is not None,
+            "to_unicode_sha256": hashlib.sha256(map_bytes).hexdigest() if cmap is not None else None,
+            "to_unicode_cmap": map_bytes.decode("latin-1") if cmap is not None else None,
+        }
+        key = hashlib.sha256(json.dumps(descriptor, sort_keys=True).encode()).hexdigest()
+        if key not in inventory:
+            cmap_summary = parse_cmap_source_ranges(descriptor["to_unicode_cmap"]) if cmap is not None else None
+            inventory[key] = {**descriptor, "cmap_summary": cmap_summary, "resources": [], "pdf_pages": []}
+        entry = inventory[key]
+        if str(resource_name) not in entry["resources"]:
+            entry["resources"].append(str(resource_name))
+        keys.append(key)
+    return sorted(set(keys))
+
+
+def extract_page(page: Any, pdf_page: int, inventory: dict[str, Any]) -> dict[str, Any]:
+    """Extract one PDF page with raw/decoded text, font inventory, and anomaly warnings."""
+    font_keys = _collect_fonts(page, inventory)
+    runs: list[dict[str, Any]] = []
+    operations: Counter[str] = Counter()
+    source_bytes = 0
+    nonempty_show_ops = 0
+    used_fonts_needing_map_review: set[str] = set()
+
+    def before(operator: bytes, operands: Any, cm: Any, tm: Any) -> None:
+        nonlocal source_bytes, nonempty_show_ops
+        if operator not in (b"Tj", b"TJ", b"'", b'"', b"Do"):
+            return
+        operations[operator.decode("ascii")] += 1
+        if operator == b"Do":
+            return
+        strings = operands[0] if operator == b"TJ" else [operands[-1]]
+        has_bytes = False
+        for value in strings:
+            if isinstance(value, (str, bytes)):
+                raw_bytes = (
+                    value.original_bytes
+                    if hasattr(value, "original_bytes")
+                    else bytes(value)
+                    if isinstance(value, bytes)
+                    else value.encode("utf-8")
+                )
+                source_bytes += len(raw_bytes)
+                if raw_bytes:
+                    has_bytes = True
+        if has_bytes:
+            nonempty_show_ops += 1
+
+    def visitor(text: str, cm: Any, tm: Any, font: Any, size: float) -> None:
+        name = str(font.get("/BaseFont", "")) if font is not None else None
+        runs.append(
+            {
+                "raw_text": text,
+                "tm": list(tm),
+                "font_name": name,
+                "font_size": float(size),
+                "has_to_unicode": bool(font is not None and "/ToUnicode" in font),
+            }
+        )
+        if text.strip() and (font is None or "/ToUnicode" not in font):
+            standard_ascii = (
+                font is not None
+                and str(font.get("/Subtype", "")) in ("/Type1", "/TrueType")
+                and str(font.get("/Encoding", "/StandardEncoding"))
+                in ("/WinAnsiEncoding", "/StandardEncoding")
+                and text.isascii()
+            )
+            if not standard_ascii:
+                used_fonts_needing_map_review.add(name or "unknown")
+
+    raw = page.extract_text(visitor_text=visitor, visitor_operand_before=before) or ""
+    decoded = decode_glyphs(raw)
+    unknown_pua = count_codepoints("".join(char for char in decoded if is_pua(char)))
+    spacing_issues = find_intracluster_spaces(decoded)
+
+    warnings: list[str] = []
+    if unknown_pua:
+        warnings.append("unknown_private_use_characters")
+    if "\ufffd" in decoded:
+        warnings.append("replacement_character")
+    if used_fonts_needing_map_review:
+        warnings.append("used_font_without_to_unicode")
+    if not decoded.strip():
+        warnings.append("blank_extracted_page")
+        if nonempty_show_ops:
+            warnings.append("text_operations_without_extracted_text")
+        if operations["Do"]:
+            warnings.append("blank_page_with_xobject")
+    if spacing_issues:
+        warnings.append("intracluster_space_detected")
+
+    positions = [run for run in runs if run["raw_text"].strip()]
+    upward_jumps = [
+        {"from_tm": prev["tm"], "to_tm": curr["tm"]}
+        for prev, curr in pairwise(positions)
+        if curr["tm"][5] - prev["tm"][5] > max(prev["font_size"], curr["font_size"], 1.0) * 1.5
+    ]
+    if upward_jumps:
+        warnings.append("content_stream_upward_jump")
+
+    for key in font_keys:
+        inventory[key]["pdf_pages"].append(pdf_page)
+
+    return {
+        "pdf_page": pdf_page,
+        "raw_text": raw,
+        "decoded_text": decoded,
+        "raw_text_sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+        "decoded_text_sha256": hashlib.sha256(decoded.encode("utf-8")).hexdigest(),
+        "font_keys": font_keys,
+        "unknown_pua_counts": unknown_pua,
+        "intracluster_spaces": spacing_issues,
+        "used_fonts_needing_map_review": sorted(used_fonts_needing_map_review),
+        "order_suspects": upward_jumps,
+        "warnings": warnings,
+        "source_operations": dict(sorted(operations.items())),
+        "source_string_bytes": source_bytes,
+    }
+
+
+def extract_pdf(path: Path, diagnostics_dir: Path | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Extract all pages from a PDF; optionally write full diagnostic artifacts."""
+    pdf_bytes = path.read_bytes()
+    pdf_hash = hashlib.sha256(pdf_bytes).hexdigest()
+    reader = PdfReader(path)
+    inventory: dict[str, Any] = {}
+    pages: list[dict[str, Any]] = []
+    warning_counts: Counter[str] = Counter()
+    unknown_pua_totals: Counter[str] = Counter()
+
+    for number, page in enumerate(reader.pages, 1):
+        data = extract_page(page, number, inventory)
+        pages.append(data)
+        warning_counts.update(data["warnings"])
+        unknown_pua_totals.update(data["unknown_pua_counts"])
+
+    summary: dict[str, Any] = {
+        "schema_version": 1,
+        "input_filename": path.name,
+        "input_sha256": pdf_hash,
+        "input_bytes": len(pdf_bytes),
+        "extractor": "pypdf",
+        "extractor_version": pypdf.__version__,
+        "decode_policy": "documented PUA_TO_THAI only; unknown codes preserved",
+        "pages": len(reader.pages),
+        "fonts": len(inventory),
+        "warning_counts": dict(sorted(warning_counts.items())),
+        "unknown_pua_counts": dict(sorted(unknown_pua_totals.items())),
+    }
+
+    if diagnostics_dir is not None:
+        diagnostics_dir.mkdir(parents=True, exist_ok=True)
+        with (
+            (diagnostics_dir / "pages.jsonl").open("w", encoding="utf-8") as pages_file,
+            (diagnostics_dir / "raw.txt").open("w", encoding="utf-8") as raw_file,
+            (diagnostics_dir / "decoded.txt").open("w", encoding="utf-8") as decoded_file,
+        ):
+            for idx, page_data in enumerate(pages, 1):
+                pages_file.write(
+                    json.dumps(page_data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
+                )
+                if idx > 1:
+                    raw_file.write("\f")
+                    decoded_file.write("\f")
+                raw_file.write(page_data["raw_text"])
+                decoded_file.write(page_data["decoded_text"])
+        _write_json(diagnostics_dir / "fonts.json", inventory)
+        _write_json(diagnostics_dir / "summary.json", summary)
+
+    return pages, summary
