@@ -22,6 +22,7 @@ from thaipdftotext.extract import (
     DEFAULT_RECOVERY_RULES,
     RawTextRun,
     RecoveryAction,
+    _extract_type0_fontfile2_bytes,
     extract_pdf,
     make_macthai_symbol_recovery_rule,
     make_type0_nikhahit_recovery_rule,
@@ -1730,3 +1731,86 @@ def test_type0_nikhahit_rule_wins_over_outline_map_when_both_match(tmp_path: Pat
     assert pages[0]["decoded_text"] == "\u0e4d"
     assert summary["recovery_provenance"]["rules_applied"] == {TYPE0_NIKHAHIT_RULE_ID: 1}
     assert TYPE0_OUTLINE_MAP_RULE_ID not in summary["recovery_provenance"]["rules_applied"]
+
+
+def test_extract_type0_fontfile2_cidtogidmap_default_and_guards() -> None:
+    def _build_type0_dict(
+        *,
+        subtype: str = "/CIDFontType2",
+        cid_to_gid_map: object | None = None,
+        include_cid_to_gid: bool = False,
+        ttf_bytes: bytes = b"TTFDATA",
+    ) -> DictionaryObject:
+        writer = PdfWriter()
+        ff2 = DecodedStreamObject()
+        ff2.set_data(ttf_bytes)
+        fdesc = DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/FontDescriptor"),
+                NameObject("/FontName"): NameObject("/TEST+CID"),
+                NameObject("/FontFile2"): writer._add_object(ff2),
+            }
+        )
+        cid_font = DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject(subtype),
+                NameObject("/BaseFont"): NameObject("/TEST+CID"),
+                NameObject("/FontDescriptor"): writer._add_object(fdesc),
+            }
+        )
+        if include_cid_to_gid:
+            cid_font[NameObject("/CIDToGIDMap")] = cid_to_gid_map  # type: ignore[assignment]
+        return DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type0"),
+                NameObject("/BaseFont"): NameObject("/TEST+CID"),
+                NameObject("/Encoding"): NameObject("/Identity-H"),
+                NameObject("/DescendantFonts"): ArrayObject([writer._add_object(cid_font)]),
+            }
+        )
+
+    # PDF 1.7 §9.7.4.2: omitted /CIDToGIDMap defaults to /Identity on /CIDFontType2.
+    assert _extract_type0_fontfile2_bytes(_build_type0_dict(include_cid_to_gid=False)) == b"TTFDATA"
+
+    # Explicit /Identity (direct and indirect) is accepted.
+    assert (
+        _extract_type0_fontfile2_bytes(
+            _build_type0_dict(include_cid_to_gid=True, cid_to_gid_map=NameObject("/Identity"))
+        )
+        == b"TTFDATA"
+    )
+    indirect_writer = PdfWriter()
+    ff2 = DecodedStreamObject()
+    ff2.set_data(b"INDIRECT")
+    fdesc = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/FontDescriptor"),
+            NameObject("/FontFile2"): indirect_writer._add_object(ff2),
+        }
+    )
+    cid_font = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/CIDFontType2"),
+            NameObject("/CIDToGIDMap"): indirect_writer._add_object(NameObject("/Identity")),
+            NameObject("/FontDescriptor"): indirect_writer._add_object(fdesc),
+        }
+    )
+    type0_indirect = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type0"),
+            NameObject("/DescendantFonts"): ArrayObject([indirect_writer._add_object(cid_font)]),
+        }
+    )
+    assert _extract_type0_fontfile2_bytes(type0_indirect) == b"INDIRECT"
+
+    # Stream-based /CIDToGIDMap tables and non-/CIDFontType2 descendants are rejected.
+    map_stream = DecodedStreamObject()
+    map_stream.set_data(b"\x00\x00\x00\x01")
+    assert (
+        _extract_type0_fontfile2_bytes(_build_type0_dict(include_cid_to_gid=True, cid_to_gid_map=map_stream)) is None
+    )
+    assert _extract_type0_fontfile2_bytes(_build_type0_dict(subtype="/CIDFontType0", include_cid_to_gid=False)) is None

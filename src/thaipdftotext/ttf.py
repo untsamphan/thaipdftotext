@@ -225,7 +225,11 @@ def _raw_ttf_glyf_sha256(ttf_bytes: bytes, gid: int) -> str | None:
 
 
 def _extract_type0_fontfile2_bytes(font_dict: dict[str, Any]) -> bytes | None:
-    """Return embedded /FontFile2 TTF bytes for a /Type0 font using /CIDToGIDMap /Identity."""
+    """Return embedded /FontFile2 TTF bytes for a /Type0 /CIDFontType2 font with identity CID-to-GID mapping.
+
+    Per PDF 1.7 §9.7.4.2 (Table 117), an omitted /CIDToGIDMap defaults to /Identity.
+    Stream-based /CIDToGIDMap tables are not yet decoded and return None.
+    """
     descendants = font_dict.get("/DescendantFonts")
     desc_list = (
         descendants.get_object() if descendants is not None and hasattr(descendants, "get_object") else descendants
@@ -233,8 +237,13 @@ def _extract_type0_fontfile2_bytes(font_dict: dict[str, Any]) -> bytes | None:
     if not isinstance(desc_list, list) or not desc_list:
         return None
     dfont = _resolve_dict(desc_list[0])
-    if dfont is None or str(dfont.get("/CIDToGIDMap", "")) != "/Identity":
+    if dfont is None or str(dfont.get("/Subtype", "")) != "/CIDFontType2":
         return None
+    cid_to_gid = dfont.get("/CIDToGIDMap")
+    if cid_to_gid is not None:
+        cid_to_gid_obj = cid_to_gid.get_object() if hasattr(cid_to_gid, "get_object") else cid_to_gid
+        if str(cid_to_gid_obj) != "/Identity":
+            return None
     fdesc = _resolve_dict(dfont.get("/FontDescriptor"))
     if fdesc is None:
         return None
