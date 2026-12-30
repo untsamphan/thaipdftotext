@@ -20,5 +20,7 @@ sources:
 - **Inspect embedded font outlines (CID → Unicode → GID)** whenever a character renders oddly or appears in the PUA. Compare it against standard glyphs in the same font before proposing a global rule.
 - **Allow standard ASCII exceptions.** Single-byte `/Type1` or `/TrueType` fonts with `/WinAnsiEncoding` or `/StandardEncoding` can decode plain ASCII without a `/ToUnicode` stream. Flag all other unmapped fonts for review.
 - **Deduplicate font inventories by content hash**, including the raw `ToUnicode` CMap bytes, so identical font subsets across hundreds of pages are stored once.
+- **Collect fonts recursively inside `/Form` XObjects.** Some PDFs (e.g., `Satipattan.pdf`, which jumped from `0` to `24` fonts) place fonts only inside nested Form XObject `/Resources`. Guard recursion with per-page visited `IndirectObject` references `(idnum, generation)`.
+- **Inventory explicit `U+FFFD` destinations in `ToUnicode` CMaps.** `parse_cmap_source_ranges` records `fffd_source_codes` across `bfchar`, `bfrange` array form, and `bfrange` range form—including multi-code-unit UTF-16BE destinations such as `<0E01FFFD>`—so broken fonts can be audited without manually scanning raw CMaps.
 
 [^thaipitaka-pdf-audit]: MBU PDF Extraction and Database Comparison (`thaipitaka`)

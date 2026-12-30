@@ -11,7 +11,7 @@ generated: { by: agent/gemini-helium, at: "2026-12-29T14:16:00Z" }
 
 Keep each transformation stage isolated so any defect can be traced to its exact origin (font encoding vs. extractor vs. normalizer):
 
-1. **Extract (`extract.py`)** — Read content stream with `pypdf`, preserve `raw_text`, collect font dictionaries and `ToUnicode` CMaps, and emit anomaly warnings.
+1. **Extract (`extract.py`)** — Read content stream with `pypdf`, preserve `raw_text`, recursively collect font dictionaries and `ToUnicode` CMaps (including inside nested `/Form` XObjects with cycle protection), and emit anomaly warnings.
 2. **Decode (`decode.py`)** — Translate only documented Windows/Mac Thai PUA glyphs (`PUA_TO_THAI`). Leave unknown PUA codes visible.
 3. **Normalize (`normalize.py`)** — Always apply Thai Unicode normalization.
 
@@ -25,6 +25,6 @@ Passing `--diagnostics-dir` writes five deterministic files:
 | --- | --- |
 | `raw.txt` | Unmodified `pypdf` output separated by `\f`. |
 | `decoded.txt` | Output after `PUA_TO_THAI` decoding only. |
-| `pages.jsonl` | Per-page hashes, warnings, unknown PUA counts, intracluster space matches, and upward-jump suspects. |
-| `fonts.json` | Deduplicated font inventory with raw `ToUnicode` CMaps and parsed `bfchar`/`bfrange` summaries. |
-| `summary.json` | Input PDF SHA-256, extractor version, page/font counts, and aggregated warning totals. |
+| `pages.jsonl` | Per-page hashes, warnings, unknown PUA counts, `leaked_glyph_name_count`, `symbol_mapped_char_count`, intracluster space matches, and upward-jump suspects. |
+| `fonts.json` | Deduplicated font inventory (including Form XObject fonts) with raw `ToUnicode` CMaps and parsed `bfchar`/`bfrange` summaries (including `fffd_source_codes`). |
+| `summary.json` | Input PDF SHA-256, extractor version, page/font counts, aggregated warning totals, `leaked_glyph_name_count`, and `symbol_mapped_char_count`. |

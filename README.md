@@ -25,6 +25,16 @@ thaipdftotext input.pdf --quiet -o output.txt
 thaipdftotext input.pdf --diagnostics-dir .tmp/run1
 ```
 
+## Diagnostics
+
+`thaipdftotext` recursively collects fonts from both page `/Resources` and nested `/Form` XObjects (with cycle protection), inventories `U+FFFD` destination source codes in `ToUnicode` CMaps (`fffd_source_codes` in `fonts.json`), and emits per-page anomaly warnings on `stderr` (and in `pages.jsonl`/`summary.json`):
+
+- `unknown_private_use_characters` — unmapped PUA code points preserved verbatim.
+- `replacement_character` — `U+FFFD` characters in extracted text.
+- `leaked_glyph_name` — leaked PostScript/AGL glyph-name tokens (`/afii...;`, `/f7xx;`).
+- `symbol_mapped_text_suspected` — high density of Latin-1/symbol/math characters with near-zero Thai Unicode (common when `ToUnicode` CMaps use Mac symbol glyph names).
+- `used_font_without_to_unicode`, `intracluster_space_detected`, `content_stream_upward_jump`, `blank_extracted_page`, `text_operations_without_extracted_text`, `blank_page_with_xobject`.
+
 ## Knowledge Base (OKF v0.2)
 
 Technical know-how transferred from `thaipitaka` lives in [`docs/knowledge/`](./docs/knowledge/index.md) in Open Knowledge Format (OKF) v0.2.
