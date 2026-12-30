@@ -12,6 +12,7 @@ from typing import Any
 
 import pypdf
 from pypdf import PdfReader
+from pypdf.generic import IndirectObject
 
 from thaipdftotext.decode import count_codepoints, decode_glyphs, is_pua
 from thaipdftotext.normalize import find_intracluster_spaces
@@ -61,30 +62,65 @@ def parse_cmap_source_ranges(cmap: str) -> dict[str, Any]:
     }
 
 
+def _resolve_dict(value: Any) -> dict[str, Any] | None:
+    obj = value.get_object() if hasattr(value, "get_object") else value
+    return obj if isinstance(obj, dict) else None
+
+
 def _collect_fonts(page: Any, inventory: dict[str, Any]) -> list[str]:
-    resources = page.get("/Resources", {})
-    fonts = resources.get("/Font", {})
     keys: list[str] = []
-    for resource_name, reference in fonts.items():
-        font = reference.get_object()
-        cmap = font.get("/ToUnicode")
-        map_bytes = cmap.get_object().get_data() if cmap is not None else b""
-        descriptor = {
-            "base_font": str(font.get("/BaseFont", "")),
-            "subtype": str(font.get("/Subtype", "")),
-            "encoding": str(font.get("/Encoding", "")),
-            "has_to_unicode": cmap is not None,
-            "to_unicode_sha256": hashlib.sha256(map_bytes).hexdigest() if cmap is not None else None,
-            "to_unicode_cmap": map_bytes.decode("latin-1") if cmap is not None else None,
-        }
-        key = hashlib.sha256(json.dumps(descriptor, sort_keys=True).encode()).hexdigest()
-        if key not in inventory:
-            cmap_summary = parse_cmap_source_ranges(descriptor["to_unicode_cmap"]) if cmap is not None else None
-            inventory[key] = {**descriptor, "cmap_summary": cmap_summary, "resources": [], "pdf_pages": []}
-        entry = inventory[key]
-        if str(resource_name) not in entry["resources"]:
-            entry["resources"].append(str(resource_name))
-        keys.append(key)
+    visited_xobjects: set[tuple[int, int]] = set()
+
+    def walk_resources(raw_resources: Any) -> None:
+        resources = _resolve_dict(raw_resources)
+        if resources is None:
+            return
+        fonts = _resolve_dict(resources.get("/Font"))
+        if fonts is not None:
+            for resource_name, reference in fonts.items():
+                font = _resolve_dict(reference)
+                if font is None:
+                    continue
+                cmap = font.get("/ToUnicode")
+                if cmap is not None:
+                    cmap_obj = cmap.get_object() if hasattr(cmap, "get_object") else cmap
+                    map_bytes = cmap_obj.get_data() if cmap_obj is not None else b""
+                    to_unicode_sha256: str | None = hashlib.sha256(map_bytes).hexdigest()
+                    to_unicode_cmap: str | None = map_bytes.decode("latin-1")
+                else:
+                    to_unicode_sha256 = None
+                    to_unicode_cmap = None
+                descriptor = {
+                    "base_font": str(font.get("/BaseFont", "")),
+                    "subtype": str(font.get("/Subtype", "")),
+                    "encoding": str(font.get("/Encoding", "")),
+                    "has_to_unicode": cmap is not None,
+                    "to_unicode_sha256": to_unicode_sha256,
+                    "to_unicode_cmap": to_unicode_cmap,
+                }
+                key = hashlib.sha256(json.dumps(descriptor, sort_keys=True).encode()).hexdigest()
+                if key not in inventory:
+                    cmap_summary = parse_cmap_source_ranges(to_unicode_cmap) if to_unicode_cmap is not None else None
+                    inventory[key] = {**descriptor, "cmap_summary": cmap_summary, "resources": [], "pdf_pages": []}
+                entry = inventory[key]
+                if str(resource_name) not in entry["resources"]:
+                    entry["resources"].append(str(resource_name))
+                keys.append(key)
+
+        xobjects = _resolve_dict(resources.get("/XObject"))
+        if xobjects is not None:
+            for reference in xobjects.values():
+                if isinstance(reference, IndirectObject):
+                    ref_id = (reference.idnum, reference.generation)
+                    if ref_id in visited_xobjects:
+                        continue
+                    visited_xobjects.add(ref_id)
+                xobject = _resolve_dict(reference)
+                if xobject is None or str(xobject.get("/Subtype", "")) != "/Form":
+                    continue
+                walk_resources(xobject.get("/Resources"))
+
+    walk_resources(page.get("/Resources"))
     return sorted(set(keys))
 
 
