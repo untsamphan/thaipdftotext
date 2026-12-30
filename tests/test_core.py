@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import struct
+import subprocess
+import sys
+import tomllib
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -14,6 +19,7 @@ from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, Na
 from thaipdftotext.cli import main
 from thaipdftotext.decode import decode_glyphs, is_pua
 from thaipdftotext.extract import (
+    DEFAULT_RECOVERY_RULES,
     RawTextRun,
     RecoveryAction,
     extract_pdf,
@@ -23,6 +29,18 @@ from thaipdftotext.extract import (
     parse_cmap_source_ranges,
 )
 from thaipdftotext.normalize import find_intracluster_spaces, normalize_thai_text
+from thaipdftotext.recovery import (
+    LEAKED_GLYPH_NAME_RULE_ID,
+    MACTHAI_SYMBOL_MAPPED_RULE_ID,
+    TYPE0_NIKHAHIT_RULE_ID,
+    TYPE0_OUTLINE_MAP_RULE_ID,
+    TYPE1_FFFD_DIFFERENCES_RULE_ID,
+    recover_leaked_glyph_names,
+    recover_macthai_symbol_mapped,
+    recover_type0_nikhahit,
+    recover_type0_outline_map,
+    recover_type1_fffd_differences,
+)
 
 
 def test_decode_windows_and_mac_yo_ying() -> None:
@@ -1491,4 +1509,224 @@ def test_recovered_line_breaks_suppress_combining_mark_and_micro_jitter(tmp_path
         writer.write(handle)
 
     pages, _ = extract_pdf(pdf_path)
-    assert pages[0]["decoded_text"] == "\u0e23\u0e39\u0e49\u0e01\n\u0e01"
+    raw = pages[0]["raw_text"]
+    decoded = pages[0]["decoded_text"]
+    # Single-pipeline pypdf layout: no mid-word newline before combining mark or micro-jitter,
+    # real line break preserved, and horizontal gap matches stock pypdf raw_text identically.
+    assert "\n\u0e49" not in decoded
+    assert decoded == raw.replace("\ufffd", "\u0e49", 1)
+
+
+def test_pyproject_declares_all_package_json_data() -> None:
+    pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+    declared = set(pyproject["tool"]["setuptools"]["package-data"]["thaipdftotext"])
+    on_disk = {path.name for path in Path("src/thaipdftotext").glob("*.json")}
+    assert on_disk
+    assert on_disk <= declared
+
+
+@pytest.mark.skipif(
+    importlib.util.find_spec("setuptools") is None,
+    reason="setuptools is not installed in this environment",
+)
+def test_wheel_includes_package_json_data(tmp_path: Path) -> None:
+    on_disk = {f"thaipdftotext/{path.name}" for path in Path("src/thaipdftotext").glob("*.json")}
+    result = subprocess.run(
+        [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "-w", str(tmp_path), "."],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    wheels = list(tmp_path.glob("*.whl"))
+    assert len(wheels) == 1
+    with zipfile.ZipFile(wheels[0]) as archive:
+        names = set(archive.namelist())
+    assert on_disk <= names
+
+
+def test_unrecovered_run_on_recovered_page_keeps_pypdf_pipeline(tmp_path: Path) -> None:
+    # Regression test for single-pipeline decoded extraction:
+    # When one run on a page is recovered, an unrecovered run on the same page
+    # MUST keep stock pypdf decoding and layout (not fall back to _decode_unrecovered_run
+    # or a separate newline/spacing heuristic).
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+
+    cmap_text = (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "2 beginbfchar\n"
+        "<01> <FFFD>\n"  # recovered to ก via /Differences /uni0E01
+        "<02> <0041>\n"  # unrecovered 'A' mapped in ToUnicode
+        "endbfchar\nendcmap\n"
+    )
+    # Byte 0x03 is absent from ToUnicode and carries /Differences /uF70B, which the old
+    # _decode_unrecovered_run passed through _resolve_leaked_glyph_name and emitted raw
+    # glyph names when unrecognised; stock pypdf decodes it identically in raw and decoded.
+    font_a_ref = writer._add_object(
+        _make_type1_differences_cmap_font(writer, "/TEST+RecoverOne", [0x01, "/uni0E01", "/space"], cmap_text)
+    )
+    font_b_cmap = (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "1 beginbfchar\n"
+        "<02> <0042>\n"  # unrecovered 'B'
+        "endbfchar\nendcmap\n"
+    )
+    font_b_ref = writer._add_object(
+        _make_type1_differences_cmap_font(writer, "/TEST+Unrecovered", [0x03, "/uF70B"], font_b_cmap)
+    )
+    content = DecodedStreamObject()
+    content.set_data(b"BT /F1 12 Tf 72 350 Td <01> Tj /F2 12 Tf 0 -14 Td [<02> -250 <03>] TJ ET")
+    page[NameObject("/Contents")] = writer._add_object(content)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_a_ref, NameObject("/F2"): font_b_ref})}
+    )
+
+    pdf_path = tmp_path / "mixed_single_pipeline.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    pages, summary = extract_pdf(pdf_path)
+    raw = pages[0]["raw_text"]
+    decoded = pages[0]["decoded_text"]
+
+    assert summary["recovery_provenance"]["recovered_runs"] == 1
+    assert "\ufffd" in raw
+    assert "\ufffd" not in decoded
+    assert "/uF70B" not in decoded
+    # Exact same pypdf layout/spacing/unrecovered output, with only the recovered run swapped.
+    assert decoded == decode_glyphs(raw.replace("\ufffd", "\u0e01", 1))
+
+
+def test_recovery_rule_first_match_wins_and_records_only_winner(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+    cmap_text = (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "1 beginbfchar\n<01> <0041>\nendbfchar\nendcmap\n"
+    )
+    font_ref = writer._add_object(_make_type1_differences_cmap_font(writer, "/TEST+Overlap", [0x01, "/A"], cmap_text))
+    content = DecodedStreamObject()
+    content.set_data(b"BT /F1 12 Tf 72 350 Td <01> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(content)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "rule_overlap.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    calls: list[str] = []
+
+    def rule_first(run: RawTextRun) -> RecoveryAction | None:
+        calls.append("first")
+        return RecoveryAction(rule_id="rule_first", recovered_text="\u0e01", count=2)
+
+    def rule_second(run: RawTextRun) -> RecoveryAction | None:
+        calls.append("second")
+        return RecoveryAction(rule_id="rule_second", recovered_text="\u0e02", count=5)
+
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[rule_first, rule_second])
+
+    assert calls == ["first"]
+    assert pages[0]["decoded_text"] == "\u0e01"
+    assert pages[0]["recovery_provenance"] == {
+        "rules_applied": {"rule_first": 2},
+        "recovered_runs": 1,
+        "recovered_chars": 1,
+    }
+    assert summary["recovery_provenance"] == {
+        "rules_applied": {"rule_first": 2},
+        "recovered_runs": 1,
+        "recovered_chars": 1,
+        "pages_with_recovery": 1,
+    }
+
+
+def test_default_recovery_rules_order_contract() -> None:
+    assert DEFAULT_RECOVERY_RULES == (
+        recover_leaked_glyph_names,
+        recover_type1_fffd_differences,
+        recover_macthai_symbol_mapped,
+        recover_type0_nikhahit,
+        recover_type0_outline_map,
+    )
+    assert LEAKED_GLYPH_NAME_RULE_ID == "leaked_glyph_name_differences"
+    assert TYPE1_FFFD_DIFFERENCES_RULE_ID == "type1_fffd_differences"
+    assert MACTHAI_SYMBOL_MAPPED_RULE_ID == "macthai_symbol_mapped_tounicode"
+    assert TYPE0_NIKHAHIT_RULE_ID == "type0_nikhahit_outline"
+    assert TYPE0_OUTLINE_MAP_RULE_ID == "type0_outline_cmap_recovery"
+
+
+def test_type1_differences_rule_wins_over_macthai_when_both_match(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+    # 0x01 maps to U+00A1 (inverted exclamation -> cp874 0xA1 = ก in MacThai),
+    # while /Differences explicitly declares /uni0E02 (ข).
+    cmap_text = (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "1 beginbfchar\n<01> <00A1>\nendbfchar\nendcmap\n"
+    )
+    cmap_sha = hashlib.sha256(cmap_text.encode("ascii")).hexdigest()
+    font_ref = writer._add_object(
+        _make_type1_differences_cmap_font(writer, "/TEST+Type1Overlap", [0x01, "/uni0E02"], cmap_text)
+    )
+    content = DecodedStreamObject()
+    content.set_data(b"BT /F1 12 Tf 72 350 Td <01> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(content)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "type1_rule_overlap.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    macthai_rule = make_macthai_symbol_recovery_rule(frozenset({cmap_sha}))
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[recover_type1_fffd_differences, macthai_rule])
+    assert pages[0]["decoded_text"] == "\u0e02"
+    assert summary["recovery_provenance"]["rules_applied"] == {TYPE1_FFFD_DIFFERENCES_RULE_ID: 1}
+
+
+def test_type0_nikhahit_rule_wins_over_outline_map_when_both_match(tmp_path: Path) -> None:
+    def _pad4(data: bytes) -> bytes:
+        return data + (b"\x00" * ((4 - len(data) % 4) % 4))
+
+    g_nik = _encode_simple_glyph(
+        [
+            [(-150, 460), (-30, 460), (-30, 580), (-150, 580)],
+            [(-120, 490), (-120, 550), (-60, 550), (-60, 490)],
+        ]
+    )
+    g_sha = hashlib.sha256(_pad4(g_nik)).hexdigest()
+    ttf_bytes = _build_minimal_ttf(1000, [(0, b""), (0, g_nik)])
+    cmap_text = _type0_cmap_str({0x0001: "\ufffd"})
+    cmap_sha = hashlib.sha256(cmap_text.encode("ascii")).hexdigest()
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+    font_ref = writer._add_object(_make_type0_cid_font(writer, "/TEST+Type0Overlap", cmap_text, ttf_bytes))
+    content = DecodedStreamObject()
+    content.set_data(b"BT /C2_0 12 Tf 72 350 Td <0001> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(content)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/C2_0"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "type0_rule_overlap.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    nik_rule = make_type0_nikhahit_recovery_rule(frozenset({g_sha}), excluded_to_unicode_sha256=frozenset())
+    outline_rule = make_type0_outline_recovery_rule(
+        {g_sha: "\u0e48"}, affected_to_unicode_sha256=frozenset({cmap_sha})
+    )
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[nik_rule, outline_rule])
+    assert pages[0]["decoded_text"] == "\u0e4d"
+    assert summary["recovery_provenance"]["rules_applied"] == {TYPE0_NIKHAHIT_RULE_ID: 1}
+    assert TYPE0_OUTLINE_MAP_RULE_ID not in summary["recovery_provenance"]["rules_applied"]

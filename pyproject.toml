@@ -25,6 +25,9 @@ thaipdftotext = "thaipdftotext.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+thaipdftotext = ["nikhahit_fingerprints.json", "type0_outline_map.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
