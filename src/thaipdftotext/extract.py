@@ -25,7 +25,9 @@ LEAKED_GLYPH_NAME_RULE_ID = "leaked_glyph_name_differences"
 TYPE1_FFFD_DIFFERENCES_RULE_ID = "type1_fffd_differences"
 MACTHAI_SYMBOL_MAPPED_RULE_ID = "macthai_symbol_mapped_tounicode"
 TYPE0_NIKHAHIT_RULE_ID = "type0_nikhahit_outline"
+TYPE0_OUTLINE_MAP_RULE_ID = "type0_outline_cmap_recovery"
 _NIKHAHIT_FINGERPRINTS_PATH = Path(__file__).with_name("nikhahit_fingerprints.json")
+_TYPE0_OUTLINE_MAP_PATH = Path(__file__).with_name("type0_outline_map.json")
 
 
 def _load_nikhahit_fingerprint_data() -> tuple[frozenset[str], frozenset[str], dict[str, Any]]:
@@ -37,12 +39,21 @@ def _load_nikhahit_fingerprint_data() -> tuple[frozenset[str], frozenset[str], d
     )
 
 
+def _load_type0_outline_map_data() -> tuple[dict[str, str], frozenset[str]]:
+    data = json.loads(_TYPE0_OUTLINE_MAP_PATH.read_text(encoding="utf-8"))
+    outline_map = {sha: entry["char"] for sha, entry in data["entries"].items()}
+    affected_cmaps = frozenset(data["affected_to_unicode_sha256"].keys())
+    return outline_map, affected_cmaps
+
+
 (
     VERIFIED_NIKHAHIT_GLYF_SHA256,
     BUCKET_C_EXCLUDED_TO_UNICODE_SHA256,
     NIKHAHIT_GEOMETRIC_CRITERIA,
 ) = _load_nikhahit_fingerprint_data()
+VERIFIED_TYPE0_OUTLINE_MAP, AFFECTED_TYPE0_OUTLINE_TO_UNICODE_SHA256 = _load_type0_outline_map_data()
 _TTF_GLYPH_CHECK_CACHE: dict[tuple[str, int], tuple[bool, str | None]] = {}
+_TTF_RAW_GLYF_SHA_CACHE: dict[tuple[str, int], str | None] = {}
 # Verified MacRoman-reencoded MacThai /Type1 ToUnicode CMap SHA-256 allowlist (Ticket 04 + fontTools CFF check).
 # Excludes /Type3 /circle bullet fonts (LuangTaHotline obj:291:0, Satipattan obj:2190:0)
 # and /WinAnsiEncoding numeric font (MindfulnessHandbook obj:225:0 /LEACHK+UPCMNumeric).
@@ -116,12 +127,15 @@ MACTHAI_EXTENDED_BYTE_TO_UNICODE: dict[int, str] = {
     0xDD: "\u2013",  # En-dash –
     0xFE: "\u0e3a",  # Phinthu
 }
-# Exact non-Thai glyph names observed in audit 06 (no full AGL table).
+# Exact non-Thai glyph names observed in audit 06 + Bodhidharma.pdf ticket 09 (no full AGL table).
 AUDIT_06_NON_THAI_GLYPH_NAMES: dict[str, str] = {
     "space": " ",
     "quotedblleft": "\u201c",
     "quotedblright": "\u201d",
     "parenleft": "(",
+    "ellipsis": "\u2026",
+    "endash": "\u2013",
+    "quoteright": "\u2019",
 }
 _AFII_THAI_RE = re.compile(r"^afii(\d+)$")
 _F7XX_HEX_RE = re.compile(r"^f7([0-9a-fA-F]{2})$")
@@ -377,7 +391,7 @@ def _resolve_leaked_glyph_name(glyph_name: str) -> str | None:
     - afii59681..afii59771 -> U+0E01 + (n - 59681), with confirmed corpus swap
       afii59728 -> U+0E31 (mai han-akat) and afii59729 -> U+0E30 (sara a).
     - f7xx hex glyph names -> U+F7XX passed through existing PUA_TO_THAI.
-    - Only the 4 audit-06 non-Thai names (space, quotedblleft, quotedblright, parenleft).
+    - Only the 7 observed non-Thai names (space, quotedblleft, quotedblright, parenleft, ellipsis, endash, quoteright).
     Returns None for unrecognised or ambiguous glyph names so they remain preserved verbatim.
     """
     cleaned = glyph_name.lstrip("/").rstrip(";")
@@ -792,7 +806,99 @@ def make_type0_nikhahit_recovery_rule(
     return recover
 
 
+def _raw_ttf_glyf_sha256(ttf_bytes: bytes, gid: int) -> str | None:
+    """Return SHA-256 of the raw glyf table slice for gid using stdlib struct only."""
+    ttf_sha = hashlib.sha256(ttf_bytes).hexdigest()
+    cache_key = (ttf_sha, gid)
+    if cache_key in _TTF_RAW_GLYF_SHA_CACHE:
+        return _TTF_RAW_GLYF_SHA_CACHE[cache_key]
+    result: str | None = None
+    tables = _parse_ttf_tables(ttf_bytes)
+    if tables is not None and all(tag in tables for tag in (b"head", b"loca", b"maxp", b"glyf")):
+        head_off, head_len = tables[b"head"]
+        loca_off, loca_len = tables[b"loca"]
+        maxp_off, maxp_len = tables[b"maxp"]
+        glyf_off, glyf_len = tables[b"glyf"]
+        if head_len >= 52 and maxp_len >= 6:
+            index_to_loc_fmt = struct.unpack_from(">h", ttf_bytes, head_off + 50)[0]
+            num_glyphs = struct.unpack_from(">H", ttf_bytes, maxp_off + 4)[0]
+            if 0 <= gid < num_glyphs:
+                if index_to_loc_fmt == 0 and (gid + 2) * 2 <= loca_len:
+                    g_start = struct.unpack_from(">H", ttf_bytes, loca_off + gid * 2)[0] * 2
+                    g_end = struct.unpack_from(">H", ttf_bytes, loca_off + (gid + 1) * 2)[0] * 2
+                elif index_to_loc_fmt == 1 and (gid + 2) * 4 <= loca_len:
+                    g_start = struct.unpack_from(">I", ttf_bytes, loca_off + gid * 4)[0]
+                    g_end = struct.unpack_from(">I", ttf_bytes, loca_off + (gid + 1) * 4)[0]
+                else:
+                    g_start = g_end = 0
+                if 0 <= g_start < g_end <= glyf_len:
+                    result = hashlib.sha256(ttf_bytes[glyf_off + g_start : glyf_off + g_end]).hexdigest()
+    _TTF_RAW_GLYF_SHA_CACHE[cache_key] = result
+    return result
+
+
+def make_type0_outline_recovery_rule(
+    outline_map: dict[str, str] = VERIFIED_TYPE0_OUTLINE_MAP,
+    *,
+    affected_to_unicode_sha256: frozenset[str] = AFFECTED_TYPE0_OUTLINE_TO_UNICODE_SHA256,
+) -> RecoveryRule:
+    """Build a recovery rule strictly scoped to verified Bucket C /Type0 CMaps."""
+
+    def recover(run: RawTextRun) -> RecoveryAction | None:
+        font = run.font
+        if (
+            font is None
+            or font.subtype != "/Type0"
+            or font.to_unicode_sha256 is None
+            or font.to_unicode_sha256 not in affected_to_unicode_sha256
+        ):
+            return None
+        raw_bytes = run.raw_bytes
+        if len(raw_bytes) < 2:
+            return None
+        single_map, two_byte_map = _parse_tounicode_maps(font.to_unicode_cmap, font.to_unicode_sha256)
+        if not two_byte_map:
+            return None
+        ttf_bytes = _extract_type0_fontfile2_bytes(font.font_dict)
+        if ttf_bytes is None:
+            return None
+        parts: list[str] = []
+        recovered_count = 0
+        idx = 0
+        while idx + 1 < len(raw_bytes):
+            code = (raw_bytes[idx] << 8) | raw_bytes[idx + 1]
+            if code in two_byte_map:
+                val = two_byte_map[code]
+                glyf_sha = _raw_ttf_glyf_sha256(ttf_bytes, code)
+                mapped = outline_map.get(glyf_sha) if glyf_sha is not None else None
+                if mapped is not None and mapped != val:
+                    parts.append(mapped)
+                    recovered_count += 1
+                else:
+                    parts.append(val)
+                idx += 2
+            elif raw_bytes[idx] in single_map:
+                parts.append(single_map[raw_bytes[idx]])
+                idx += 1
+            else:
+                parts.append("\ufffd")
+                idx += 2
+        if idx < len(raw_bytes):
+            parts.append(single_map.get(raw_bytes[idx], "\ufffd"))
+        if recovered_count == 0:
+            return None
+        return RecoveryAction(
+            rule_id=TYPE0_OUTLINE_MAP_RULE_ID,
+            recovered_text="".join(parts),
+            count=recovered_count,
+            font_base_font=font.base_font,
+        )
+
+    return recover
+
+
 recover_type0_nikhahit: RecoveryRule = make_type0_nikhahit_recovery_rule()
+recover_type0_outline_map: RecoveryRule = make_type0_outline_recovery_rule()
 
 
 DEFAULT_RECOVERY_RULES: tuple[RecoveryRule, ...] = (
@@ -800,6 +906,7 @@ DEFAULT_RECOVERY_RULES: tuple[RecoveryRule, ...] = (
     recover_type1_fffd_differences,
     recover_macthai_symbol_mapped,
     recover_type0_nikhahit,
+    recover_type0_outline_map,
 )
 
 

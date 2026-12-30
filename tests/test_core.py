@@ -19,6 +19,7 @@ from thaipdftotext.extract import (
     extract_pdf,
     make_macthai_symbol_recovery_rule,
     make_type0_nikhahit_recovery_rule,
+    make_type0_outline_recovery_rule,
     parse_cmap_source_ranges,
 )
 from thaipdftotext.normalize import find_intracluster_spaces, normalize_thai_text
@@ -748,6 +749,46 @@ def test_recover_leaked_glyph_names_preserves_unmapped_and_warns(tmp_path: Path)
     }
 
 
+def test_recover_leaked_glyph_names_bodhidharma_punct_tokens(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+
+    cmap_text = (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "1 beginbfchar\n<13> <0E01>\nendbfchar\nendcmap\n"
+    )
+    differences: list[int | str] = [
+        0x01,
+        "/ellipsis;",  # …
+        "/endash;",  # –
+        "/quoteright;",  # ’
+        "/unknownpunct;",  # must stay verbatim
+    ]
+    font_ref = writer._add_object(
+        _make_differences_cmap_font(writer, "/TEST+BodhidharmaPunct", differences, cmap_text)
+    )
+    stream = DecodedStreamObject()
+    stream.set_data(b"BT /F1 12 Tf 72 350 Td <1301020304> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "leaked_bodhidharma_punct.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    pages, summary = extract_pdf(pdf_path)
+    assert "/ellipsis;" in pages[0]["raw_text"]
+    assert "/endash;" in pages[0]["raw_text"]
+    assert "/quoteright;" in pages[0]["raw_text"]
+    assert pages[0]["decoded_text"] == "ก\u2026\u2013\u2019/unknownpunct;"
+    assert summary["recovery_provenance"]["rules_applied"] == {
+        "leaked_glyph_name_differences": 3
+    }
+
+
 def _make_type1_differences_cmap_font(
     writer: PdfWriter,
     base_font: str,
@@ -1254,5 +1295,106 @@ def test_recover_type0_nikhahit_negative_mismatch_and_missing_fontfile2(tmp_path
         assert page["decoded_text"] == "\u0e19\ufffd\u0e32"
         assert "replacement_character" in page["warnings"]
     assert summary["warning_counts"]["replacement_character"] == 3
+    assert summary["recovery_provenance"]["rules_applied"] == {}
+    assert summary["recovery_provenance"]["recovered_runs"] == 0
+
+
+def _type0_cmap_str(entries: dict[int, str]) -> str:
+    bfchar = "\n".join(
+        f"<{code:04X}> <{''.join(f'{ord(ch):04X}' for ch in val)}>" for code, val in sorted(entries.items())
+    )
+    return (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n"
+        f"{len(entries)} beginbfchar\n{bfchar}\nendbfchar\nendcmap\n"
+    )
+
+
+def test_recover_type0_outline_map_positive(tmp_path: Path) -> None:
+    # Distinct minimal outlines for:
+    # gid 1: thai_multi leaked syllable ("คำ" -> "ค")
+    # gid 2: U+FFFD mark (nikhahit -> "ํ")
+    # gid 3: mis-mapped single-codepoint mark ("ำ" -> "า")
+    # gid 4: clean consonant ("ถ" -> untouched)
+    g_kho = _encode_simple_glyph([[(0, 0), (300, 0), (300, 400), (0, 400)]])
+    g_nik = _encode_simple_glyph(
+        [
+            [(-150, 460), (-30, 460), (-30, 580), (-150, 580)],
+            [(-120, 490), (-120, 550), (-60, 550), (-60, 490)],
+        ]
+    )
+    g_aa = _encode_simple_glyph([[(0, 0), (200, 0), (200, 380), (0, 380)]])
+    g_tho = _encode_simple_glyph([[(0, 0), (310, 0), (310, 410), (0, 410)]])
+    ttf_bytes = _build_minimal_ttf(1000, [(0, b""), (350, g_kho), (0, g_nik), (250, g_aa), (350, g_tho)])
+
+    cmap_text = _type0_cmap_str(
+        {
+            0x0001: "\u0e04\u0e33",  # leaked syllable "คำ" -> true "ค"
+            0x0002: "\ufffd",  # U+FFFD -> true "ํ"
+            0x0003: "\u0e33",  # mis-mapped "ำ" -> true "า"
+            0x0004: "\u0e16",  # clean "ถ"
+        }
+    )
+    cmap_sha = hashlib.sha256(cmap_text.encode("ascii")).hexdigest()
+    def _pad4(data: bytes) -> bytes:
+        return data + (b"\x00" * ((4 - len(data) % 4) % 4))
+
+    outline_map = {
+        hashlib.sha256(_pad4(g_kho)).hexdigest(): "\u0e04",
+        hashlib.sha256(_pad4(g_nik)).hexdigest(): "\u0e4d",
+        hashlib.sha256(_pad4(g_aa)).hexdigest(): "\u0e32",
+    }
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+    font_ref = writer._add_object(_make_type0_cid_font(writer, "/TEST+DBMahaChaiX", cmap_text, ttf_bytes))
+    content = DecodedStreamObject()
+    content.set_data(b"BT /C2_0 12 Tf 72 350 Td <00010002000300040003> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(content)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/C2_0"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "type0_outline_pos.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    rule = make_type0_outline_recovery_rule(outline_map, affected_to_unicode_sha256=frozenset({cmap_sha}))
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[rule])
+
+    assert "\ufffd" in pages[0]["raw_text"]
+    assert pages[0]["decoded_text"] == "\u0e04\u0e4d\u0e32\u0e16\u0e32"  # คำถา (no doubled marks)
+    assert "replacement_character" not in pages[0]["warnings"]
+    assert summary["recovery_provenance"]["rules_applied"] == {"type0_outline_cmap_recovery": 4}
+    assert summary["recovery_provenance"]["recovered_runs"] == 1
+    assert summary["recovery_provenance"]["pages_with_recovery"] == 1
+
+
+def test_recover_type0_outline_map_negative_unmatched_preserved(tmp_path: Path) -> None:
+    g_unknown = _encode_simple_glyph([[(0, 0), (180, 0), (180, 180), (0, 180)]])
+    ttf_bytes = _build_minimal_ttf(1000, [(0, b""), (350, b""), (0, g_unknown)])
+    cmap_text = _type0_cmap_str({0x0001: "\u0e01", 0x0002: "\ufffd"})
+    cmap_sha = hashlib.sha256(cmap_text.encode("ascii")).hexdigest()
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+    font_ref = writer._add_object(_make_type0_cid_font(writer, "/TEST+UnmatchedType0", cmap_text, ttf_bytes))
+    content = DecodedStreamObject()
+    content.set_data(b"BT /C2_0 12 Tf 72 350 Td <00010002> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(content)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/C2_0"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "type0_outline_neg.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    rule = make_type0_outline_recovery_rule({}, affected_to_unicode_sha256=frozenset({cmap_sha}))
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[rule])
+
+    assert pages[0]["decoded_text"] == "\u0e01\ufffd"
+    assert "replacement_character" in pages[0]["warnings"]
+    assert summary["warning_counts"]["replacement_character"] == 1
     assert summary["recovery_provenance"]["rules_applied"] == {}
     assert summary["recovery_provenance"]["recovered_runs"] == 0

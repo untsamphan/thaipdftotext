@@ -1,0 +1,2902 @@
+{
+  "affected_font_count": 28,
+  "affected_to_unicode_sha256": {
+    "00b9f9c16c7890a273fcea67a45148d80bcf771252a5a7266284cb03e99cd064": {
+      "base_fonts": [
+        "/QGULBB+JSJindara-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "016ab4ed9c7fe9fd207c62fe7b4114328bbe982401dc51e6edb1a38d33e8e26c": {
+      "base_fonts": [
+        "/QGULBB+JSJindara-Normal"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "0829c444e11f3c2b51334736c2708ade9a262ebe469b9cfcf5c0900ea6001933": {
+      "base_fonts": [
+        "/XUMBVN+JSJindara-Normal"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "0df17e391e6197c2aa2aa0b1d4677ccff130ea91a768137190518bed4e95d13b": {
+      "base_fonts": [
+        "/XUMBVN+DBKingKaan-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "15c5d06767910f0586874b65db03e062636d27af1ffd8a5a04c1ccd25011da95": {
+      "base_fonts": [
+        "/XUMBVN+CordiaNew"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "3165b335db6af9c1a97884e82b701f5b8fb11ba7e075b0386aadcb2107587a53": {
+      "base_fonts": [
+        "/PXKFND+JSJindara-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "321f4390933cf43d0c3c0ac4c874255b2f04ec033c0d99327d682554573e6d94": {
+      "base_fonts": [
+        "/XUMBVN+CordiaNew-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "3b1c629953e00727d5239f008007facfa7a8d9294d32e97eafc894e9cff57307": {
+      "base_fonts": [
+        "/QGULBB+DBKingKaan-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "471d058a7233879f870f126d6b1d5b397637706d7a7b781279827f1af6ae85d6": {
+      "base_fonts": [
+        "/XUMBVN+JSJindara-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "498597b9c81504185fbf8e8eb7ae6d269b0a9c0d035bc20d6fdfaf14368edb9b": {
+      "base_fonts": [
+        "/XUMBVN+DBThaiTextX-Light"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "4a566031873580450f63687fa54f6972399bddb65e3dca060e19d6a279c2caec": {
+      "base_fonts": [
+        "/XUMBVN+DBThaiTextX-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "5aa1c8e7215b6bf962d22faf7c9db1c7582f4df6dcfc3f1a7b79f590b93bd106": {
+      "base_fonts": [
+        "/NDYSLH+DBBradleyCurvedX-Bold"
+      ],
+      "book": "Book_Dhama in1hand_web.pdf"
+    },
+    "5db625b3a1d31940550d6c1e46cd272593a24e55938f86d92f9d6681c2c656e3": {
+      "base_fonts": [
+        "/PXKFND+JSJindara-Normal"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "5f2c52a62173cb576ce96b1f7e7c130e7495ffe586b9a1feb823c513cb497c1f": {
+      "base_fonts": [
+        "/XUMBVN+JSJindara-Italic"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "944d36efe445f4d21a2df1096d60713208190fc4e1b65af6bc05b64987e5fa15": {
+      "base_fonts": [
+        "/PXKFND+DBKingKaan-Bold",
+        "/SBOXDX+DBKingKaan-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "958df031da46aa9bc447fdfceb40d0b521cde83c6261b432de88703b194de8b5": {
+      "base_fonts": [
+        "/PXKFND+DBMahaChaiX"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "bb02dcf00ab469b7603294023306ef7a0ac90d72d7a3ace9ee4c0f360663057b": {
+      "base_fonts": [
+        "/PXKFND+JSJindara-Italic"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "bd0e82a7da8498065987cec8b6d3c042fa7f3dfe08716d6a9ed688e3946110ee": {
+      "base_fonts": [
+        "/SBOXDX+JSJindara-Normal"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "be883cd04d9a566d536545f25d211da268eee2cf9141f5166c4ae500d9bc6c42": {
+      "base_fonts": [
+        "/XUMBVN+DBMahaChaiX"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "d006efbc1b9c2f3a440aeba66f9d422d5d6ab4407b0cc316259750cd1c830391": {
+      "base_fonts": [
+        "/XUMBVN+DBThaiTextX"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "d6db44565cf516b54f90b6f457b3087f0024af3ea484ed64b55fabba693f2049": {
+      "base_fonts": [
+        "/SBOXDX+DBMahaChaiX"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "e3bb9d31d0fde30a2de1d229589f051dc2b513c3212d4fd52e293ed944408842": {
+      "base_fonts": [
+        "/QMCKBB+DBGillSiamX-Light"
+      ],
+      "book": "Book_Dhama in1hand_web.pdf"
+    },
+    "e902868885fce393f837b71c8841c71ecc9a7e29736eea62b73ca2824135e1d6": {
+      "base_fonts": [
+        "/ZKOMXJ+DBGillSiamX-Light"
+      ],
+      "book": "Book_Dhama in1hand_web.pdf"
+    },
+    "f313a1a7b7a6a867c87b930de056e2edd5fdede202ddc7d01be0f518121f80ec": {
+      "base_fonts": [
+        "/XUMBVN+DBBradleyCurvedX-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    },
+    "f5e38fdfec280e3818f919b8be0b81669ddebead0772c1e34b6ab06853f5fca3": {
+      "base_fonts": [
+        "/NDYSLH+DBGillSiamX-Light"
+      ],
+      "book": "Book_Dhama in1hand_web.pdf"
+    },
+    "fc023fb16f6ea75c5472f734abd5e30566a8e49a93357a405b39ab8dbe513fe4": {
+      "base_fonts": [
+        "/CSSEND+DBGillSiamX-Light"
+      ],
+      "book": "Book_Dhama in1hand_web.pdf"
+    },
+    "fe4415716d8a821228150906a4c1c0bb5b1298c37d5e89599fd7e1982e0e5f08": {
+      "base_fonts": [
+        "/SBOXDX+JSJindara-Bold"
+      ],
+      "book": "book_Saitrong_Luangta_web.pdf"
+    }
+  },
+  "affected_to_unicode_sha256_count": 27,
+  "entries": {
+    "0127d1422da200f83fbcb393cb72d51bb6d8a1a6d243c8a40559dd8467d5cb8b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ถ",
+      "geometry": {
+        "advance_width": 388,
+        "height_norm": 0.393,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.32,
+        "y_max_norm": 0.388,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Bold:0x0098"
+      ],
+      "target_unicode": "U+0E16",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "02f2bf923bbac10d8abe07cb5c2233bd3b8ad2bf70a3e829c72a1f866989283f": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ร",
+      "geometry": {
+        "advance_width": 330,
+        "height_norm": 0.389,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.298,
+        "y_max_norm": 0.384,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Bold:0x00A5"
+      ],
+      "target_unicode": "U+0E23",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "0394bbfdce6ca45fcdb26df9b0689194183b6d2040f5047c9ecc9c0a6a2c3ed9": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ช",
+      "geometry": {
+        "advance_width": 1565,
+        "height_norm": 0.4319,
+        "number_of_contours": 3,
+        "units_per_em": 4096,
+        "width_norm": 0.3281,
+        "y_max_norm": 0.4319,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x00EB"
+      ],
+      "target_unicode": "U+0E0A",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "03b5c0eeeaf15805ab71c0434ec7d68fcbc41d65adcd95d3e3cd1b7437c1f6a7": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ด",
+      "geometry": {
+        "advance_width": 1876,
+        "height_norm": 0.4021,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3459,
+        "y_max_norm": 0.4021,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew-Bold:0x00F7"
+      ],
+      "target_unicode": "U+0E14",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "047f9722365db14116389a438b3754cc7d7b358a06c50d49e50dc756e0e4ce1b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ข",
+      "geometry": {
+        "advance_width": 1772,
+        "height_norm": 0.4031,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.3442,
+        "y_max_norm": 0.4031,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/ZKOMXJ+DBGillSiamX-Light:0x000F"
+      ],
+      "target_unicode": "U+0E02",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "04d6b000462abd6ff7b9338122aea974c00813c81fde8a4d2a75f6e63f8c1369": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ต",
+      "geometry": {
+        "advance_width": 412,
+        "height_norm": 0.381,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.342,
+        "y_max_norm": 0.381,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x0097"
+      ],
+      "target_unicode": "U+0E15",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "05538f37f47bd012c87cf06dc27092a0a59f9d6af36300028becf758ebd51451": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "่",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.132,
+        "number_of_contours": 1,
+        "units_per_em": 1000,
+        "width_norm": 0.033,
+        "y_max_norm": 0.82,
+        "y_min_norm": 0.688
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x00C8"
+      ],
+      "target_unicode": "U+0E48",
+      "verification": "cross_subset_single_match"
+    },
+    "0c6ded209973fd1b2aa29ae861783ded905f34d8d849058130103b67ad51c86c": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "จ",
+      "geometry": {
+        "advance_width": 1716,
+        "height_norm": 0.4021,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3391,
+        "y_max_norm": 0.4021,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew-Bold:0x00E9"
+      ],
+      "target_unicode": "U+0E08",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "0d7cda78a4b9c3370263b699b1ae84fee86d05b6e4473be6267e574907ff9b25": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ั",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1479,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2971,
+        "y_max_norm": 0.614,
+        "y_min_norm": 0.4661
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x0114"
+      ],
+      "target_unicode": "U+0E31",
+      "verification": "contour_and_peer_mai_han_akat_matches_014C"
+    },
+    "0fc25c52418a6a43391cbaf815b947271db8a28f6681e962f8a411e1502082ca": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ข",
+      "geometry": {
+        "advance_width": 1774,
+        "height_norm": 0.407,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3582,
+        "y_max_norm": 0.407,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew-Bold:0x00E3"
+      ],
+      "target_unicode": "U+0E02",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "11688a7ba10f44fca949797e2e4c666f7fb5cfc8d4a424db84a2dea16bd9e356": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "น",
+      "geometry": {
+        "advance_width": 1606,
+        "height_norm": 0.354,
+        "number_of_contours": 3,
+        "units_per_em": 4096,
+        "width_norm": 0.3679,
+        "y_max_norm": 0.3469,
+        "y_min_norm": -0.0071
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x0084"
+      ],
+      "target_unicode": "U+0E19",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "16de5255091bb9fbaecc791e8e5851cdddd4edc57629427469b058b0ec8bf529": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ผ",
+      "geometry": {
+        "advance_width": 1532,
+        "height_norm": 0.343,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.269,
+        "y_max_norm": 0.343,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x0087"
+      ],
+      "target_unicode": "U+0E1C",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "16f20a0be0c512f840e491ff42eb5c639d6276c555864e29528e2db7d1fb20ca": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "พ",
+      "geometry": {
+        "advance_width": 455,
+        "height_norm": 0.386,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.407,
+        "y_max_norm": 0.386,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x00A0"
+      ],
+      "target_unicode": "U+0E1E",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "192b1d77da5e96098ad8e33d3790bdc461fb5fcec8472e79152200f81fe37f16": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ู",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.203,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.219,
+        "y_max_norm": -0.036,
+        "y_min_norm": -0.239
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Bold:0x00BB",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x00BB"
+      ],
+      "target_unicode": "U+0E39",
+      "verification": "cross_subset_majority_match"
+    },
+    "1a671283354c79297036efcdbbf37a9d535fcd82c472e23cc95d50049c71d1a8": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ื",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.219,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3198,
+        "y_max_norm": 0.6841,
+        "y_min_norm": 0.4651
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x011A"
+      ],
+      "target_unicode": "U+0E37",
+      "verification": "contour_two_right_stems_sara_uee"
+    },
+    "1bf0977bac0101dbc7235860a42fd845ba9a5e81b915d2608a4001e1a90321e6": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ู",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.2048,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2051,
+        "y_max_norm": -0.0471,
+        "y_min_norm": -0.252
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x00A4"
+      ],
+      "target_unicode": "U+0E39",
+      "verification": "clean_corpus_subset_match"
+    },
+    "1cdbcef6a84bd2a3def486021565038c6211c202d4bf2af4884f6e6f0008ccd8": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ด",
+      "geometry": {
+        "advance_width": 418,
+        "height_norm": 0.387,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.34,
+        "y_max_norm": 0.387,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x0096"
+      ],
+      "target_unicode": "U+0E14",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "1d83593b280648b3edc820e86880d03cde7c942b665bfb972d7c55b7b9758712": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ค",
+      "geometry": {
+        "advance_width": 1841,
+        "height_norm": 0.4036,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3477,
+        "y_max_norm": 0.4036,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+DBKingKaan-Bold:0x0011",
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+DBKingKaan-Bold:0x0011",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+DBKingKaan-Bold:0x0011",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBKingKaan-Bold:0x0011"
+      ],
+      "target_unicode": "U+0E04",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "245ee64fbbd404866b1a027438bbb96f31a89cd7889afb78745e249f1c69f445": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "์",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1477,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1746,
+        "y_max_norm": 0.7351,
+        "y_min_norm": 0.5874
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x00B4"
+      ],
+      "target_unicode": "U+0E4C",
+      "verification": "contour_and_cross_subset_thanthakhat_likhasit"
+    },
+    "292e47c08a2652f44b533dabb2bb7c7de291e2b64d9031182f1b152f60b3c99f": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "น",
+      "geometry": {
+        "advance_width": 1606,
+        "height_norm": 0.345,
+        "number_of_contours": 3,
+        "units_per_em": 4096,
+        "width_norm": 0.3628,
+        "y_max_norm": 0.3411,
+        "y_min_norm": -0.0039
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x0084"
+      ],
+      "target_unicode": "U+0E19",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "2b0d5f72cc87401c5a6481ba6fe37e7134cb11b39741a3300c20a748c9cd0d46": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "ํ",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.116,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.117,
+        "y_max_norm": 0.586,
+        "y_min_norm": 0.47
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x00CD"
+      ],
+      "target_unicode": "U+0E4D",
+      "verification": "cross_subset_single_match"
+    },
+    "2b79874b163695ba32ec2cbccbc6fe50b159206da9a29779229b1c7d3b0d4925": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ี",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.19,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.297,
+        "y_max_norm": 0.635,
+        "y_min_norm": 0.445
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x00B7"
+      ],
+      "target_unicode": "U+0E35",
+      "verification": "cross_subset_majority_match"
+    },
+    "2cab225a76d0d2bab7067532120810062d61ccf18b131fd2d09756218aa951f3": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ท",
+      "geometry": {
+        "advance_width": 412,
+        "height_norm": 0.386,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.356,
+        "y_max_norm": 0.386,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Normal:0x0099",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x0099"
+      ],
+      "target_unicode": "U+0E17",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "2eee743664cd7712bfd29a1089e0a351155e291cb4a7619db5819a749dd47dcb": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฝ",
+      "geometry": {
+        "advance_width": 436,
+        "height_norm": 0.558,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.341,
+        "y_max_norm": 0.558,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x009F"
+      ],
+      "target_unicode": "U+0E1D",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "30d9f8091bb3405cafff64acd47e66402e8b7bc5fcb52359e26b098e5d263449": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ศ",
+      "geometry": {
+        "advance_width": 1528,
+        "height_norm": 0.3511,
+        "number_of_contours": 3,
+        "units_per_em": 4096,
+        "width_norm": 0.3101,
+        "y_max_norm": 0.3511,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x0093"
+      ],
+      "target_unicode": "U+0E28",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "31de20fa89fa559a3f060be0112786a23a48485f604dae1a4a7a09afe05b7b7c": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ั",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.142,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.285,
+        "y_max_norm": 0.592,
+        "y_min_norm": 0.45
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x00B3"
+      ],
+      "target_unicode": "U+0E31",
+      "verification": "cross_subset_majority_match"
+    },
+    "329f92066a1e1dc0fbb7eb74a588ef4ea179d89f7e96762a8c0552b3fdec676b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ส",
+      "geometry": {
+        "advance_width": 1446,
+        "height_norm": 0.386,
+        "number_of_contours": 3,
+        "units_per_em": 4096,
+        "width_norm": 0.29,
+        "y_max_norm": 0.3779,
+        "y_min_norm": -0.0081
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x0095"
+      ],
+      "target_unicode": "U+0E2A",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "348a956eed836efeb185504ffe27909d94241e6ad3c6f7878c544cbd84da885b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฟ",
+      "geometry": {
+        "advance_width": 455,
+        "height_norm": 0.55,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.398,
+        "y_max_norm": 0.55,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x00A1"
+      ],
+      "target_unicode": "U+0E1F",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "34e8d49aeeda4f0e7b956e49190982f40997744603ee213a181482c4021b1af3": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ภ",
+      "geometry": {
+        "advance_width": 418,
+        "height_norm": 0.391,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.361,
+        "y_max_norm": 0.386,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x00A2"
+      ],
+      "target_unicode": "U+0E20",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "372694e1254c6d9decc812a99f03eb9bbc061857a7d87a9de37cc6aa68489906": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "น",
+      "geometry": {
+        "advance_width": 1392,
+        "height_norm": 0.3511,
+        "number_of_contours": 3,
+        "units_per_em": 4096,
+        "width_norm": 0.2957,
+        "y_max_norm": 0.3489,
+        "y_min_norm": -0.0022
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/NDYSLH+DBBradleyCurvedX-Bold:0x0025"
+      ],
+      "target_unicode": "U+0E19",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "3a4b6580343e443ebd4697e966fe06e3653005f308f4721a9e19103eeae8e8d9": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ล",
+      "geometry": {
+        "advance_width": 377,
+        "height_norm": 0.393,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.319,
+        "y_max_norm": 0.388,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x00A7"
+      ],
+      "target_unicode": "U+0E25",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "3a7eb15853fa76557a76bacaf9a9830ccb415cfca96f12e71c9236933895c1be": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ธ",
+      "geometry": {
+        "advance_width": 1770,
+        "height_norm": 0.4133,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.3162,
+        "y_max_norm": 0.4084,
+        "y_min_norm": -0.0049
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/ZKOMXJ+DBGillSiamX-Light:0x0023"
+      ],
+      "target_unicode": "U+0E18",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "3b2b5e3abf8398e8df1c8014bcc2918bdd1caf676f4d017a823ed9871d72d5a3": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ค",
+      "geometry": {
+        "advance_width": 418,
+        "height_norm": 0.387,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.334,
+        "y_max_norm": 0.387,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x0086"
+      ],
+      "target_unicode": "U+0E04",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "3c594ebfd80208188c0eaae0d3c2ffaf59b63ffe805396ecb4c1c1240ea07a99": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "จ",
+      "geometry": {
+        "advance_width": 1405,
+        "height_norm": 0.3452,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2769,
+        "y_max_norm": 0.3452,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x0074"
+      ],
+      "target_unicode": "U+0E08",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "4400fa044416f453e4a1b9bd1ff81e59959971ac0baf05468150efc332b02918": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ู",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1831,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2051,
+        "y_max_norm": -0.0349,
+        "y_min_norm": -0.218
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x011C"
+      ],
+      "target_unicode": "U+0E39",
+      "verification": "contour_below_base_sara_uu"
+    },
+    "461e01aae7164f8f92e1088673cdecaf2941951040af8e3b6efcaac23b82784e": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "บ",
+      "geometry": {
+        "advance_width": 1674,
+        "height_norm": 0.4131,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.3594,
+        "y_max_norm": 0.4104,
+        "y_min_norm": -0.0027
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBMahaChaiX:0x0026"
+      ],
+      "target_unicode": "U+0E1A",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "478a0e5b60c7771d7fa8d29d9c0bc616df98a0840ee3aab054cab8dbd50b758c": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.167,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.242,
+        "y_max_norm": 0.844,
+        "y_min_norm": 0.677
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Normal:0x007E",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Normal:0x007E"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "cross_subset_single_match"
+    },
+    "49d702807980057c126fac00b143b63dbbefb9d1a7a74948dcc855cc96a242df": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.167,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.241,
+        "y_max_norm": 0.844,
+        "y_min_norm": 0.677
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Normal:0x00C9",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x00C9"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "cross_subset_single_match"
+    },
+    "4a925b14d0e6cef34720c74ff48dbd3be87e5a01bb23d565e544d110da937e30": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฏ",
+      "geometry": {
+        "advance_width": 418,
+        "height_norm": 0.544,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.361,
+        "y_max_norm": 0.386,
+        "y_min_norm": -0.158
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Normal:0x0091",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x0091"
+      ],
+      "target_unicode": "U+0E0F",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "4c8aba654cfae25281ec9b904deba177ab1a0833ea5ce2da13179772575f5eda": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ม",
+      "geometry": {
+        "advance_width": 418,
+        "height_norm": 0.391,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.39,
+        "y_max_norm": 0.386,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x00A3"
+      ],
+      "target_unicode": "U+0E21",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "4dab65176e7714370dcb46e0119169319b4053f5b026f4744a57e40aa6b80a8c": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "่",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.095,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.0391,
+        "y_max_norm": 0.7603,
+        "y_min_norm": 0.6653
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/CSSEND+DBGillSiamX-Light:0x004C",
+        "Book_Dhama in1hand_web.pdf:/NDYSLH+DBGillSiamX-Light:0x004C",
+        "Book_Dhama in1hand_web.pdf:/ZKOMXJ+DBGillSiamX-Light:0x004C"
+      ],
+      "target_unicode": "U+0E48",
+      "verification": "cross_subset_single_match"
+    },
+    "4e78813fc548ce013b7026bc25ecc658444d91f80ea35f91c5a75c57c98af1fa": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ท",
+      "geometry": {
+        "advance_width": 1978,
+        "height_norm": 0.4021,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.4019,
+        "y_max_norm": 0.4021,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew-Bold:0x00FA"
+      ],
+      "target_unicode": "U+0E17",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "4fad41f24a9c0bc826129e35416e1af29a33e22ec6d68015723cf7155db6adae": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ส",
+      "geometry": {
+        "advance_width": 377,
+        "height_norm": 0.441,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.357,
+        "y_max_norm": 0.436,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Bold:0x00AC",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x00AC"
+      ],
+      "target_unicode": "U+0E2A",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "51b215b11ac57d3a6b011b0de274d5dfb081d42fc2490d07b6c635aac2d183a3": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ล",
+      "geometry": {
+        "advance_width": 1446,
+        "height_norm": 0.3535,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2739,
+        "y_max_norm": 0.345,
+        "y_min_norm": -0.0085
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x0090"
+      ],
+      "target_unicode": "U+0E25",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "575ffadfd4b5bf371a61b042fd03b0c3d180581b00ff12381fbde0377954d646": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ซ",
+      "geometry": {
+        "advance_width": 370,
+        "height_norm": 0.418,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.365,
+        "y_max_norm": 0.418,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Normal:0x008D",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x008D"
+      ],
+      "target_unicode": "U+0E0B",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "5e23e2d1a942716581d0994bbe22e7a0f58ff57304c8d67759d54769399cbc63": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ู",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.189,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2751,
+        "y_max_norm": -0.0439,
+        "y_min_norm": -0.2329
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew-Bold:0x011C"
+      ],
+      "target_unicode": "U+0E39",
+      "verification": "contour_below_base_sara_uu"
+    },
+    "603b4ebbb7818dd31fd04e64466502bff36da1cd585f7d60fa6d9d863f6ee330": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1812,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2361,
+        "y_max_norm": 0.8931,
+        "y_min_norm": 0.7119
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x0128"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "contour_and_context_high_mai_tho"
+    },
+    "632a943a238b1d034adefd06aa17e4659d85835ac7b468175b3c72f76c856a28": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ล",
+      "geometry": {
+        "advance_width": 386,
+        "height_norm": 0.391,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.313,
+        "y_max_norm": 0.386,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Italic:0x00A7",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x00A7"
+      ],
+      "target_unicode": "U+0E25",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "65fcf240982188f986832a150729095bfeddaf489437eb2ad696d8673d569295": {
+      "categories": [
+        "fffd",
+        "single_mismapped"
+      ],
+      "char": "ํ",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.116,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.115,
+        "y_max_norm": 0.586,
+        "y_min_norm": 0.47
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Normal:0x00CD",
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Normal:0x00CD",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Normal:0x00CD",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x00CD"
+      ],
+      "target_unicode": "U+0E4D",
+      "verification": "contour_and_context_nikhahit_kam_sam"
+    },
+    "6669c3f2766356ac89db0ca4860f102bc930797e1a2e5d84fedc970c5fdbd5d1": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ล",
+      "geometry": {
+        "advance_width": 1659,
+        "height_norm": 0.4099,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3088,
+        "y_max_norm": 0.405,
+        "y_min_norm": -0.0049
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x0108"
+      ],
+      "target_unicode": "U+0E25",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "67d4c58a2b9b7d12f09b23044bae6e82309745bb22dc69525fdd78c96155ff0f": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ร",
+      "geometry": {
+        "advance_width": 317,
+        "height_norm": 0.386,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.313,
+        "y_max_norm": 0.381,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x00A5"
+      ],
+      "target_unicode": "U+0E23",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "68096aae73f36a84d2df0e200ebb5283692805839bf5550f14165e4424a01b68": {
+      "categories": [
+        "fffd",
+        "thai_multi"
+      ],
+      "char": "่",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.123,
+        "number_of_contours": 1,
+        "units_per_em": 1000,
+        "width_norm": 0.053,
+        "y_max_norm": 0.813,
+        "y_min_norm": 0.69
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Bold:0x00C8",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x00C8"
+      ],
+      "target_unicode": "U+0E48",
+      "verification": "clean_corpus_subset_match"
+    },
+    "69cd872871f9479ec1271a1dab94510ac6352ed2c88065d86e6479f8b82ea01c": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ศ",
+      "geometry": {
+        "advance_width": 415,
+        "height_norm": 0.436,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.378,
+        "y_max_norm": 0.436,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Bold:0x00AA"
+      ],
+      "target_unicode": "U+0E28",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "6a4dbaec9a7cd4f68170c7a79c26e7788b067ccf4e50c78f42b3beb511783040": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ถ",
+      "geometry": {
+        "advance_width": 1479,
+        "height_norm": 0.3479,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2759,
+        "y_max_norm": 0.343,
+        "y_min_norm": -0.0049
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x0081"
+      ],
+      "target_unicode": "U+0E16",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "6c2912ffa4a6993794d355f15c972f599d345a00e555d3dae1bbe99b14504455": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ว",
+      "geometry": {
+        "advance_width": 1282,
+        "height_norm": 0.3481,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.239,
+        "y_max_norm": 0.342,
+        "y_min_norm": -0.0061
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x0092"
+      ],
+      "target_unicode": "U+0E27",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "6cff0025dd5a447d23e54276e589d8c1900e8c2215b8dbf87ae6126dd4aa9cb0": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ซ",
+      "geometry": {
+        "advance_width": 1565,
+        "height_norm": 0.4319,
+        "number_of_contours": 3,
+        "units_per_em": 4096,
+        "width_norm": 0.324,
+        "y_max_norm": 0.4319,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x00EC"
+      ],
+      "target_unicode": "U+0E0B",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "6db2c870cbe4fbac5afa000bf472a8ed3d18545489bb9e060f5180318e2e6b3e": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "์",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.168,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.219,
+        "y_max_norm": 0.8049,
+        "y_min_norm": 0.637
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x012B"
+      ],
+      "target_unicode": "U+0E4C",
+      "verification": "contour_and_context_thanthakhat_borisut"
+    },
+    "6dcb96369fa2a2e35ba04a387cccbad1d6cb939b87b9f2c5ebe4cb00c7b55bb9": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ก",
+      "geometry": {
+        "advance_width": 396,
+        "height_norm": 0.386,
+        "number_of_contours": 1,
+        "units_per_em": 1000,
+        "width_norm": 0.319,
+        "y_max_norm": 0.386,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x0083"
+      ],
+      "target_unicode": "U+0E01",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "6dde4aefa76d85bbca03753a0cff09607ce199e2a7c496a8ffdda6ecdb86f17b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ช",
+      "geometry": {
+        "advance_width": 354,
+        "height_norm": 0.418,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.345,
+        "y_max_norm": 0.418,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Normal:0x008C",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x008C"
+      ],
+      "target_unicode": "U+0E0A",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "6e9da97ff68f10a6fb23ea8ab6470ec5fc2d42c7f6a54b63d22947ad7267e8c9": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ซ",
+      "geometry": {
+        "advance_width": 410,
+        "height_norm": 0.42,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.389,
+        "y_max_norm": 0.42,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Bold:0x008D"
+      ],
+      "target_unicode": "U+0E0B",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "6fed2d9e3fe99fe67816eda9a99d12ead28765529748922245644411af2680e1": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ณ",
+      "geometry": {
+        "advance_width": 2884,
+        "height_norm": 0.4133,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.5376,
+        "y_max_norm": 0.4084,
+        "y_min_norm": -0.0049
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/NDYSLH+DBGillSiamX-Light:0x001E"
+      ],
+      "target_unicode": "U+0E13",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "7337c004d06f92e41fa22b807005c66a820adca10228701395735616383cb8b8": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.2009,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2629,
+        "y_max_norm": 0.656,
+        "y_min_norm": 0.4551
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x0148"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "contour_and_context_low_mai_tho_phu_sonjai"
+    },
+    "73ad64b52b98fbdfeec88a1a4abf8b9e67144e3b19ae591f4286d75954c77ab9": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "า",
+      "geometry": {
+        "advance_width": 264,
+        "height_norm": 0.386,
+        "number_of_contours": 1,
+        "units_per_em": 1000,
+        "width_norm": 0.209,
+        "y_max_norm": 0.386,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x00B4"
+      ],
+      "target_unicode": "U+0E32",
+      "verification": "cross_subset_single_match"
+    },
+    "7404715548f319816bac3b3d45395b6502a5782034658a94dd01b023d0014d69": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ช",
+      "geometry": {
+        "advance_width": 383,
+        "height_norm": 0.42,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.36,
+        "y_max_norm": 0.42,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x008C"
+      ],
+      "target_unicode": "U+0E0A",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "7413d72278aefe20b7019b4b962bbf58f65409015c317d24f9b00e44c13b0b5f": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ย",
+      "geometry": {
+        "advance_width": 396,
+        "height_norm": 0.386,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.339,
+        "y_max_norm": 0.386,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x00A4"
+      ],
+      "target_unicode": "U+0E22",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "757463efcfd8aaff2bae9063d0dfd0a5d9349757b6741981c52ac7e03ad14d7d": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1541,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.23,
+        "y_max_norm": 0.74,
+        "y_min_norm": 0.5859
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x00B1"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "clean_corpus_subset_match"
+    },
+    "77007199883610d23ec6badfa8a89e34d095896f71c73cb7b77971527de7f69f": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ั",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.142,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.29,
+        "y_max_norm": 0.592,
+        "y_min_norm": 0.45
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x00B3"
+      ],
+      "target_unicode": "U+0E31",
+      "verification": "clean_corpus_subset_match"
+    },
+    "77ef58fe73d038b46bc68bde6229f81a6d9aca8b3870eb83262411b086faa683": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "่",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1399,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.0381,
+        "y_max_norm": 0.864,
+        "y_min_norm": 0.7241
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x0127"
+      ],
+      "target_unicode": "U+0E48",
+      "verification": "contour_and_context_mai_ek_thua_pai"
+    },
+    "793e7c84c7c675ffaa51503be605887c9946677f27161e5a2b0305fc96b06d3d": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1921,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2971,
+        "y_max_norm": 0.6721,
+        "y_min_norm": 0.48
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew-Bold:0x0148"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "contour_and_context_low_mai_tho_ru_thuk"
+    },
+    "7b979ba1f468b43a84b72017d42e01d45c23e29e461685da6855e70a21fd97b7": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฝ",
+      "geometry": {
+        "advance_width": 2083,
+        "height_norm": 0.563,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.342,
+        "y_max_norm": 0.5632,
+        "y_min_norm": 0.0002
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/QMCKBB+DBGillSiamX-Light:0x0027"
+      ],
+      "target_unicode": "U+0E1D",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "7dcbbd056c96775c944099dc9bb0396a480a7b881106039861afb61df9433d79": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ห",
+      "geometry": {
+        "advance_width": 1960,
+        "height_norm": 0.4036,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.3284,
+        "y_max_norm": 0.4033,
+        "y_min_norm": -0.0002
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/ZKOMXJ+DBGillSiamX-Light:0x00F2"
+      ],
+      "target_unicode": "U+0E2B",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "7fb51276741093d8f0a095ca6e3e262bebf3d2ae3bfd05bf52a89430d4fb0dfc": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ร",
+      "geometry": {
+        "advance_width": 1487,
+        "height_norm": 0.4099,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.322,
+        "y_max_norm": 0.405,
+        "y_min_norm": -0.0049
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew-Bold:0x0106"
+      ],
+      "target_unicode": "U+0E23",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "82cae7f1cae900d4de5043736b5fb91c28925c030ae2dabfcf359f4f53107f02": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ผ",
+      "geometry": {
+        "advance_width": 1659,
+        "height_norm": 0.405,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2869,
+        "y_max_norm": 0.405,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x00FF"
+      ],
+      "target_unicode": "U+0E1C",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "83392a3af89c3e7a0ba8718bfa2ba77881eabff6fa89c7f89c0c09dc59211c05": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฏ",
+      "geometry": {
+        "advance_width": 1802,
+        "height_norm": 0.647,
+        "number_of_contours": 3,
+        "units_per_em": 4096,
+        "width_norm": 0.3672,
+        "y_max_norm": 0.405,
+        "y_min_norm": -0.2419
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x00F1"
+      ],
+      "target_unicode": "U+0E0F",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "883e1796df6a5bb8443743d72336c4fa7cdf962d4bcccf5612053f2261b3ce94": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ส",
+      "geometry": {
+        "advance_width": 386,
+        "height_norm": 0.438,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.354,
+        "y_max_norm": 0.433,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Normal:0x00AC"
+      ],
+      "target_unicode": "U+0E2A",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "8a996032d8b919a92e2fe7e17ebf10f6983eaa61d943e529fd96e5c07c822508": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "่",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.137,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.0259,
+        "y_max_norm": 0.5439,
+        "y_min_norm": 0.407
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x00F7"
+      ],
+      "target_unicode": "U+0E48",
+      "verification": "cross_subset_single_match"
+    },
+    "906c007d1b22f26fc95a8ba8472288befca0a8989e2d2dae49abc4e37cb0d37c": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ป",
+      "geometry": {
+        "advance_width": 1827,
+        "height_norm": 0.614,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3679,
+        "y_max_norm": 0.614,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x00FE"
+      ],
+      "target_unicode": "U+0E1B",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "9135ac8dab2b5c506f42fcc1520d63982b79f98c7dfc83ccc219b7d2deabfeee": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "จ",
+      "geometry": {
+        "advance_width": 1356,
+        "height_norm": 0.342,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2529,
+        "y_max_norm": 0.342,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x0074"
+      ],
+      "target_unicode": "U+0E08",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "975bf4d53f11b9cfeb17e3793192884e221580d455e92d56c0f8712ba582e63b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฝ",
+      "geometry": {
+        "advance_width": 1659,
+        "height_norm": 0.614,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2869,
+        "y_max_norm": 0.614,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x0100"
+      ],
+      "target_unicode": "U+0E1D",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "9833cc870ee8a66b03884cdbc3e7e6368ca995a527523225947adbf3a6097b20": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ค",
+      "geometry": {
+        "advance_width": 418,
+        "height_norm": 0.387,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.339,
+        "y_max_norm": 0.387,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x0086"
+      ],
+      "target_unicode": "U+0E04",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "99ca73e8c0ac0a194b9c351ad3b80ce001e91ee8a2c97e749e77cfe83adee285": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ค",
+      "geometry": {
+        "advance_width": 1491,
+        "height_norm": 0.3491,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.292,
+        "y_max_norm": 0.3491,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x0070"
+      ],
+      "target_unicode": "U+0E04",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "9a44c209066cf984166b471d3db6355e7b38f8545808a8b8f44d4c9cfea2fed8": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ี",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1812,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2781,
+        "y_max_norm": 0.571,
+        "y_min_norm": 0.3899
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x00A0"
+      ],
+      "target_unicode": "U+0E35",
+      "verification": "clean_corpus_subset_match"
+    },
+    "9d653d5885e6fdb4469367b7063a9e5f966bdf4d9d5d6ec3d3eb9602247a7fa4": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ี",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1096,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.323,
+        "y_max_norm": 0.6062,
+        "y_min_norm": 0.4966
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/CSSEND+DBGillSiamX-Light:0x003C",
+        "Book_Dhama in1hand_web.pdf:/NDYSLH+DBGillSiamX-Light:0x003C",
+        "Book_Dhama in1hand_web.pdf:/ZKOMXJ+DBGillSiamX-Light:0x003C"
+      ],
+      "target_unicode": "U+0E35",
+      "verification": "clean_corpus_subset_match"
+    },
+    "9dba4e0a85d5903b2f2354483b1c22416f3c86635bb768111d893feb726f18a8": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "น",
+      "geometry": {
+        "advance_width": 424,
+        "height_norm": 0.391,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.381,
+        "y_max_norm": 0.386,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x009B"
+      ],
+      "target_unicode": "U+0E19",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "a6dc1b33a6b3a83a36470e5b819e9eaab92af992e66bc481d679d74fbea82055": {
+      "categories": [
+        "fffd",
+        "single_mismapped"
+      ],
+      "char": "ํ",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.159,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.16,
+        "y_max_norm": 0.606,
+        "y_min_norm": 0.447
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Bold:0x00CD",
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Bold:0x00CD",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x00CD",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Bold:0x00CD"
+      ],
+      "target_unicode": "U+0E4D",
+      "verification": "contour_and_context_nikhahit_above_base_ring"
+    },
+    "aab9d99e52cbcb2df767fd0db2a7c91befb86c4d51d22d5bc0cb7094090c9386": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "์",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1411,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.187,
+        "y_max_norm": 0.6941,
+        "y_min_norm": 0.553
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x00B4"
+      ],
+      "target_unicode": "U+0E4C",
+      "verification": "contour_and_cross_subset_thanthakhat_likhasit"
+    },
+    "ac099c917763a9053e5ea0a9f7551b5b9df82431b32431c970f3dcfcadeebfa9": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ั",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.146,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3018,
+        "y_max_norm": 0.5442,
+        "y_min_norm": 0.3982
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x009C"
+      ],
+      "target_unicode": "U+0E31",
+      "verification": "clean_corpus_subset_match"
+    },
+    "add9064fc414166819d92bd2eeeb10a10052a3b0726c1bada567eed37546ba0c": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "พ",
+      "geometry": {
+        "advance_width": 1737,
+        "height_norm": 0.3455,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3708,
+        "y_max_norm": 0.345,
+        "y_min_norm": -0.0005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x0089"
+      ],
+      "target_unicode": "U+0E1E",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "addaf648d8e60051933b4ed562a462b333db91024288865d72057ae4f10317cc": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ท",
+      "geometry": {
+        "advance_width": 1757,
+        "height_norm": 0.405,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3521,
+        "y_max_norm": 0.405,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+CordiaNew:0x00FA"
+      ],
+      "target_unicode": "U+0E17",
+      "verification": "thai_multi_first_cp_single_glyph"
+    },
+    "ae0e04515b783d93e3d44c4fcb12ed39fc3533f910c16d7ae165cb7421f79fe0": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฝ",
+      "geometry": {
+        "advance_width": 423,
+        "height_norm": 0.55,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.318,
+        "y_max_norm": 0.55,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Normal:0x009F"
+      ],
+      "target_unicode": "U+0E1D",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "aec8411ad167e930395ec9429767b647e2d92f9af426932a51081ce39e5c635b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ว",
+      "geometry": {
+        "advance_width": 1178,
+        "height_norm": 0.3521,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2173,
+        "y_max_norm": 0.3501,
+        "y_min_norm": -0.002
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/NDYSLH+DBBradleyCurvedX-Bold:0x0033"
+      ],
+      "target_unicode": "U+0E27",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "b03d2787e0bd47881c4e278e493ba32ba81f400b3a34be26458eda811d87b7f9": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ป",
+      "geometry": {
+        "advance_width": 1987,
+        "height_norm": 0.5681,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.3186,
+        "y_max_norm": 0.5632,
+        "y_min_norm": -0.0049
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/CSSEND+DBGillSiamX-Light:0x0026"
+      ],
+      "target_unicode": "U+0E1B",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "b2516ef2af9bff2b8d011c8079f481e4a0a63065001eb2af8c1262a41e819aed": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ื",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.19,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.297,
+        "y_max_norm": 0.635,
+        "y_min_norm": 0.445
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x00B9"
+      ],
+      "target_unicode": "U+0E37",
+      "verification": "cross_subset_majority_match"
+    },
+    "b33eb27d0397f9627e553aeb96982ccaf53781ace7a0d2a1be78c39307eb807c": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ท",
+      "geometry": {
+        "advance_width": 2009,
+        "height_norm": 0.4031,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.324,
+        "y_max_norm": 0.4031,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/CSSEND+DBGillSiamX-Light:0x0022",
+        "Book_Dhama in1hand_web.pdf:/NDYSLH+DBGillSiamX-Light:0x0022",
+        "Book_Dhama in1hand_web.pdf:/ZKOMXJ+DBGillSiamX-Light:0x0022"
+      ],
+      "target_unicode": "U+0E17",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "b8d0c068b5d04d78741636d24994545a38f4d9b3160666097667e36100ebe400": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "ํ",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1465,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1465,
+        "y_max_norm": 0.6064,
+        "y_min_norm": 0.46
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/CSSEND+DBGillSiamX-Light:0x0051",
+        "Book_Dhama in1hand_web.pdf:/ZKOMXJ+DBGillSiamX-Light:0x0051"
+      ],
+      "target_unicode": "U+0E4D",
+      "verification": "clean_corpus_subset_match"
+    },
+    "b9d84f5efac8a7b3762b0022a15a883887caa8cc00f754014bf81c333730e4d6": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ด",
+      "geometry": {
+        "advance_width": 415,
+        "height_norm": 0.389,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.341,
+        "y_max_norm": 0.389,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Bold:0x0096",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x0096"
+      ],
+      "target_unicode": "U+0E14",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "ba9ef3cccdf5996f84f5415d99693231dc4742b4549d0ab41b76ce9d00d99c9e": {
+      "categories": [
+        "fffd",
+        "thai_multi"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1243,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.1851,
+        "y_max_norm": 0.7896,
+        "y_min_norm": 0.6653
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/QMCKBB+DBGillSiamX-Light:0x004D",
+        "Book_Dhama in1hand_web.pdf:/ZKOMXJ+DBGillSiamX-Light:0x004D"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "bca49ae8bfefb59f7db49e5524c7c52cc529bbf8fb5a57cab9959fabfce77a51": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฆ",
+      "geometry": {
+        "advance_width": 450,
+        "height_norm": 0.386,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.386,
+        "y_max_norm": 0.381,
+        "y_min_norm": -0.005
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Normal:0x0088",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x0088"
+      ],
+      "target_unicode": "U+0E06",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "bca55f9db04c6e095b9dc2f3d12ae8e47d9444692cf29c6f852b5746d31e3417": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ภ",
+      "geometry": {
+        "advance_width": 1439,
+        "height_norm": 0.3518,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2659,
+        "y_max_norm": 0.3491,
+        "y_min_norm": -0.0027
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBBradleyCurvedX-Bold:0x002C"
+      ],
+      "target_unicode": "U+0E20",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "bd60c510569c26f6085e9e249f0876e139dcbf22a03a09e29c4adaf003fb960c": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ภ",
+      "geometry": {
+        "advance_width": 1651,
+        "height_norm": 0.3479,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3311,
+        "y_max_norm": 0.343,
+        "y_min_norm": -0.0049
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x008B"
+      ],
+      "target_unicode": "U+0E20",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "be3be22c8c8b9468d1bbe36e3e5b982cd3cdc54f358b7bd185c98d4e4addf14b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ธ",
+      "geometry": {
+        "advance_width": 1311,
+        "height_norm": 0.3459,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.2878,
+        "y_max_norm": 0.3459,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x0083"
+      ],
+      "target_unicode": "U+0E18",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "be6ff3ab47c35ad7a6cecd2c27eb30c57af86e568715f9eb6a872b3e86bc0cd5": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ค",
+      "geometry": {
+        "advance_width": 1732,
+        "height_norm": 0.4109,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.3318,
+        "y_max_norm": 0.4089,
+        "y_min_norm": -0.002
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+DBMahaChaiX:0x0011",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+DBMahaChaiX:0x0011",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBMahaChaiX:0x0011"
+      ],
+      "target_unicode": "U+0E04",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "c0167f28ef8d8fcfd84e612131a584631bd33ad209904dfcbddabeaa6dbe637b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฝ",
+      "geometry": {
+        "advance_width": 1528,
+        "height_norm": 0.4961,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.269,
+        "y_max_norm": 0.4961,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x0088"
+      ],
+      "target_unicode": "U+0E1D",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "c8bde40a0d24d2e356f4934fb1a23b0edbd8b8a144efa4350f5472e90af3805b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ว",
+      "geometry": {
+        "advance_width": 1548,
+        "height_norm": 0.4136,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.2654,
+        "y_max_norm": 0.4087,
+        "y_min_norm": -0.0049
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/NDYSLH+DBGillSiamX-Light:0x002F"
+      ],
+      "target_unicode": "U+0E27",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "c92145496d8f4a6c61751b39e5c6b9314053610072ba7b682bb5c2d30a99db72": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1667,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2422,
+        "y_max_norm": 0.554,
+        "y_min_norm": 0.3872
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x00F8"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "clean_corpus_subset_match"
+    },
+    "c98297a913ea305a933c2c9946de28eebaa98a0b081bf3d5c3d35184b4277f53": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ข",
+      "geometry": {
+        "advance_width": 1339,
+        "height_norm": 0.3489,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.26,
+        "y_max_norm": 0.3489,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBBradleyCurvedX-Bold:0x000F"
+      ],
+      "target_unicode": "U+0E02",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "ce688c4798543f8e35d76033504132345bc3bf6d96217ef2889c9d2a11c1e86b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ล",
+      "geometry": {
+        "advance_width": 1526,
+        "height_norm": 0.4116,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.3074,
+        "y_max_norm": 0.4092,
+        "y_min_norm": -0.0024
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBMahaChaiX:0x0031"
+      ],
+      "target_unicode": "U+0E25",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "cf41138ea3b4d7876e77d8120815a48e74c8c68257cd27cca5c8641622451527": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฮ",
+      "geometry": {
+        "advance_width": 375,
+        "height_norm": 0.412,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.307,
+        "y_max_norm": 0.412,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Normal:0x00B0"
+      ],
+      "target_unicode": "U+0E2E",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "d451a64faad21f0bad4ca05cfffd39c594750c3e851b8530296070ebfd9097fe": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ป",
+      "geometry": {
+        "advance_width": 1445,
+        "height_norm": 0.4929,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2766,
+        "y_max_norm": 0.4929,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/NDYSLH+DBBradleyCurvedX-Bold:0x0027",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBBradleyCurvedX-Bold:0x0027"
+      ],
+      "target_unicode": "U+0E1B",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "d5cd9d26c1bd0ddc0e260ffe495c9df034963c67fe8617543cb7042d3fd80099": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ฏ",
+      "geometry": {
+        "advance_width": 418,
+        "height_norm": 0.544,
+        "number_of_contours": 3,
+        "units_per_em": 1000,
+        "width_norm": 0.391,
+        "y_max_norm": 0.386,
+        "y_min_norm": -0.158
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Italic:0x0091"
+      ],
+      "target_unicode": "U+0E0F",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "d7a6a954fe16984ed8280158af0cf2932ba8c491954481ec6cc397520b94da2d": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.155,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2249,
+        "y_max_norm": 0.7461,
+        "y_min_norm": 0.5911
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x00B1"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "cross_subset_single_match"
+    },
+    "d84eb6d99e97f50933fab5fb04a0d9e4220f9d0da9537cc1d94db64f000bbd40": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ู",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.196,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.209,
+        "y_max_norm": -0.042,
+        "y_min_norm": -0.238
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+JSJindara-Normal:0x00BB"
+      ],
+      "target_unicode": "U+0E39",
+      "verification": "cross_subset_majority_match"
+    },
+    "d99e9c17ee406fbe2d7228fb8a6b7d86f6a91e10af9a7197050490949aac58ec": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "่",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.132,
+        "number_of_contours": 1,
+        "units_per_em": 1000,
+        "width_norm": 0.051,
+        "y_max_norm": 0.82,
+        "y_min_norm": 0.688
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Italic:0x00C8"
+      ],
+      "target_unicode": "U+0E48",
+      "verification": "cross_subset_single_match"
+    },
+    "d9b18e10ef4f91530f165f84cf52963fd83873cfc5b0bf28fcbf8a817d525d96": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "า",
+      "geometry": {
+        "advance_width": 1530,
+        "height_norm": 0.4041,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.3071,
+        "y_max_norm": 0.4041,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+DBKingKaan-Bold:0x003E",
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+DBKingKaan-Bold:0x003E",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+DBKingKaan-Bold:0x003E",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBKingKaan-Bold:0x003E"
+      ],
+      "target_unicode": "U+0E32",
+      "verification": "contour_and_context_sara_aa_kam_tham"
+    },
+    "dbfc5c279f8cfb477a6670283513a2937c05b7ead86533809ea7ab576e8dee5c": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ป",
+      "geometry": {
+        "advance_width": 1597,
+        "height_norm": 0.4961,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3174,
+        "y_max_norm": 0.4961,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x0086"
+      ],
+      "target_unicode": "U+0E1B",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "dd9e8eafeba665e9ad429ae8b750469d757163adf739958ea5f3a57bcca9db42": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ล",
+      "geometry": {
+        "advance_width": 1430,
+        "height_norm": 0.3511,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2681,
+        "y_max_norm": 0.345,
+        "y_min_norm": -0.0061
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x0090"
+      ],
+      "target_unicode": "U+0E25",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "de898d3cd9e08a2cd2d2eab350dc4bb840406b5f177d33568f4df9c8aa09cf47": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ต",
+      "geometry": {
+        "advance_width": 412,
+        "height_norm": 0.381,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.334,
+        "y_max_norm": 0.381,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x0097"
+      ],
+      "target_unicode": "U+0E15",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "deea7cdfa0a8bfb7bff3f2c83263f050e3c170e9e0d1017019c3f8b0a2f0e1c0": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "บ",
+      "geometry": {
+        "advance_width": 1597,
+        "height_norm": 0.3411,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3149,
+        "y_max_norm": 0.3411,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x0085"
+      ],
+      "target_unicode": "U+0E1A",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "e25a9ae69eb043b0c315d38ef90a76ea97a7aa726836a0a0cdbf172c8b2cb17a": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ิ",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.165,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.298,
+        "y_max_norm": 0.603,
+        "y_min_norm": 0.438
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x00B6"
+      ],
+      "target_unicode": "U+0E34",
+      "verification": "clean_corpus_subset_match"
+    },
+    "e5374e1ce32b886fac8cf17c6b808dca146e20bd12d2f790e222e5459ef4aaff": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "่",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.132,
+        "number_of_contours": 1,
+        "units_per_em": 1000,
+        "width_norm": 0.032,
+        "y_max_norm": 0.82,
+        "y_min_norm": 0.688
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Normal:0x007D"
+      ],
+      "target_unicode": "U+0E48",
+      "verification": "cross_subset_single_match"
+    },
+    "e631edc8eef0910c63bb16e134a0d0fc05eda29b1e8069259604f72f24a17d6e": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ด",
+      "geometry": {
+        "advance_width": 1495,
+        "height_norm": 0.3479,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2891,
+        "y_max_norm": 0.3479,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x007F"
+      ],
+      "target_unicode": "U+0E14",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "e799f69976e0b00b311f8c5143da75bdd5a263d7c4ef46aeee52a9635fe37549": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "ํ",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1072,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1497,
+        "y_max_norm": 0.5854,
+        "y_min_norm": 0.4783
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+DBMahaChaiX:0x0056",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+DBMahaChaiX:0x0056"
+      ],
+      "target_unicode": "U+0E4D",
+      "verification": "clean_corpus_subset_match"
+    },
+    "e7b77f92314ad03a63500555973c5a0af18dad2a2e51dcf6b91df7bac1b28e2b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ก",
+      "geometry": {
+        "advance_width": 396,
+        "height_norm": 0.386,
+        "number_of_contours": 1,
+        "units_per_em": 1000,
+        "width_norm": 0.323,
+        "y_max_norm": 0.386,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+JSJindara-Normal:0x0083"
+      ],
+      "target_unicode": "U+0E01",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "e837221f8ba278429516929a01e8c30f33562a461ef7e9df6a518ab0b812e78b": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ช",
+      "geometry": {
+        "advance_width": 1930,
+        "height_norm": 0.408,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.3555,
+        "y_max_norm": 0.4031,
+        "y_min_norm": -0.0049
+      },
+      "seen_in": [
+        "Book_Dhama in1hand_web.pdf:/CSSEND+DBGillSiamX-Light:0x0016",
+        "Book_Dhama in1hand_web.pdf:/NDYSLH+DBGillSiamX-Light:0x0016"
+      ],
+      "target_unicode": "U+0E0A",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "eb0337596029bb92c49c77e060d8b19039341b7a2ba6fe5f2731ee90f0351254": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ข",
+      "geometry": {
+        "advance_width": 1507,
+        "height_norm": 0.342,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2871,
+        "y_max_norm": 0.342,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x006E"
+      ],
+      "target_unicode": "U+0E02",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "eb64fab468b051c2ac4b0bbc32171d12222aa259bddd87b4568cf2d9b0469b80": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ี",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.208,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.298,
+        "y_max_norm": 0.646,
+        "y_min_norm": 0.438
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+JSJindara-Bold:0x00B7"
+      ],
+      "target_unicode": "U+0E35",
+      "verification": "clean_corpus_subset_match"
+    },
+    "efc86cc8a2f201f7bab37cc0757c3629b404f36895d4299189c3112697a1af61": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "ํ",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1599,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1599,
+        "y_max_norm": 0.625,
+        "y_min_norm": 0.4651
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+DBKingKaan-Bold:0x0056",
+        "book_Saitrong_Luangta_web.pdf:/QGULBB+DBKingKaan-Bold:0x0056",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+DBKingKaan-Bold:0x0056",
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBKingKaan-Bold:0x0056"
+      ],
+      "target_unicode": "U+0E4D",
+      "verification": "contour_and_context_nikhahit_kam_tham"
+    },
+    "f192d5fd792378243a85d5e78dc487cbaac985d9e1c38c8ae7d027148f7ce19f": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "า",
+      "geometry": {
+        "advance_width": 969,
+        "height_norm": 0.4094,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.1936,
+        "y_max_norm": 0.408,
+        "y_min_norm": -0.0015
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/PXKFND+DBMahaChaiX:0x003E",
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+DBMahaChaiX:0x003E"
+      ],
+      "target_unicode": "U+0E32",
+      "verification": "clean_corpus_subset_match"
+    },
+    "f286b0fc50f0dc362955ac228f63994e04a883cae82235baf918e603c10d898d": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ท",
+      "geometry": {
+        "advance_width": 1642,
+        "height_norm": 0.343,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3281,
+        "y_max_norm": 0.343,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x0082"
+      ],
+      "target_unicode": "U+0E17",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "f2d176b06084abf55a73648dce86698c03daf2be18c965e037df4617daaf6077": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "พ",
+      "geometry": {
+        "advance_width": 1769,
+        "height_norm": 0.3433,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.365,
+        "y_max_norm": 0.343,
+        "y_min_norm": -0.0002
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x0089"
+      ],
+      "target_unicode": "U+0E1E",
+      "verification": "thai_multi_first_cp_and_clean_subset_match"
+    },
+    "f2fa1e1c0f971da3af1a31c3334d1fbcad8f4165838369f987c3518af403fb9e": {
+      "categories": [
+        "thai_multi"
+      ],
+      "char": "ป",
+      "geometry": {
+        "advance_width": 1597,
+        "height_norm": 0.4609,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.3149,
+        "y_max_norm": 0.4609,
+        "y_min_norm": 0.0
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Light:0x0086"
+      ],
+      "target_unicode": "U+0E1B",
+      "verification": "thai_multi_first_cp_and_single_subset_match"
+    },
+    "f35cd16dc3cca0ddbcf02c70b7cc5304f9c579e51a25b9984cb8ef351f790ae5": {
+      "categories": [
+        "single_mismapped"
+      ],
+      "char": "ื",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.1821,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.2751,
+        "y_max_norm": 0.572,
+        "y_min_norm": 0.3899
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX-Bold:0x00A2"
+      ],
+      "target_unicode": "U+0E37",
+      "verification": "cross_subset_majority_match"
+    },
+    "fb2a3fef674233bbfe1525bab3477ebb0c53b6859c32b144596a81d8c2ac4c43": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "้",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.182,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.272,
+        "y_max_norm": 0.852,
+        "y_min_norm": 0.67
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/SBOXDX+JSJindara-Bold:0x00C9"
+      ],
+      "target_unicode": "U+0E49",
+      "verification": "clean_corpus_subset_match"
+    },
+    "fbb4a7a028f634068ebd8f25fdfd4ee5fdcc455ba5c1a00ffc60f249c9abb6be": {
+      "categories": [
+        "fffd"
+      ],
+      "char": "่",
+      "geometry": {
+        "advance_width": 0,
+        "height_norm": 0.116,
+        "number_of_contours": 1,
+        "units_per_em": 4096,
+        "width_norm": 0.0381,
+        "y_max_norm": 0.7329,
+        "y_min_norm": 0.6169
+      },
+      "seen_in": [
+        "book_Saitrong_Luangta_web.pdf:/XUMBVN+DBThaiTextX:0x00B0"
+      ],
+      "target_unicode": "U+0E48",
+      "verification": "clean_corpus_subset_match"
+    }
+  },
+  "entry_count": 134,
+  "schema_version": 1,
+  "target_books": [
+    "Book_Dhama in1hand_web.pdf",
+    "book_Saitrong_Luangta_web.pdf"
+  ]
+}
