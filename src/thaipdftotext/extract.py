@@ -40,23 +40,45 @@ def parse_cmap_source_ranges(cmap: str) -> dict[str, Any]:
     text = re.sub(r"%[^\r\n]*", "", cmap)
     ranges: list[dict[str, Any]] = []
     errors: list[str] = []
+    fffd_source_codes: set[str] = set()
     for kind in ("bfchar", "bfrange"):
-        for block in re.finditer(rf"(\d+)\s+begin{kind}\b(.*?)end{kind}\b", text, re.S):
+        for block in re.finditer(rf"(\d+)\s+begin{kind}\b(.*?)end{kind}\b", text, re.DOTALL):
             if kind == "bfchar":
                 entries = re.findall(r"<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>", block.group(2))
                 source_pairs = [(entry[0], entry[0]) for entry in entries]
+                for src, destination in entries:
+                    if len(src) % 2 == 0 and destination.upper() == "FFFD":
+                        fffd_source_codes.add(src.upper())
             else:
                 entries = re.findall(
                     r"<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<[^>]+>|\[[^\]]*\])",
                     block.group(2),
-                    re.S,
+                    re.DOTALL,
                 )
                 source_pairs = [(entry[0], entry[1]) for entry in entries]
                 for low, high, destination in entries:
-                    if destination.startswith("[") and len(re.findall(r"<[^>]+>", destination)) != (
-                        int(high, 16) - int(low, 16) + 1
-                    ):
-                        errors.append("bfrange_destination_array_length")
+                    valid_range = len(low) == len(high) and len(low) % 2 == 0 and int(high, 16) >= int(low, 16)
+                    if destination.startswith("["):
+                        items = re.findall(r"<([^>]+)>", destination)
+                        if len(items) != (int(high, 16) - int(low, 16) + 1):
+                            errors.append("bfrange_destination_array_length")
+                        if valid_range:
+                            low_val = int(low, 16)
+                            range_len = int(high, 16) - low_val
+                            width = len(low)
+                            for offset, item in enumerate(items):
+                                if offset > range_len:
+                                    break
+                                if item.strip().upper() == "FFFD":
+                                    fffd_source_codes.add(f"{low_val + offset:0{width}X}")
+                    elif valid_range:
+                        dest_hex = destination[1:-1].strip()
+                        if len(dest_hex) == 4 and re.fullmatch(r"[0-9a-fA-F]{4}", dest_hex):
+                            low_val = int(low, 16)
+                            dest_start = int(dest_hex, 16)
+                            dest_end = dest_start + (int(high, 16) - low_val)
+                            if dest_start <= 0xFFFD <= dest_end:
+                                fffd_source_codes.add(f"{low_val + (0xFFFD - dest_start):0{len(low)}X}")
             if len(entries) != int(block.group(1)):
                 errors.append(f"{kind}_declared_entry_count")
             for low, high in source_pairs:
@@ -72,6 +94,7 @@ def parse_cmap_source_ranges(cmap: str) -> dict[str, Any]:
         "source_code_ranges": ranges,
         "source_code_widths": sorted({entry["bytes"] for entry in ranges}),
         "parse_errors": sorted(set(errors)),
+        "fffd_source_codes": sorted(fffd_source_codes),
     }
 
 

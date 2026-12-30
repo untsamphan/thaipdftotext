@@ -61,6 +61,38 @@ def test_parse_cmap_source_ranges() -> None:
     assert len(result["source_code_ranges"]) == 3
 
 
+def test_parse_cmap_source_ranges_fffd_inventory() -> None:
+    cmap_with_fffd = """
+    3 beginbfchar
+    <006f> <FFFD>
+    <006F> <fffd>
+    <0a> <fffd>
+    endbfchar
+    3 beginbfrange
+    <0010> <0015> <FFFB>
+    <0020> <0022> <fffd>
+    <0030> <0032> [<0041> <FFFD> <fffd>]
+    endbfrange
+    """
+    result = parse_cmap_source_ranges(cmap_with_fffd)
+    assert result["parse_errors"] == []
+    assert result["source_code_widths"] == [1, 2]
+    assert result["fffd_source_codes"] == ["0012", "0020", "0031", "0032", "006F", "0A"]
+
+    cmap_without_fffd = """
+    1 beginbfchar
+    <006F> <F70B>
+    endbfchar
+    2 beginbfrange
+    <0001> <0003> <0041>
+    <0010> <0011> [<0044> <0045>]
+    endbfrange
+    """
+    clean_result = parse_cmap_source_ranges(cmap_without_fffd)
+    assert clean_result["parse_errors"] == []
+    assert clean_result["fffd_source_codes"] == []
+
+
 def test_cli_reports_warnings_to_stderr_and_respects_quiet(capsys: pytest.CaptureFixture[str]) -> None:
     sample = Path("samples/02_unknown_pua_f71b_mbu68_p925.pdf")
     exit_code = main([str(sample)])
