@@ -63,21 +63,35 @@ def test_parse_cmap_source_ranges() -> None:
 
 def test_parse_cmap_source_ranges_fffd_inventory() -> None:
     cmap_with_fffd = """
-    3 beginbfchar
+    4 beginbfchar
     <006f> <FFFD>
     <006F> <fffd>
     <0a> <fffd>
+    <0070> <0E01FFFD>
     endbfchar
-    3 beginbfrange
+    5 beginbfrange
     <0010> <0015> <FFFB>
     <0020> <0022> <fffd>
-    <0030> <0032> [<0041> <FFFD> <fffd>]
+    <0030> <0032> [<0041> <FFFD> <0E01fffd>]
+    <0040> <0042> <0E01FFFC>
+    <0050> <0051> <FFFD0041>
     endbfrange
     """
     result = parse_cmap_source_ranges(cmap_with_fffd)
     assert result["parse_errors"] == []
     assert result["source_code_widths"] == [1, 2]
-    assert result["fffd_source_codes"] == ["0012", "0020", "0031", "0032", "006F", "0A"]
+    assert result["fffd_source_codes"] == [
+        "0012",
+        "0020",
+        "0031",
+        "0032",
+        "0041",
+        "0050",
+        "0051",
+        "006F",
+        "0070",
+        "0A",
+    ]
 
     cmap_without_fffd = """
     1 beginbfchar

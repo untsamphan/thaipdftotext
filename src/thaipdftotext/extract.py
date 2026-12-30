@@ -24,11 +24,84 @@ SYMBOL_MAPPED_MAX_THAI_RATIO = 0.05
 SYMBOL_MAPPED_MIN_RATIO = 0.30
 
 
+def _is_thai_char(char: str) -> bool:
+    code = ord(char)
+    return 0x0E00 <= code <= 0x0E7F
+
+
 def _is_symbol_mapped_char(char: str) -> bool:
     if char in STANDARD_TYPOGRAPHIC_PUNCTUATION:
         return False
     code = ord(char)
     return 0x00A0 <= code <= 0x024F or 0x2010 <= code <= 0x26FF
+
+
+def _hex_contains_fffd(hex_value: str) -> bool:
+    """Return True if a hex UTF-16BE CMap destination contains U+FFFD."""
+    cleaned = hex_value.strip().upper()
+    if not cleaned or len(cleaned) % 4 != 0 or not re.fullmatch(r"[0-9A-F]+", cleaned):
+        return False
+    return any(cleaned[idx : idx + 4] == "FFFD" for idx in range(0, len(cleaned), 4))
+
+
+def _fffd_codes_in_bfrange(low: str, high: str, destination: str) -> tuple[set[str], list[str]]:
+    """Return source codes mapped to U+FFFD and any parse errors for one bfrange entry."""
+    codes: set[str] = set()
+    errors: list[str] = []
+    valid_range = len(low) == len(high) and len(low) % 2 == 0 and int(high, 16) >= int(low, 16)
+    if destination.startswith("["):
+        items = re.findall(r"<([^>]+)>", destination)
+        if len(items) != (int(high, 16) - int(low, 16) + 1):
+            errors.append("bfrange_destination_array_length")
+        if valid_range:
+            low_val = int(low, 16)
+            range_len = int(high, 16) - low_val
+            width = len(low)
+            for offset, item in enumerate(items):
+                if offset > range_len:
+                    break
+                if _hex_contains_fffd(item):
+                    codes.add(f"{low_val + offset:0{width}X}")
+    elif valid_range:
+        dest_hex = destination[1:-1].strip().upper()
+        if len(dest_hex) >= 4 and len(dest_hex) % 4 == 0 and re.fullmatch(r"[0-9A-F]+", dest_hex):
+            low_val = int(low, 16)
+            range_len = int(high, 16) - low_val
+            width = len(low)
+            prefix_has_fffd = any(
+                dest_hex[idx : idx + 4] == "FFFD" for idx in range(0, len(dest_hex) - 4, 4)
+            )
+            if prefix_has_fffd:
+                for offset in range(range_len + 1):
+                    codes.add(f"{low_val + offset:0{width}X}")
+            else:
+                dest_start = int(dest_hex[-4:], 16)
+                dest_end = dest_start + range_len
+                if dest_start <= 0xFFFD <= dest_end:
+                    codes.add(f"{low_val + (0xFFFD - dest_start):0{width}X}")
+    return codes, errors
+
+
+def _encoding_anomaly_counts(decoded: str) -> dict[str, int]:
+    """Count leaked glyph names, Thai chars, and symbol-mapped chars on a page."""
+    leaked_glyph_name_count = len(LEAKED_GLYPH_NAME_RE.findall(decoded))
+    non_ws_count = 0
+    thai_count = 0
+    symbol_mapped_char_count = 0
+    for char in decoded:
+        if char.isspace():
+            continue
+        non_ws_count += 1
+        if _is_thai_char(char):
+            thai_count += 1
+        elif _is_symbol_mapped_char(char):
+            symbol_mapped_char_count += 1
+    return {
+        "leaked_glyph_name_count": leaked_glyph_name_count,
+        "non_ws_count": non_ws_count,
+        "thai_count": thai_count,
+        "symbol_mapped_char_count": symbol_mapped_char_count,
+    }
 
 
 def _write_json(path: Path, value: Any) -> None:
@@ -47,7 +120,7 @@ def parse_cmap_source_ranges(cmap: str) -> dict[str, Any]:
                 entries = re.findall(r"<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>", block.group(2))
                 source_pairs = [(entry[0], entry[0]) for entry in entries]
                 for src, destination in entries:
-                    if len(src) % 2 == 0 and destination.upper() == "FFFD":
+                    if len(src) % 2 == 0 and _hex_contains_fffd(destination):
                         fffd_source_codes.add(src.upper())
             else:
                 entries = re.findall(
@@ -57,28 +130,9 @@ def parse_cmap_source_ranges(cmap: str) -> dict[str, Any]:
                 )
                 source_pairs = [(entry[0], entry[1]) for entry in entries]
                 for low, high, destination in entries:
-                    valid_range = len(low) == len(high) and len(low) % 2 == 0 and int(high, 16) >= int(low, 16)
-                    if destination.startswith("["):
-                        items = re.findall(r"<([^>]+)>", destination)
-                        if len(items) != (int(high, 16) - int(low, 16) + 1):
-                            errors.append("bfrange_destination_array_length")
-                        if valid_range:
-                            low_val = int(low, 16)
-                            range_len = int(high, 16) - low_val
-                            width = len(low)
-                            for offset, item in enumerate(items):
-                                if offset > range_len:
-                                    break
-                                if item.strip().upper() == "FFFD":
-                                    fffd_source_codes.add(f"{low_val + offset:0{width}X}")
-                    elif valid_range:
-                        dest_hex = destination[1:-1].strip()
-                        if len(dest_hex) == 4 and re.fullmatch(r"[0-9a-fA-F]{4}", dest_hex):
-                            low_val = int(low, 16)
-                            dest_start = int(dest_hex, 16)
-                            dest_end = dest_start + (int(high, 16) - low_val)
-                            if dest_start <= 0xFFFD <= dest_end:
-                                fffd_source_codes.add(f"{low_val + (0xFFFD - dest_start):0{len(low)}X}")
+                    range_fffd, range_errors = _fffd_codes_in_bfrange(low, high, destination)
+                    fffd_source_codes.update(range_fffd)
+                    errors.extend(range_errors)
             if len(entries) != int(block.group(1)):
                 errors.append(f"{kind}_declared_entry_count")
             for low, high in source_pairs:
@@ -219,19 +273,11 @@ def extract_page(page: Any, pdf_page: int, inventory: dict[str, Any]) -> dict[st
     decoded = decode_glyphs(raw)
     unknown_pua = count_codepoints("".join(char for char in decoded if is_pua(char)))
     spacing_issues = find_intracluster_spaces(decoded)
-    leaked_glyph_name_count = len(LEAKED_GLYPH_NAME_RE.findall(decoded))
-    non_ws_count = 0
-    thai_count = 0
-    symbol_mapped_char_count = 0
-    for char in decoded:
-        if char.isspace():
-            continue
-        non_ws_count += 1
-        code = ord(char)
-        if 0x0E00 <= code <= 0x0E7F:
-            thai_count += 1
-        elif _is_symbol_mapped_char(char):
-            symbol_mapped_char_count += 1
+    anomaly = _encoding_anomaly_counts(decoded)
+    leaked_glyph_name_count = anomaly["leaked_glyph_name_count"]
+    non_ws_count = anomaly["non_ws_count"]
+    thai_count = anomaly["thai_count"]
+    symbol_mapped_char_count = anomaly["symbol_mapped_char_count"]
 
     warnings: list[str] = []
     if unknown_pua:
