@@ -70,3 +70,11 @@ Leave any unmatched glyph untouched and visibly flagged. Follow the **Shared Def
 - `.venv/bin/pytest -q`: **29 passed** (includes new positive & negative synthetic outline-map tests).
 - `.venv/bin/ruff check src/thaipdftotext/extract.py tests/test_core.py scripts/derive_type0_outline_map.py`: **All checks passed!**
 - `.venv/bin/mypy src tests`: **Success: no issues found in 6 source files**.
+
+### 2026-12-30 — Post-Recovery Cross-Note (`a5fede5`)
+
+- **Refactored layout:** The stdlib TTF parser moved to [`src/thaipdftotext/ttf.py`](../../../src/thaipdftotext/ttf.py) (with shared `_raw_ttf_glyf_slice` and bounded LRU caches), and `make_type0_outline_recovery_rule` moved to [`src/thaipdftotext/recovery/rules.py`](../../../src/thaipdftotext/recovery/rules.py). `src/thaipdftotext/type0_outline_map.json` is unchanged (134 entries, 27 CMap SHA-256s) and explicitly declared in `pyproject.toml` `package-data`.
+- **Single-pipeline update (`a5fede5`):** `decoded` now always runs through `pypdf`'s own layout engine. Updated hashes/counts in [`golden-post-recovery.json`](../golden-post-recovery.json) (provenance counts and `raw_text_sha256` unchanged; `U+FFFD` remains `0`):
+  - `Book_Dhama in1hand_web.pdf`: `decoded_text_sha256` → `934f2fbd1eee0dc0795a249548b5a2141d9c87e0d8121613071c057f6e0651fd` (`intracluster_space_detected: 113`, restored to stock `pypdf` spacing baseline; `type0_outline_cmap_recovery: 246`, `type1_fffd_differences: 20,999`).
+  - `book_Saitrong_Luangta_web.pdf`: `decoded_text_sha256` → `0bac0594f372008afad167ac613cdd893920ffc9e8ccd06f95ed9492955b889c` (`intracluster_space_detected: 9`; `type0_outline_cmap_recovery: 26,903`).
+- **Oracle caveat:** `type0_outline_map.json` entries were verified via contour/context checks and cross-subset matches; no external renderer (`pdftotext`/`pdftoppm`/`mutool`/`gs`) is installed in this environment for pixel-level oracle verification.

@@ -44,3 +44,12 @@ Ticket `10` proved this is 100% deterministic across all 13 watsom books and aff
   - `p.20`: `แต่ถ้าสติไม่ดี  ปัญญาไม่เกิด  จิตเราก็แล่นไปในสังสารวัฏที่ | เรียกว่าวัฏสงสาร  เข้าไปใน...`
 - **Sample** `samples/02_unknown_pua_f71b_mbu68_p925.pdf`: byte-identical `raw.txt` and `decoded.txt`.
 - **Checks:** `.venv/bin/pytest -q`: **31 passed**; `.venv/bin/ruff check`: All checks passed; `.venv/bin/mypy src tests`: Success (6 source files).
+
+### 2026-12-30 — Post-Recovery Cross-Note (`a5fede5`)
+
+- **Refactored location:** `recover_type1_fffd_differences` moved to [`src/thaipdftotext/recovery/rules.py`](../../../src/thaipdftotext/recovery/rules.py). A rule-ordering overlap test (`test_type1_differences_rule_wins_over_macthai_when_both_match`) was added to [`tests/test_core.py`](../../../tests/test_core.py).
+- **Single-pipeline update (`a5fede5`):** `decoded` now always uses `pypdf`'s own layout engine. Updated values for `Book_Dhama in1hand_web.pdf` in [`golden-post-recovery.json`](../golden-post-recovery.json):
+  - `raw_text_sha256`: `1dacb44bfb66ff5ddb13dcbc361f22bc3240c24466d0e92fa0267173beb9d069` (unchanged)
+  - `decoded_text_sha256`: `934f2fbd1eee0dc0795a249548b5a2141d9c87e0d8121613071c057f6e0651fd`
+  - `intracluster_space_detected`: `113` (previously reported as `22` under the removed custom `recovered_parts` layout pipeline — the `113 → 35 → 23 → 22` drop was a spacing side effect, not an encoding fix).
+  - `recovery_provenance`: unchanged (`type1_fffd_differences: 20,999`, `type0_outline_cmap_recovery: 246`, `19,685` runs, `23,753` chars, `242` pages).

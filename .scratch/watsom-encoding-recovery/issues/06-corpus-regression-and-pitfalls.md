@@ -69,3 +69,17 @@ Note: Each affected ticket (`01`, `02`, `03`, `05`) records its exact page-level
 - `.venv/bin/ruff check src/thaipdftotext/extract.py tests/test_core.py scripts/derive_nikhahit_fingerprints.py`: **All checks passed!**
 - `.venv/bin/mypy src tests`: **Success: no issues found in 6 source files**.
 - `git ls-files '*.pdf'`: only the 5 committed `samples/*.pdf` files (zero copyrighted third-party PDFs).
+
+### 2026-12-30 — Superseded Snapshot Cross-Note (`a5fede5`)
+
+The table above is the **historical Ticket `00`–`06` snapshot** (retained for audit traceability). Subsequent work in Tickets `07`–`12` plus the P0/P1 hardening commit (`a5fede5`) updated the post-recovery corpus state:
+
+- **Pre-recovery baseline (unchanged):** [`golden-baseline.json`](../golden-baseline.json) — all 13 `raw_text_sha256` values continue to match verbatim.
+- **Current post-recovery baseline:** [`golden-post-recovery.json`](../golden-post-recovery.json), enforced by the opt-in test [`tests/test_corpus.py`](../../../tests/test_corpus.py) (`THAIPDFTOTEXT_RUN_CORPUS=1 .venv/bin/pytest tests/test_corpus.py`, 13/13 passed).
+- **Superseded items from above:**
+  - `Book_Dhama in1hand_web.pdf` (`DBGillSiamX-Light`) and `book_Saitrong_Luangta_web.pdf` (Bucket C `/Type0` fonts): recovered in [`08`](08-recover-type0-outline-keyed-cmaps.md) (`U+FFFD: 0`, `replacement_character: 0`).
+  - `Bodhidharma.pdf` (`/ellipsis;`, `/endash;`, `/quoteright;`): recovered in [`09`](09-recover-bodhidharma-punct-tokens.md) (`leaked_glyph_name_count: 0`).
+  - `Book_Dhama in1hand_web.pdf` (`/Type1` `ChulabhornLikitText-*` non-`FFFD` overrides): recovered in [`11`](11-recover-type1-differences-override.md).
+  - Single-pipeline layout fix (`a5fede5`): `decoded` now always uses `pypdf`'s own layout engine (no custom `recovered_parts` layout pipeline). As a result, `Book_Dhama in1hand_web.pdf` `intracluster_space_detected` returned from the earlier `35`/`23`/`22` custom-spacing values to `113` (matching stock `pypdf`'s baseline).
+- **Current corpus totals:** 0 `U+FFFD` chars, 0 `leaked_glyph_name` pages, 0 `symbol_mapped_text_suspected` pages, 0 `unknown_private_use_characters` pages, and byte-identical control books (`Book_Vimutidham.pdf`, `DailyPrayer.pdf`, `manualOfSelfAwareness.pdf`).
+- **Remaining excluded fonts:** `/Type3` `/circle` bullet fonts (`LuangTaHotline.pdf` `obj:291:0` = 35 chars; `Satipattan.pdf` `obj:2190:0` = 106 chars) and `/WinAnsiEncoding` numeric font (`MindfulnessHandbook.pdf` `obj:225:0`).

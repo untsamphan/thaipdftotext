@@ -50,3 +50,12 @@ Implemented `make_macthai_symbol_recovery_rule` / `recover_macthai_symbol_mapped
 #### Caveat
 
 - Recovered output retains existing Ticket `00` `Td`/`Tm` newline-emission breaks inside a few visually spaced/raised glyph runs (e.g., `ให้รู\n้สึก`, `คู\n่มือ`, `ฝึ\n ก ใ จ`). This is a layout/line-break artifact in the shared seam, not an encoding error.
+
+### 2026-12-30 — Approval Gate & Post-Recovery Update (`a5fede5`)
+
+- **Gate record:** Human approval of Ticket `04`'s 38 verified MacThai `/Type1` fonts and mapping rules is backfilled in [`04-research-symbol-mapped-tounicode.md`](04-research-symbol-mapped-tounicode.md) (`## Comments`).
+- **Single-pipeline update (`a5fede5`):** Replaced the custom `recovered_parts` layout pipeline with `pypdf`'s own layout engine (with `get_text_operands` substitution for recovered runs only). Code moved to [`src/thaipdftotext/recovery/`](../../../src/thaipdftotext/recovery/rules.py). Current hashes and counts are pinned in [`golden-post-recovery.json`](../golden-post-recovery.json) and verified by [`tests/test_corpus.py`](../../../tests/test_corpus.py):
+  - `LuangTaHotline.pdf`: `decoded_text_sha256` → `eaadee46adf8e52dc78bce93d2d6ed8207580e00fa3bbe87ea2f497d237c0654` (`symbol_mapped_text_suspected: 0`, `symbol_mapped_char_count: 35`, `U+F8FF: 0`).
+  - `MindfulnessHandbook.pdf`: `decoded_text_sha256` → `b595a72d5a3dfbdd10fee421c7680ea2f097dac43c3f71330be66f3fb2d3269d` (`symbol_mapped_text_suspected: 0`, `symbol_mapped_char_count: 0`, `U+F8FF: 0`).
+  - `Satipattan.pdf`: `decoded_text_sha256` → `5c94fa2cf76a506a5a88c2d837f91f459912edee46c1092974daebd95cfe6a0e` (`symbol_mapped_text_suspected: 0`, `symbol_mapped_char_count: 106`, `U+F8FF: 0`).
+- **Remaining layout note:** Mid-word `\n<combining-mark>` breaks still present in `LuangTaHotline.pdf` (76) and `Satipattan.pdf` (47) originate in stock `pypdf` `raw_text` itself.
