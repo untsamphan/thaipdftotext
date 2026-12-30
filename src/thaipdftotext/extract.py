@@ -451,7 +451,7 @@ def recover_leaked_glyph_names(run: RawTextRun) -> RecoveryAction | None:
 
 
 def recover_type1_fffd_differences(run: RawTextRun) -> RecoveryAction | None:
-    """Recover /Type1 codes mapped to U+FFFD (or omitted) via /Differences /uniXXXX names."""
+    """Recover /Type1 codes using explicit /Differences /uniXXXX names when ToUnicode disagrees or has U+FFFD."""
     font = run.font
     if font is None or font.subtype != "/Type1":
         return None
@@ -463,15 +463,13 @@ def recover_type1_fffd_differences(run: RawTextRun) -> RecoveryAction | None:
     recovered_count = 0
     for byte_val in run.raw_bytes:
         tu_val = tu_map.get(byte_val)
-        if tu_val is not None and "\ufffd" not in tu_val:
-            chars.append(tu_val)
-            continue
         glyph_name = diffs.get(byte_val)
         if glyph_name is not None:
             resolved = _resolve_uni_glyph_name(glyph_name)
             if resolved is not None:
                 chars.append(resolved)
-                recovered_count += 1
+                if tu_val != resolved:
+                    recovered_count += 1
                 continue
         if tu_val is not None:
             chars.append(tu_val)

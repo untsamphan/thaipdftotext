@@ -887,6 +887,55 @@ def test_recover_type1_fffd_differences_preserves_unverified_fffd(tmp_path: Path
     assert summary["recovery_provenance"]["recovered_runs"] == 0
 
 
+def test_recover_type1_differences_overrides_corrupted_non_fffd_tounicode(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+
+    cmap_text = (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "6 beginbfchar\n"
+        "<01> <0E0A0E49>\n"  # multi_tu_single_diff: ช้ -> ช
+        "<02> <0E33>\n"  # single_tu_single_diff_disagree: ำ -> ํ
+        "<03> <0E33>\n"  # single_tu_multi_diff: ำ -> ํ่ (legitimate ligature)
+        "<04> <0E48>\n"  # .narrower variant disagrees with ToUnicode
+        "<05> <0E01>\n"  # clean agreement (must not count as recovered)
+        "<06> <0E02>\n"  # non-/uniXXXX /Differences entry (must keep ToUnicode)
+        "endbfchar\nendcmap\n"
+    )
+    differences: list[int | str] = [
+        0x01,
+        "/uni0E0A",
+        "/uni0E4D",
+        "/uni0E4D0E48",
+        "/uni0E34.narrower",
+        "/uni0E01",
+        "/customglyph",
+    ]
+    font_ref = writer._add_object(
+        _make_type1_differences_cmap_font(writer, "/TEST+CorruptType1", differences, cmap_text)
+    )
+    stream = DecodedStreamObject()
+    stream.set_data(b"BT /T1_0 12 Tf 72 350 Td <010203040506> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/T1_0"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "type1_non_fffd_override.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    pages, summary = extract_pdf(pdf_path)
+    # raw_text stays unmodified stock pypdf output
+    assert "\u0e0a\u0e49" in pages[0]["raw_text"]
+    # decoded_text overrides all 4 disagreeing /uniXXXX entries, keeps 0x05 clean & 0x06 untouched
+    assert pages[0]["decoded_text"] == "\u0e0a\u0e4d\u0e4d\u0e48\u0e34\u0e01\u0e02"
+    assert summary["recovery_provenance"]["rules_applied"] == {"type1_fffd_differences": 4}
+    assert summary["recovery_provenance"]["recovered_runs"] == 1
+    assert summary["recovery_provenance"]["pages_with_recovery"] == 1
+
+
 def _macthai_cmap(entries: dict[int, int]) -> str:
     bfchar = "\n".join(f"<{code:02X}> <{uni:04X}>" for code, uni in sorted(entries.items()))
     return (
