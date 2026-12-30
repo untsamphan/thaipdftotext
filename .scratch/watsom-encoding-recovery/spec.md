@@ -57,31 +57,55 @@ Deliver a phased, evidence-gated remediation workflow for all three failure clas
 ## Implementation Decisions
 
 - **Preserve staged separation and raw evidence**:
-  - Raw extraction output (`raw.txt`) must remain the unmodified extractor stream.
+  - `raw` (`raw.txt` / `raw_text`) is strictly stock `pypdf` output (`page.extract_text(...)`) and must never be modified by recovery. Its immutability is checked via `raw_text_sha256` against a committed golden baseline table (counts and hashes only, zero copyrighted text).
   - Documented universal PUA decoding (`PUA_TO_THAI`) remains isolated and strictly untouched for unverified PUA codes.
-  - Any font-aware recovery (for leaked glyph names, symbol-mapped `ToUnicode`, or verified `U+FFFD` source codes) operates strictly at the extraction boundary where font dictionaries, `ToUnicode` CMaps, `/Differences`, and source byte codes are available—never as blind post-processing string replacement on plain text.
+  - All font-aware recovery operates through a single shared raw-byte decode seam (Ticket `00`) feeding `decoded` (`decoded.txt` / `decoded_text`), where font dictionaries, `ToUnicode` CMaps, `/Differences`, and source byte codes are available—never as blind post-processing string replacement on plain text.
+  - A single shared recovery-provenance field in `schema_version: 1`-compatible diagnostics records every recovery action (no per-class invented schemas).
 - **Evidence-first gating for all three classes**:
   - No mapping table or rewrite rule may be enabled until a forensic report confirms the exact mapping against the PDF's own font dictionary, content stream, or embedded font outlines.
   - If a class turns out to be only partially recoverable (for example, subset-specific `U+FFFD` glyphs that vary across books), scope the recovery strictly to the verified subset/font-hash or `(font family, outline hash)` keys and leave the rest flagged.
 - **Per-class recovery architecture**:
-  - **Class 1 (Leaked glyph names — root cause resolved, 100% deterministic)**: Affected `/TrueType` fonts have sparse `/ToUnicode` CMaps, trailing semicolons in `/Encoding` `/Differences` (e.g., `'/afii59707;'`, `'/f710;'`), and suffer `pypdf` double-substitution where ASCII digits inside leaked tokens are re-mapped to punctuation (`'6'→'('`, `'7'→')'`, `'9'→'.'`). Recover directly from raw content-stream bytes + `/Encoding` `/Differences` (never by regex-patching already-corrupted text strings):
+  - **Class 1 (Leaked glyph names — root cause resolved, 100% deterministic)**: Affected `/TrueType` fonts have sparse `/ToUnicode` CMaps, trailing semicolons in `/Encoding` `/Differences` (e.g., `'/afii59707;'`, `'/f710;'`), and suffer `pypdf` double-substitution where ASCII digits inside leaked tokens are re-mapped to punctuation (`'6'→'('`, `'7'→')'`, `'9'→'.'`). Recover directly from raw content-stream bytes + `/Encoding` `/Differences` via the shared Ticket `00` seam (never by regex-patching already-corrupted text strings):
     - Strip leading `/` and trailing `;` from each `/Differences` glyph name.
     - Map `afii59681`–`afii59771` directly to Thai Unicode `U+0E01 + (n - 59681)`.
     - Map `f7xx` hex glyph names to `U+F7XX` and pass through existing `PUA_TO_THAI` decoding.
-    - Resolve standard AGL names (e.g., `space`, `quotedblleft`, `quotedblright`, `parenleft`).
+    - Map only the exact non-Thai names observed in audit `06` (`space`, `quotedblleft`, `quotedblright`, `parenleft`); do **not** add a full AGL table.
     - Preserve any unrecognised glyph name intact and keep it counted under `leaked_glyph_name`.
-  - **Class 2 (Symbol-mapped `ToUnicode` — audit pending)**: Compare `ToUnicode` CMaps, `/Differences` Mac symbol glyph names, and embedded font outlines across `LuangTaHotline.pdf`, `MindfulnessHandbook.pdf`, and `Satipattan.pdf` (including `/Form` XObjects). Describe the defect accurately as symbol-mapped `ToUnicode` output (never "MacThai mojibake" unless confirmed). Do not apply a global character substitution unless proven invariant per font/encoding.
+  - **Class 2 (Symbol-mapped `ToUnicode` — audit pending)**: Compare `ToUnicode` CMaps, `/Differences` Mac symbol glyph names, and embedded font outlines across `LuangTaHotline.pdf`, `MindfulnessHandbook.pdf`, and `Satipattan.pdf` (including `/Form` XObjects). Describe the defect accurately as symbol-mapped `ToUnicode` output (never "MacThai mojibake" unless confirmed). Do not apply a global character substitution unless proven invariant per font/encoding. Recovery (Ticket `05`) is gated on human approval of Ticket `04`'s verified-font list.
   - **Class 3 (`U+FFFD` source codes — root cause resolved, split into 3 buckets)**:
     - **Bucket A (zero-guesswork `/Type1` `/Differences` recovery)**: For `/Type1` fonts whose `ToUnicode` maps a byte code to `U+FFFD` (or omits it) while `/Encoding` `/Differences` carries an explicit Unicode glyph name, parse `/uniXXXX` (stripping `.small`/`.narrow` variant suffixes) and expand ligatures such as `/uni0E4D0E48` → `U+0E4D U+0E48`. This recovers all 11 `ChulabhornLikitText-*` subsets (32/95 codes) in `Book_Dhama in1hand_web.pdf`.
-    - **Bucket B (outline-verified `/Type0` *nikhahit* subsets, optional/scoped)**: Embedded `/FontFile2` subsets strip both `cmap` and `post` tables, leaving only `glyf` outlines. Small-ring above-base `nc=2` marks (`DB*` `0x0056`/`0x006C`/`0x00B5`, `JSJindara-*` `0x00CD`) consistently represent `U+0E4D` (*nikhahit*) in `Book_KaeFaoDoo_Web.pdf`, `KarnRooTham.pdf`, and `mindfulness-the-secret-to-introspection.pdf`. Scope any override strictly to verified `(font family, source code, outline fingerprint)` matches—never globally.
+    - **Bucket B (outline-verified `/Type0` *nikhahit* subsets, deferred/scoped)**: Embedded `/FontFile2` subsets strip both `cmap` and `post` tables, leaving only `glyf` outlines. Small-ring above-base `nc=2` marks (`DB*` `0x0056`/`0x006C`/`0x00B5`, `JSJindara-*` `0x00CD`) consistently represent `U+0E4D` (*nikhahit*) in `Book_KaeFaoDoo_Web.pdf`, `KarnRooTham.pdf`, and `mindfulness-the-secret-to-introspection.pdf`. Defer until after `01`, `02`, and `05` land; derive fingerprints via a reproducible script enforcing geometric criteria (`nc=2`, small closed ring above baseline) without adding `fontTools` as a runtime dependency in `pyproject.toml`.
     - **Bucket C (explicitly unrecovered by single-code override)**: Leave `DBGillSiamX-Light` (`004C`/`004D`/`0051`) and the mis-mapped `book_Saitrong_Luangta_web.pdf` subsets (`CordiaNew*`, `DBThaiTextX*` `00B0`/`00B1`/`00B4`/`00F7`/`00F8`, `JSJindara-*` `007B`/`007D`/`007E`/`00B4`/`00C8`/`00C9`) visibly flagged as `U+FFFD` because neighboring non-`FFFD` characters in the same fonts are already mis-mapped; fixing them requires full CMap/glyph-shape reconstruction or OCR.
 - **Diagnostics & schema discipline**:
   - Keep `schema_version: 1` backwards-compatible; preserve all existing warning codes (`leaked_glyph_name`, `symbol_mapped_text_suspected`, `replacement_character`, `unknown_private_use_characters`, `used_font_without_to_unicode`, `intracluster_space_detected`, `content_stream_upward_jump`) and `fffd_source_codes`.
-  - Record any recovery actions as explicit, inspectable counts or metadata alongside existing diagnostics so zero silent rewrites happen.
+  - Record any recovery actions as explicit, inspectable counts or metadata in the shared provenance field alongside existing diagnostics so zero silent rewrites happen.
 - **CLI compatibility**:
   - Existing CLI flags, exit code behavior (`0` on anomaly warnings, `1` on fatal errors), stderr formatting, and `--quiet` suppression remain consistent.
 - **Knowledge capture**:
-  - Record confirmed root causes and reusable pitfalls in the OKF v0.2 knowledge bundle (`docs/knowledge/pitfalls/`), leaving unverified hypotheses clearly marked as drafts or in `.scratch/`.
+  - Record confirmed root causes and reusable pitfalls in the OKF v0.2 knowledge bundle (`docs/knowledge/pitfalls/`) within each ticket while forensic evidence is fresh, leaving unverified hypotheses clearly marked as drafts or in `.scratch/`.
+
+## Shared Definition of Done
+
+Every implementation ticket under `.scratch/watsom-encoding-recovery/issues/` must satisfy:
+
+- `raw` (`raw.txt` / `raw_text`) remains strictly stock `pypdf` output; `raw_text_sha256` for affected books matches the committed golden baseline table created in Ticket `00`.
+- Detector code and thresholds (`LEAKED_GLYPH_NAME_RE`, `SYMBOL_MAPPED_*`, `"\ufffd" in decoded`, `unknown_pua`) are unchanged.
+- No existing test is removed or loosened; automated tests use only minimal synthetic PDFs (zero copyrighted third-party PDFs committed).
+- `schema_version: 1` compatibility, existing warning codes, and CLI stderr/`--quiet` behavior are preserved.
+- Recovery actions are recorded through the single shared recovery-provenance field defined in Ticket `00`.
+- Before/after counts table, exact page numbers checked, and `sha256` values are appended under `## Comments` in the ticket, alongside an independent oracle check (rendered glyph comparison, second extractor, or explicit `ready-for-human` spot-check gate).
+- Any newly confirmed, reusable pitfall discovered in the ticket is recorded in `docs/knowledge/pitfalls/`.
+
+## Priority Order
+
+Recommended execution sequence by impact and dependency:
+
+1. `00` — Raw-byte decode seam, shared provenance schema, and committed golden baseline table.
+2. `01` (Class 1, ~125k leaked tokens) and `04` (Class 2 forensic audit) in parallel.
+3. `02` (Class 3 Bucket A, 32 deterministic `/Type1` codes).
+4. `05` (Class 2, 3 full books) — after human approval of `04`'s verified-font list.
+5. `03` (Class 3 Bucket B, deferred lower-ROI *nikhahit* subsets).
+6. `06` (final 13-book corpus regression gate).
 
 ## Testing Decisions
 

@@ -1,0 +1,467 @@
+{
+  "bucket_c_excluded_to_unicode_sha256": {
+    "00b9f9c16c7890a273fcea67a45148d80bcf771252a5a7266284cb03e99cd064": {
+      "base_font": "/QGULBB+JSJindara-Bold",
+      "book": "book_Saitrong_Luangta_web.pdf",
+      "reason": "Bucket C subset excluded (corrupted non-FFFD text or Ticket 03 scope)"
+    },
+    "3165b335db6af9c1a97884e82b701f5b8fb11ba7e075b0386aadcb2107587a53": {
+      "base_font": "/PXKFND+JSJindara-Bold",
+      "book": "book_Saitrong_Luangta_web.pdf",
+      "reason": "Bucket C subset excluded (corrupted non-FFFD text or Ticket 03 scope)"
+    },
+    "471d058a7233879f870f126d6b1d5b397637706d7a7b781279827f1af6ae85d6": {
+      "base_font": "/XUMBVN+JSJindara-Bold",
+      "book": "book_Saitrong_Luangta_web.pdf",
+      "reason": "Bucket C subset excluded (corrupted non-FFFD text or Ticket 03 scope)"
+    },
+    "5db625b3a1d31940550d6c1e46cd272593a24e55938f86d92f9d6681c2c656e3": {
+      "base_font": "/PXKFND+JSJindara-Normal",
+      "book": "book_Saitrong_Luangta_web.pdf",
+      "reason": "Bucket C subset excluded (corrupted non-FFFD text or Ticket 03 scope)"
+    },
+    "5f2c52a62173cb576ce96b1f7e7c130e7495ffe586b9a1feb823c513cb497c1f": {
+      "base_font": "/XUMBVN+JSJindara-Italic",
+      "book": "book_Saitrong_Luangta_web.pdf",
+      "reason": "Bucket C subset excluded (corrupted non-FFFD text or Ticket 03 scope)"
+    },
+    "958df031da46aa9bc447fdfceb40d0b521cde83c6261b432de88703b194de8b5": {
+      "base_font": "/PXKFND+DBMahaChaiX",
+      "book": "book_Saitrong_Luangta_web.pdf",
+      "reason": "Bucket C subset excluded (corrupted non-FFFD text or Ticket 03 scope)"
+    },
+    "bd0e82a7da8498065987cec8b6d3c042fa7f3dfe08716d6a9ed688e3946110ee": {
+      "base_font": "/SBOXDX+JSJindara-Normal",
+      "book": "book_Saitrong_Luangta_web.pdf",
+      "reason": "Bucket C subset excluded (corrupted non-FFFD text or Ticket 03 scope)"
+    },
+    "d6db44565cf516b54f90b6f457b3087f0024af3ea484ed64b55fabba693f2049": {
+      "base_font": "/SBOXDX+DBMahaChaiX",
+      "book": "book_Saitrong_Luangta_web.pdf",
+      "reason": "Bucket C subset excluded (corrupted non-FFFD text or Ticket 03 scope)"
+    }
+  },
+  "bucket_c_negative_checks": {
+    "passed_geometry_not_in_derived_set": 6,
+    "rejected_by_geometry": 26,
+    "shared_outline_excluded_by_bucket_c_cmap": 8,
+    "total_codes_checked": 40
+  },
+  "fingerprint_count": 14,
+  "fingerprints": {
+    "09675d31f09da423827d2a72fbf0f824752ce699df23fa481634e848a1e44289": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0,
+        "bbox": [
+          -216,
+          470,
+          -100,
+          586
+        ],
+        "contour_point_counts": [
+          13,
+          12
+        ],
+        "height_norm": 0.116,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.116,
+        "y_max_norm": 0.586,
+        "y_min_norm": 0.47
+      },
+      "seen_in": [
+        "KarnRooTham.pdf:/VGHFDI+JSJindara-Normal:0x007B"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "2b0d5f72cc87401c5a6481ba6fe37e7134cb11b39741a3300c20a748c9cd0d46": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0086,
+        "bbox": [
+          -143,
+          470,
+          -26,
+          586
+        ],
+        "contour_point_counts": [
+          15,
+          12
+        ],
+        "height_norm": 0.116,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.117,
+        "y_max_norm": 0.586,
+        "y_min_norm": 0.47
+      },
+      "seen_in": [
+        "Book_KaeFaoDoo_Web.pdf:/BOOUDK+JSJindara-Italic:0x00CD",
+        "KarnRooTham.pdf:/OXPPJW+JSJindara-Italic:0x00CD"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "5832b624124bfa416b2003ddb33bd7979621c74b778c9f239b5572135bd3b86c": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0,
+        "bbox": [
+          -590,
+          1642,
+          -41,
+          2191
+        ],
+        "contour_point_counts": [
+          20,
+          18
+        ],
+        "height_norm": 0.134,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.134,
+        "y_max_norm": 0.5349,
+        "y_min_norm": 0.4009
+      },
+      "seen_in": [
+        "Book_KaeFaoDoo_Web.pdf:/BOOUDK+DBThaiTextX-Bold:0x00B5",
+        "KarnRooTham.pdf:/BCPPJW+DBThaiTextX-Bold:0x00B5",
+        "mindfulness-the-secret-to-introspection.pdf:/BKFDZP+DBThaiTextX-Bold:0x00B5"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "61ecce6354017311f8801b990b1b052410560957c764dca418aabe6399889ce7": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.008,
+        "bbox": [
+          -553,
+          1642,
+          -49,
+          2142
+        ],
+        "contour_point_counts": [
+          20,
+          20
+        ],
+        "height_norm": 0.1221,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.123,
+        "y_max_norm": 0.5229,
+        "y_min_norm": 0.4009
+      },
+      "seen_in": [
+        "Book_KaeFaoDoo_Web.pdf:/BOOUDK+DBThaiTextX:0x00B5"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "65fcf240982188f986832a150729095bfeddaf489437eb2ad696d8673d569295": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 0.9914,
+        "bbox": [
+          -167,
+          470,
+          -52,
+          586
+        ],
+        "contour_point_counts": [
+          15,
+          12
+        ],
+        "height_norm": 0.116,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.115,
+        "y_max_norm": 0.586,
+        "y_min_norm": 0.47
+      },
+      "seen_in": [
+        "Book_KaeFaoDoo_Web.pdf:/BOOUDK+JSJindara-Normal:0x00CD",
+        "KarnRooTham.pdf:/XNIRFE+JSJindara-Normal:0x00CD",
+        "KarnRooTham.pdf:/VGHFDI+JSJindara-Normal:0x00CD"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "7f202290d0e35a21f23f0be337c9a48de564d23a248785b831c8c6b5f797d406": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 0.9984,
+        "bbox": [
+          -713,
+          1939,
+          -98,
+          2555
+        ],
+        "contour_point_counts": [
+          20,
+          20
+        ],
+        "height_norm": 0.1504,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1501,
+        "y_max_norm": 0.6238,
+        "y_min_norm": 0.4734
+      },
+      "seen_in": [
+        "mindfulness-the-secret-to-introspection.pdf:/APLARA+DBArtivistX:0x0056"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "851a86834dbf9900a47cf58cbf82ce6c63575df14b654903e6d1183d0011c626": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0214,
+        "bbox": [
+          -666,
+          1974,
+          -93,
+          2535
+        ],
+        "contour_point_counts": [
+          20,
+          20
+        ],
+        "height_norm": 0.137,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1399,
+        "y_max_norm": 0.6189,
+        "y_min_norm": 0.4819
+      },
+      "seen_in": [
+        "mindfulness-the-secret-to-introspection.pdf:/ABSQJH+DBKingKaan-Medium:0x0056"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "a6dc1b33a6b3a83a36470e5b819e9eaab92af992e66bc481d679d74fbea82055": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0063,
+        "bbox": [
+          -181,
+          447,
+          -21,
+          606
+        ],
+        "contour_point_counts": [
+          16,
+          12
+        ],
+        "height_norm": 0.159,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 1000,
+        "width_norm": 0.16,
+        "y_max_norm": 0.606,
+        "y_min_norm": 0.447
+      },
+      "seen_in": [
+        "Book_KaeFaoDoo_Web.pdf:/BOOUDK+JSJindara-Bold:0x00CD",
+        "KarnRooTham.pdf:/TLNTBM+JSJindara-Bold:0x00CD"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "ca87cb853d096f430cf89a15c2d7173ec93248754fe760d88300f644c5d69117": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0227,
+        "bbox": [
+          -549,
+          1802,
+          -99,
+          2242
+        ],
+        "contour_point_counts": [
+          20,
+          16
+        ],
+        "height_norm": 0.1074,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1099,
+        "y_max_norm": 0.5474,
+        "y_min_norm": 0.4399
+      },
+      "seen_in": [
+        "Book_KaeFaoDoo_Web.pdf:/BOOUDK+DBBradleyCurvedX-Bold:0x0056",
+        "KarnRooTham.pdf:/DSJBLS+DBBradleyCurvedX-Bold:0x0056"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "d4639cbf5fbccd788c1687c510b0288cd1be64b42dea0d50ee98a2b2ec494e54": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0939,
+        "bbox": [
+          -618,
+          1946,
+          -94,
+          2425
+        ],
+        "contour_point_counts": [
+          20,
+          20
+        ],
+        "height_norm": 0.1169,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1279,
+        "y_max_norm": 0.592,
+        "y_min_norm": 0.4751
+      },
+      "seen_in": [
+        "Book_KaeFaoDoo_Web.pdf:/BOOUDK+DBPenThaiX:0x006C"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "d64a65794a9ee0272f39750c84e5bea2121abcc29b7e6f216f5fddedfa6c889c": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0276,
+        "bbox": [
+          -541,
+          1655,
+          -57,
+          2126
+        ],
+        "contour_point_counts": [
+          20,
+          18
+        ],
+        "height_norm": 0.115,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1182,
+        "y_max_norm": 0.519,
+        "y_min_norm": 0.4041
+      },
+      "seen_in": [
+        "Book_KaeFaoDoo_Web.pdf:/BOOUDK+DBThaiTextX-Light:0x00B5",
+        "KarnRooTham.pdf:/ZMVDHA+DBThaiTextX-Light:0x00B5",
+        "mindfulness-the-secret-to-introspection.pdf:/BGNVRO+DBThaiTextX-Light:0x00B5"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "dcd3798a06a3b5c778b896f731cee078c3d89467bccab1c9c93fa65bfbb5359a": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0534,
+        "bbox": [
+          -589,
+          1717,
+          -96,
+          2185
+        ],
+        "contour_point_counts": [
+          20,
+          20
+        ],
+        "height_norm": 0.1143,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1204,
+        "y_max_norm": 0.5334,
+        "y_min_norm": 0.4192
+      },
+      "seen_in": [
+        "mindfulness-the-secret-to-introspection.pdf:/AVDHSE+DBBradleyAngularX-Bold:0x0056"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "de0c58397239acb5edee0a1ac50c05ad4fb23c7c2c9a054a02671575ab98a852": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.0722,
+        "bbox": [
+          -149,
+          1655,
+          356,
+          2126
+        ],
+        "contour_point_counts": [
+          20,
+          18
+        ],
+        "height_norm": 0.115,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1233,
+        "y_max_norm": 0.519,
+        "y_min_norm": 0.4041
+      },
+      "seen_in": [
+        "mindfulness-the-secret-to-introspection.pdf:/AXYMEJ+DBThaiTextX-LightIt:0x00B5"
+      ],
+      "target_unicode": "U+0E4D"
+    },
+    "e799f69976e0b00b311f8c5143da75bdd5a263d7c4ef46aeee52a9635fe37549": {
+      "geometry": {
+        "advance_width": 0,
+        "aspect_ratio": 1.3964,
+        "bbox": [
+          -641,
+          1959,
+          -28,
+          2398
+        ],
+        "contour_point_counts": [
+          20,
+          15
+        ],
+        "height_norm": 0.1072,
+        "is_nested_ring": true,
+        "number_of_contours": 2,
+        "units_per_em": 4096,
+        "width_norm": 0.1497,
+        "y_max_norm": 0.5854,
+        "y_min_norm": 0.4783
+      },
+      "seen_in": [
+        "Book_KaeFaoDoo_Web.pdf:/BOOUDK+DBMahaChaiX:0x0056"
+      ],
+      "target_unicode": "U+0E4D"
+    }
+  },
+  "geometric_criteria": {
+    "advance_width": 0,
+    "aspect_ratio": [
+      0.8,
+      1.45
+    ],
+    "height_norm": [
+      0.09,
+      0.17
+    ],
+    "is_nested_ring": true,
+    "number_of_contours": 2,
+    "width_norm": [
+      0.09,
+      0.17
+    ],
+    "y_max_norm": [
+      0.5,
+      0.65
+    ],
+    "y_min_norm": [
+      0.38,
+      0.52
+    ]
+  },
+  "schema_version": 1,
+  "target_unicode": "U+0E4D"
+}

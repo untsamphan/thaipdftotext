@@ -4,8 +4,8 @@ Small R&D command-line tool for converting poorly encoded Thai PDFs into plain t
 
 ## Pipeline
 
-1. **Extract** raw text, font dictionaries, `ToUnicode` CMaps, and text-position data (`pypdf`).
-2. **Decode** documented legacy Windows/Mac Thai Private Use Area (PUA) positional glyphs. Unknown PUA characters are preserved visibly, never silently dropped.
+1. **Extract** raw text (strictly stock `pypdf` output in `raw.txt`), font dictionaries, `ToUnicode` CMaps, and text-position data via a font-aware raw-byte decode seam.
+2. **Decode** deterministic font-verified recovery rules (`DEFAULT_RECOVERY_RULES`) plus documented legacy Windows/Mac Thai Private Use Area (PUA) positional glyphs into `decoded.txt`. Unknown PUA characters and unverified/corrupted glyphs are preserved visibly, never silently dropped.
 3. **Normalize** Thai Unicode sequences: decomposed Sara Am, misordered tone marks, and double Sara E (`เเ` → `แ`).
 
 ## Usage
@@ -27,7 +27,7 @@ thaipdftotext input.pdf --diagnostics-dir .tmp/run1
 
 ## Diagnostics
 
-`thaipdftotext` recursively collects fonts from both page `/Resources` and nested `/Form` XObjects (with cycle protection), inventories `U+FFFD` destination source codes in `ToUnicode` CMaps (`fffd_source_codes` in `fonts.json`), and emits per-page anomaly warnings on `stderr` (and in `pages.jsonl`/`summary.json`):
+`thaipdftotext` recursively collects fonts from both page `/Resources` and nested `/Form` XObjects (with cycle protection), inventories `U+FFFD` destination source codes in `ToUnicode` CMaps (`fffd_source_codes` in `fonts.json`), records every deterministic recovery action in `recovery_provenance` (`pages.jsonl`/`summary.json`), and emits per-page anomaly warnings on `stderr` (and in `pages.jsonl`/`summary.json`):
 
 - `unknown_private_use_characters` — unmapped PUA code points preserved verbatim.
 - `replacement_character` — `U+FFFD` characters in extracted text.

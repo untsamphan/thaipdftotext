@@ -1,0 +1,267 @@
+{
+  "book_count": 13,
+  "books": {
+    "Bodhidharma.pdf": {
+      "decoded_text_sha256": "538107e865216702a32861255f43e8da6438cafa9eb788cc5189ae49d992da65",
+      "fffd_font_count": 0,
+      "fffd_source_code_count": 0,
+      "fonts": 19,
+      "fonts_without_to_unicode": 8,
+      "input_bytes": 1151601,
+      "input_sha256": "8eaeae5137ffc92cb8ac654b9f40645873658a40abb7e4abf5d86c498f5bcb83",
+      "leaked_glyph_name_count": 116216,
+      "pages": 55,
+      "raw_text_sha256": "1c0ad15b6cf5e1294cab1fdd028134bc7c21bbb99cacf5f8cedb2ce5a58f0486",
+      "symbol_mapped_char_count": 92,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "content_stream_upward_jump": 54,
+        "leaked_glyph_name": 53,
+        "used_font_without_to_unicode": 19
+      }
+    },
+    "Book_Dhama in1hand_web.pdf": {
+      "decoded_text_sha256": "1dacb44bfb66ff5ddb13dcbc361f22bc3240c24466d0e92fa0267173beb9d069",
+      "fffd_font_count": 14,
+      "fffd_source_code_count": 38,
+      "fonts": 45,
+      "fonts_without_to_unicode": 1,
+      "input_bytes": 13691131,
+      "input_sha256": "83c5d94313a8afe9e4f3d3813829c9869bb857b5b0601632cac5cdad99b9228e",
+      "leaked_glyph_name_count": 0,
+      "pages": 290,
+      "raw_text_sha256": "1dacb44bfb66ff5ddb13dcbc361f22bc3240c24466d0e92fa0267173beb9d069",
+      "symbol_mapped_char_count": 1,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 17,
+        "blank_page_with_xobject": 17,
+        "content_stream_upward_jump": 253,
+        "intracluster_space_detected": 113,
+        "replacement_character": 223
+      }
+    },
+    "Book_KaeFaoDoo_Web.pdf": {
+      "decoded_text_sha256": "4b272769206ce6c6494ce3a8b0f7fe61744e5ff2e95900a162a42f6af80c5833",
+      "fffd_font_count": 9,
+      "fffd_source_code_count": 9,
+      "fonts": 21,
+      "fonts_without_to_unicode": 0,
+      "input_bytes": 9343372,
+      "input_sha256": "1c6ebf1b4348b7c4731a3905ee94e31dafea43f5670ed6e29fe2fb43ee8cd213",
+      "leaked_glyph_name_count": 0,
+      "pages": 218,
+      "raw_text_sha256": "5529871c1791a5ba00a62dc1e1e4182c0a621514037d766b52f3164461db351d",
+      "symbol_mapped_char_count": 1,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 14,
+        "blank_page_with_xobject": 14,
+        "content_stream_upward_jump": 187,
+        "replacement_character": 180
+      }
+    },
+    "Book_Vimutidham.pdf": {
+      "decoded_text_sha256": "773b5de2c90db4beff7e37c3054a9367247499f2170c0f052efaa434435433ac",
+      "fffd_font_count": 0,
+      "fffd_source_code_count": 0,
+      "fonts": 0,
+      "fonts_without_to_unicode": 0,
+      "input_bytes": 21136558,
+      "input_sha256": "51b18059dec5fa13d876d5ac6b444b6d1cf2580e72a3998571f69fa67df23612",
+      "leaked_glyph_name_count": 0,
+      "pages": 274,
+      "raw_text_sha256": "773b5de2c90db4beff7e37c3054a9367247499f2170c0f052efaa434435433ac",
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 274,
+        "blank_page_with_xobject": 274
+      }
+    },
+    "DailyPrayer.pdf": {
+      "decoded_text_sha256": "b4f062a26fb79d4b2540f9293c89d2c7ed4d8cfcd3def60cd0d2b661fd42604e",
+      "fffd_font_count": 0,
+      "fffd_source_code_count": 0,
+      "fonts": 20,
+      "fonts_without_to_unicode": 10,
+      "input_bytes": 1609215,
+      "input_sha256": "af80bbafd9787cbf89adf16d197362ea4f0a4b88d58cdbdb6ef1fc79c078c0e8",
+      "leaked_glyph_name_count": 0,
+      "pages": 263,
+      "raw_text_sha256": "b4f062a26fb79d4b2540f9293c89d2c7ed4d8cfcd3def60cd0d2b661fd42604e",
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "content_stream_upward_jump": 211,
+        "used_font_without_to_unicode": 262
+      }
+    },
+    "KarnRooTham.pdf": {
+      "decoded_text_sha256": "e545b5d09c6b6f35a17216a67461e23ee0dc6e6bc41187a11ddc724a2144ab13",
+      "fffd_font_count": 7,
+      "fffd_source_code_count": 8,
+      "fonts": 28,
+      "fonts_without_to_unicode": 1,
+      "input_bytes": 18596041,
+      "input_sha256": "23c66b238b753dd888acc79e8dabe288bbaa49a2f3fc0d726ee59d81e610ebe1",
+      "leaked_glyph_name_count": 0,
+      "pages": 194,
+      "raw_text_sha256": "8c6757933bcd98f1eab94241327e56c65d8652cee91bc839401b0f98da5a0c14",
+      "symbol_mapped_char_count": 1,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 3,
+        "blank_page_with_xobject": 3,
+        "content_stream_upward_jump": 178,
+        "replacement_character": 175
+      }
+    },
+    "LuangTaHotline.pdf": {
+      "decoded_text_sha256": "037052edd04ed497723c2af8ebcccfffd0de0911af4f01b16ae44105012b2e4a",
+      "fffd_font_count": 0,
+      "fffd_source_code_count": 0,
+      "fonts": 10,
+      "fonts_without_to_unicode": 0,
+      "input_bytes": 2895133,
+      "input_sha256": "d101cba0086845b32859ddb432b3154961c7bb2cd12ea61a8bb1337870ebfb1b",
+      "leaked_glyph_name_count": 0,
+      "pages": 91,
+      "raw_text_sha256": "037052edd04ed497723c2af8ebcccfffd0de0911af4f01b16ae44105012b2e4a",
+      "symbol_mapped_char_count": 90067,
+      "unknown_pua_counts": {
+        "U+F8FF": 46
+      },
+      "warning_counts": {
+        "content_stream_upward_jump": 90,
+        "symbol_mapped_text_suspected": 91,
+        "unknown_private_use_characters": 15
+      }
+    },
+    "MindfulnessHandbook.pdf": {
+      "decoded_text_sha256": "d07918a5e3fda62a55a4407cec521fad20d2749d8d8a220fe218d09dbc9a3469",
+      "fffd_font_count": 0,
+      "fffd_source_code_count": 0,
+      "fonts": 7,
+      "fonts_without_to_unicode": 1,
+      "input_bytes": 1129455,
+      "input_sha256": "09d1bcd49046dcbdd3978b9d31d4b3fdd6d3d138838e3714f9ab5d9c4bf98c59",
+      "leaked_glyph_name_count": 0,
+      "pages": 56,
+      "raw_text_sha256": "d07918a5e3fda62a55a4407cec521fad20d2749d8d8a220fe218d09dbc9a3469",
+      "symbol_mapped_char_count": 22998,
+      "unknown_pua_counts": {
+        "U+F8FF": 51
+      },
+      "warning_counts": {
+        "content_stream_upward_jump": 5,
+        "symbol_mapped_text_suspected": 56,
+        "unknown_private_use_characters": 15
+      }
+    },
+    "Satipattan.pdf": {
+      "decoded_text_sha256": "56f5bddc6d48a6fc02a28e3a8705b63a213bec70eb138d974e85aa83120dcee2",
+      "fffd_font_count": 0,
+      "fffd_source_code_count": 0,
+      "fonts": 24,
+      "fonts_without_to_unicode": 0,
+      "input_bytes": 3605345,
+      "input_sha256": "26e3d4f329dd00952d11f5f36a222a5e5789e98ede93a3619bd2e81be59dff1c",
+      "leaked_glyph_name_count": 0,
+      "pages": 73,
+      "raw_text_sha256": "56f5bddc6d48a6fc02a28e3a8705b63a213bec70eb138d974e85aa83120dcee2",
+      "symbol_mapped_char_count": 90160,
+      "unknown_pua_counts": {
+        "U+F8FF": 48
+      },
+      "warning_counts": {
+        "content_stream_upward_jump": 72,
+        "symbol_mapped_text_suspected": 72,
+        "unknown_private_use_characters": 16
+      }
+    },
+    "WatchAndKnow.pdf": {
+      "decoded_text_sha256": "10601388f99222a45648adb93aa50dfc67ece6931e917a87ac42305c54ff4857",
+      "fffd_font_count": 0,
+      "fffd_source_code_count": 0,
+      "fonts": 13,
+      "fonts_without_to_unicode": 8,
+      "input_bytes": 1614975,
+      "input_sha256": "f2a77f0dce8350cd04466d6108133c764d01eea407c4e26c8344afffba2df98c",
+      "leaked_glyph_name_count": 9590,
+      "pages": 48,
+      "raw_text_sha256": "10601388f99222a45648adb93aa50dfc67ece6931e917a87ac42305c54ff4857",
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 2,
+        "leaked_glyph_name": 46,
+        "text_operations_without_extracted_text": 2,
+        "used_font_without_to_unicode": 10
+      }
+    },
+    "book_Saitrong_Luangta_web.pdf": {
+      "decoded_text_sha256": "9f741807d728773900efc10f44aa1ff517a26e6a49f53cedd24e02d55489729b",
+      "fffd_font_count": 20,
+      "fffd_source_code_count": 34,
+      "fonts": 54,
+      "fonts_without_to_unicode": 5,
+      "input_bytes": 19754816,
+      "input_sha256": "205924e9a7be4ca9637fbde2307e5eeebd32c99dfdc8362ab1e3a1f1b367770c",
+      "leaked_glyph_name_count": 0,
+      "pages": 330,
+      "raw_text_sha256": "4f6efbae95874ed327e870420a25b89233ade3389aa7984a9f59cbeb432ba11f",
+      "symbol_mapped_char_count": 1,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 8,
+        "blank_page_with_xobject": 8,
+        "content_stream_upward_jump": 313,
+        "replacement_character": 319
+      }
+    },
+    "manualOfSelfAwareness.pdf": {
+      "decoded_text_sha256": "aa57fad6874b5773ae33e0a158cec5661f181fad6968cbbd0fb3eca56df53d8d",
+      "fffd_font_count": 0,
+      "fffd_source_code_count": 0,
+      "fonts": 2,
+      "fonts_without_to_unicode": 2,
+      "input_bytes": 315360,
+      "input_sha256": "1ddfba773cddf917de75eff27151c5a2518d2a20c17e89029c4b9d6674f5f853",
+      "leaked_glyph_name_count": 0,
+      "pages": 51,
+      "raw_text_sha256": "aa57fad6874b5773ae33e0a158cec5661f181fad6968cbbd0fb3eca56df53d8d",
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 1,
+        "blank_page_with_xobject": 1,
+        "content_stream_upward_jump": 9,
+        "used_font_without_to_unicode": 21
+      }
+    },
+    "mindfulness-the-secret-to-introspection.pdf": {
+      "decoded_text_sha256": "c1e758609427f8637f11cbb94ff641bc003f284fbf33ba9615bb303a99cddd66",
+      "fffd_font_count": 6,
+      "fffd_source_code_count": 6,
+      "fonts": 22,
+      "fonts_without_to_unicode": 0,
+      "input_bytes": 2670869,
+      "input_sha256": "e4c66528d01e862fafe6c307f34b367a7443a2857e1e60c55d2e3676c5179fd5",
+      "leaked_glyph_name_count": 0,
+      "pages": 170,
+      "raw_text_sha256": "c1e758609427f8637f11cbb94ff641bc003f284fbf33ba9615bb303a99cddd66",
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 11,
+        "blank_page_with_xobject": 11,
+        "content_stream_upward_jump": 151,
+        "replacement_character": 144
+      }
+    }
+  },
+  "extractor": "pypdf",
+  "extractor_version": "6.21.4",
+  "schema_version": 1
+}
