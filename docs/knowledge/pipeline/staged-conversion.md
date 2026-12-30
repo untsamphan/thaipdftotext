@@ -12,7 +12,7 @@ generated: { by: agent/gemini-helium, at: "2026-12-29T14:16:00Z" }
 Keep each transformation stage isolated so any defect can be traced to its exact origin (font encoding vs. extractor vs. normalizer):
 
 1. **Extract (`extract.py`)** — Read content stream with `pypdf`, preserve unmodified stock `pypdf` output in `raw_text`, recursively collect font dictionaries and `ToUnicode` CMaps (including inside nested `/Form` XObjects with cycle protection), and emit anomaly warnings. A font-aware raw-byte decode seam (`FontContext`, `RawTextRun`, `RecoveryAction`, `RecoveryRule`) exposes raw source bytes, `/Encoding` `/Differences`, and `ToUnicode` CMaps for deterministic recovery without altering `raw_text`.
-2. **Decode (`extract.py` + `decode.py`)** — Run opt-in/verified deterministic `DEFAULT_RECOVERY_RULES` (`leaked_glyph_name_differences`, `type1_fffd_differences`, `macthai_symbol_mapped_tounicode`, `type0_nikhahit_outline`) into `decoded_text`, then translate only documented Windows/Mac Thai PUA glyphs (`PUA_TO_THAI`). Leave unknown PUA codes and unverified glyphs visible.
+2. **Decode (`extract.py` + `decode.py`)** — Run opt-in/verified deterministic `DEFAULT_RECOVERY_RULES` (`leaked_glyph_name_differences`, `type1_fffd_differences`, `macthai_symbol_mapped_tounicode`, `type0_nikhahit_outline`, `type0_outline_cmap_recovery`) into `decoded_text`, then translate only documented Windows/Mac Thai PUA glyphs (`PUA_TO_THAI`). Leave unknown PUA codes and unverified glyphs visible.
 3. **Normalize (`normalize.py`)** — Always apply Thai Unicode normalization.
 
 ## Diagnostic Artifacts
