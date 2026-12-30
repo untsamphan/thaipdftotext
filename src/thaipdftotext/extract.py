@@ -17,6 +17,8 @@ from pypdf.generic import IndirectObject
 from thaipdftotext.decode import count_codepoints, decode_glyphs, is_pua
 from thaipdftotext.normalize import find_intracluster_spaces
 
+LEAKED_GLYPH_NAME_RE = re.compile(r"/afii[0-9()]+;|/f[0-9a-fA-F()]{2,4};")
+
 
 def _write_json(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
@@ -183,6 +185,7 @@ def extract_page(page: Any, pdf_page: int, inventory: dict[str, Any]) -> dict[st
     decoded = decode_glyphs(raw)
     unknown_pua = count_codepoints("".join(char for char in decoded if is_pua(char)))
     spacing_issues = find_intracluster_spaces(decoded)
+    leaked_glyph_name_count = len(LEAKED_GLYPH_NAME_RE.findall(decoded))
 
     warnings: list[str] = []
     if unknown_pua:
@@ -199,6 +202,8 @@ def extract_page(page: Any, pdf_page: int, inventory: dict[str, Any]) -> dict[st
             warnings.append("blank_page_with_xobject")
     if spacing_issues:
         warnings.append("intracluster_space_detected")
+    if leaked_glyph_name_count:
+        warnings.append("leaked_glyph_name")
 
     positions = [run for run in runs if run["raw_text"].strip()]
     upward_jumps = [
@@ -221,6 +226,7 @@ def extract_page(page: Any, pdf_page: int, inventory: dict[str, Any]) -> dict[st
         "font_keys": font_keys,
         "unknown_pua_counts": unknown_pua,
         "intracluster_spaces": spacing_issues,
+        "leaked_glyph_name_count": leaked_glyph_name_count,
         "used_fonts_needing_map_review": sorted(used_fonts_needing_map_review),
         "order_suspects": upward_jumps,
         "warnings": warnings,
@@ -238,12 +244,14 @@ def extract_pdf(path: Path, diagnostics_dir: Path | None = None) -> tuple[list[d
     pages: list[dict[str, Any]] = []
     warning_counts: Counter[str] = Counter()
     unknown_pua_totals: Counter[str] = Counter()
+    leaked_glyph_name_total = 0
 
     for number, page in enumerate(reader.pages, 1):
         data = extract_page(page, number, inventory)
         pages.append(data)
         warning_counts.update(data["warnings"])
         unknown_pua_totals.update(data["unknown_pua_counts"])
+        leaked_glyph_name_total += data["leaked_glyph_name_count"]
 
     summary: dict[str, Any] = {
         "schema_version": 1,
@@ -257,6 +265,7 @@ def extract_pdf(path: Path, diagnostics_dir: Path | None = None) -> tuple[list[d
         "fonts": len(inventory),
         "warning_counts": dict(sorted(warning_counts.items())),
         "unknown_pua_counts": dict(sorted(unknown_pua_totals.items())),
+        "leaked_glyph_name_count": leaked_glyph_name_total,
     }
 
     if diagnostics_dir is not None:

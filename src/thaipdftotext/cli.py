@@ -56,6 +56,10 @@ def _format_warning(pdf_name: str, page: dict[str, object], warning: str) -> str
         suspects = page["order_suspects"]
         if isinstance(suspects, list):
             return f"{prefix} ({len(suspects)})"
+    elif warning == "leaked_glyph_name":
+        count = page["leaked_glyph_name_count"]
+        if isinstance(count, int):
+            return f"{prefix} ({count})"
     return prefix
 
 

@@ -184,3 +184,123 @@ def test_sample_02_raw_and_decoded_byte_identical(tmp_path: Path) -> None:
     assert (
         hashlib.sha256(decoded_bytes).hexdigest() == "a5ba517b67ed023b8d49e9fd0278d1e115807715b3324c1492aa8c5c3d13ad1c"
     )
+
+
+def _escape_pdf_string(text: str) -> bytes:
+    escaped = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    return escaped.encode("latin-1")
+
+
+def _add_text_page(writer: PdfWriter, lines: list[str], *, thai_text: str | None = None) -> None:
+    page = writer.add_blank_page(width=400, height=400)
+    font_ref = writer._add_object(_make_font_dict("/Helvetica"))
+    fonts = DictionaryObject({NameObject("/F1"): font_ref})
+
+    content_parts = [b"BT /F1 12 Tf 72 350 Td 14 TL"]
+    for line in lines:
+        content_parts.append(b"(" + _escape_pdf_string(line) + b") Tj T*")
+
+    if thai_text is not None:
+        bfchar_entries = [f"<{idx:02X}> <{ord(ch):04X}>" for idx, ch in enumerate(thai_text, start=1)]
+        cmap_data = (
+            "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+            "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+            f"{len(bfchar_entries)} beginbfchar\n"
+            + "\n".join(bfchar_entries)
+            + "\nendbfchar\nendcmap\n"
+        ).encode("ascii")
+        cmap_stream = DecodedStreamObject()
+        cmap_stream.set_data(cmap_data)
+        cmap_ref = writer._add_object(cmap_stream)
+        thai_font = DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/ThaiTestFont"),
+                NameObject("/Encoding"): NameObject("/WinAnsiEncoding"),
+                NameObject("/ToUnicode"): cmap_ref,
+            }
+        )
+        fonts[NameObject("/F2")] = writer._add_object(thai_font)
+        hex_codes = "".join(f"{idx:02X}" for idx in range(1, len(thai_text) + 1)).encode("ascii")
+        content_parts.append(b"/F2 12 Tf <" + hex_codes + b"> Tj")
+
+    content_parts.append(b"ET")
+    stream = DecodedStreamObject()
+    stream.set_data(b"\n".join(content_parts))
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    page[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): fonts})
+
+
+def test_extract_pdf_detects_leaked_glyph_names_standard_and_mangled(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    _add_text_page(writer, ["/afii59707;/f710;"])
+    _add_text_page(writer, ["/afii59(82;/f)0a;"])
+    pdf_path = tmp_path / "leaked.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    out_dir = tmp_path / "diag"
+    pages, summary = extract_pdf(pdf_path, diagnostics_dir=out_dir)
+
+    assert pages[0]["leaked_glyph_name_count"] == 2
+    assert "leaked_glyph_name" in pages[0]["warnings"]
+    assert "/afii59707;/f710;" in pages[0]["raw_text"]
+    assert "/afii59707;/f710;" in pages[0]["decoded_text"]
+
+    assert pages[1]["leaked_glyph_name_count"] == 2
+    assert "leaked_glyph_name" in pages[1]["warnings"]
+    assert "/afii59(82;/f)0a;" in pages[1]["raw_text"]
+    assert "/afii59(82;/f)0a;" in pages[1]["decoded_text"]
+
+    assert summary["leaked_glyph_name_count"] == 4
+    assert summary["warning_counts"]["leaked_glyph_name"] == 2
+
+    disk_summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
+    assert disk_summary["leaked_glyph_name_count"] == 4
+    page_rows = [json.loads(line) for line in (out_dir / "pages.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [row["leaked_glyph_name_count"] for row in page_rows] == [2, 2]
+
+
+def test_extract_pdf_leaked_glyph_names_zero_on_clean_content(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    _add_text_page(
+        writer,
+        [
+            "https://example.com/files/report;version=2",
+            "/usr/local/share/fonts/noto/thai.ttf",
+            "Plain English prose with semicolon; and slash /a/b.",
+        ],
+        thai_text="สวัสดีครับ",
+    )
+    pdf_path = tmp_path / "clean.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    pages, summary = extract_pdf(pdf_path)
+
+    assert "สวัสดีครับ" in pages[0]["decoded_text"]
+    assert pages[0]["leaked_glyph_name_count"] == 0
+    assert "leaked_glyph_name" not in pages[0]["warnings"]
+    assert summary["leaked_glyph_name_count"] == 0
+    assert "leaked_glyph_name" not in summary["warning_counts"]
+
+
+def test_cli_reports_leaked_glyph_name_and_respects_quiet(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    writer = PdfWriter()
+    _add_text_page(writer, ["/afii59707;/f710; /afii59(82;/f)0a;"])
+    pdf_path = tmp_path / "leaked_cli.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    exit_code = main([str(pdf_path)])
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert f"warning: {pdf_path.name}: page 1: leaked_glyph_name (4)" in captured.err
+
+    exit_code_quiet = main([str(pdf_path), "--quiet"])
+    captured_quiet = capsys.readouterr()
+    assert exit_code_quiet == 0
+    assert captured_quiet.err == ""
