@@ -40,6 +40,15 @@ Some Thai PDFs contain a literal space operand (`Tj` byte `0x20`) or extractor-i
 
 When consecutive text runs jump upward (`current.tm[5] - prev.tm[5] > max(font_size) * 1.5`), flag `content_stream_upward_jump` as a review trigger. In audited Thai PDFs, these jumps were typically superscripts or footnote callouts rather than broken reading order.[^thaipitaka-pdf-audit] Never reorder text automatically based only on this threshold.
 
+## Mid-Word Newlines Before Raised Thai Combining Marks (Ticket `12`)
+
+PDF writers that place font scaling inside `Tm`/`cm` (`Tf` size `1.0`) emit small vertical `Td`/`TD`/`Tm` nudges to raise Thai combining marks (`่`, `้`, `ิ`, `ึ`, `ั`, especially stacked above `ู`/`ื` as in `รู้`, `คู่มือ`, `เรื่อยๆ`, `ตื่น`). Unscaled text-space thresholds (`|dy| > 0.5` / `1.0`) turn those nudges into mid-word `\n` splits (`ให้รู\n้สึก`).
+
+In `extract_page`'s `recovered_parts` reconstruction:
+
+- Measure vertical shifts and `effective_font_size` in rendered coordinates (`tm` and `cm` vertical scaling) and trigger breaks only when `|dy_page| > 0.35 * effective_font_size`.
+- Defer breaks with a `pending_break` flag, suppress `\n` whenever the next non-empty decoded run starts with a Thai combining mark (`U+0E31`, `U+0E34`–`U+0E3A`, `U+0E47`–`U+0E4E`), and restore `last_page_y` to the baseline so the following base consonant does not trigger a spurious return break.
+
 [^thaipitaka-normalize]: Normalize Thai & Pāli Canonical Text (`thaipitaka`)
 [^thaipitaka-spacing]: MBU PDF Combining-Sequence Spacing Repairs (`thaipitaka`)
 [^thaipitaka-pdf-audit]: MBU PDF Extraction and Database Comparison (`thaipitaka`)
