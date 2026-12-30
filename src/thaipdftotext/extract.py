@@ -18,6 +18,17 @@ from thaipdftotext.decode import count_codepoints, decode_glyphs, is_pua
 from thaipdftotext.normalize import find_intracluster_spaces
 
 LEAKED_GLYPH_NAME_RE = re.compile(r"/afii[0-9()]+;|/f[0-9a-fA-F()]{2,4};")
+STANDARD_TYPOGRAPHIC_PUNCTUATION = frozenset("\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u2026")
+SYMBOL_MAPPED_MIN_CHARS = 20
+SYMBOL_MAPPED_MAX_THAI_RATIO = 0.05
+SYMBOL_MAPPED_MIN_RATIO = 0.30
+
+
+def _is_symbol_mapped_char(char: str) -> bool:
+    if char in STANDARD_TYPOGRAPHIC_PUNCTUATION:
+        return False
+    code = ord(char)
+    return 0x00A0 <= code <= 0x024F or 0x2010 <= code <= 0x26FF
 
 
 def _write_json(path: Path, value: Any) -> None:
@@ -186,6 +197,18 @@ def extract_page(page: Any, pdf_page: int, inventory: dict[str, Any]) -> dict[st
     unknown_pua = count_codepoints("".join(char for char in decoded if is_pua(char)))
     spacing_issues = find_intracluster_spaces(decoded)
     leaked_glyph_name_count = len(LEAKED_GLYPH_NAME_RE.findall(decoded))
+    non_ws_count = 0
+    thai_count = 0
+    symbol_mapped_char_count = 0
+    for char in decoded:
+        if char.isspace():
+            continue
+        non_ws_count += 1
+        code = ord(char)
+        if 0x0E00 <= code <= 0x0E7F:
+            thai_count += 1
+        elif _is_symbol_mapped_char(char):
+            symbol_mapped_char_count += 1
 
     warnings: list[str] = []
     if unknown_pua:
@@ -204,6 +227,12 @@ def extract_page(page: Any, pdf_page: int, inventory: dict[str, Any]) -> dict[st
         warnings.append("intracluster_space_detected")
     if leaked_glyph_name_count:
         warnings.append("leaked_glyph_name")
+    if (
+        non_ws_count >= SYMBOL_MAPPED_MIN_CHARS
+        and (thai_count / non_ws_count) < SYMBOL_MAPPED_MAX_THAI_RATIO
+        and (symbol_mapped_char_count / non_ws_count) >= SYMBOL_MAPPED_MIN_RATIO
+    ):
+        warnings.append("symbol_mapped_text_suspected")
 
     positions = [run for run in runs if run["raw_text"].strip()]
     upward_jumps = [
@@ -227,6 +256,7 @@ def extract_page(page: Any, pdf_page: int, inventory: dict[str, Any]) -> dict[st
         "unknown_pua_counts": unknown_pua,
         "intracluster_spaces": spacing_issues,
         "leaked_glyph_name_count": leaked_glyph_name_count,
+        "symbol_mapped_char_count": symbol_mapped_char_count,
         "used_fonts_needing_map_review": sorted(used_fonts_needing_map_review),
         "order_suspects": upward_jumps,
         "warnings": warnings,
@@ -245,6 +275,7 @@ def extract_pdf(path: Path, diagnostics_dir: Path | None = None) -> tuple[list[d
     warning_counts: Counter[str] = Counter()
     unknown_pua_totals: Counter[str] = Counter()
     leaked_glyph_name_total = 0
+    symbol_mapped_char_total = 0
 
     for number, page in enumerate(reader.pages, 1):
         data = extract_page(page, number, inventory)
@@ -252,6 +283,7 @@ def extract_pdf(path: Path, diagnostics_dir: Path | None = None) -> tuple[list[d
         warning_counts.update(data["warnings"])
         unknown_pua_totals.update(data["unknown_pua_counts"])
         leaked_glyph_name_total += data["leaked_glyph_name_count"]
+        symbol_mapped_char_total += data["symbol_mapped_char_count"]
 
     summary: dict[str, Any] = {
         "schema_version": 1,
@@ -266,6 +298,7 @@ def extract_pdf(path: Path, diagnostics_dir: Path | None = None) -> tuple[list[d
         "warning_counts": dict(sorted(warning_counts.items())),
         "unknown_pua_counts": dict(sorted(unknown_pua_totals.items())),
         "leaked_glyph_name_count": leaked_glyph_name_total,
+        "symbol_mapped_char_count": symbol_mapped_char_total,
     }
 
     if diagnostics_dir is not None:

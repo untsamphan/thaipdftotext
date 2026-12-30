@@ -304,3 +304,75 @@ def test_cli_reports_leaked_glyph_name_and_respects_quiet(
     captured_quiet = capsys.readouterr()
     assert exit_code_quiet == 0
     assert captured_quiet.err == ""
+
+
+def test_extract_pdf_detects_symbol_mapped_text_without_apple_logo(tmp_path: Path) -> None:
+    symbol_text = "≠≈◊∫√∑∂∆∏∞≤≥±×÷µ¢£¥§©®™°"
+    writer = PdfWriter()
+    _add_text_page(writer, [], thai_text=symbol_text)
+    pdf_path = tmp_path / "symbol_mapped.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    out_dir = tmp_path / "diag"
+    pages, summary = extract_pdf(pdf_path, diagnostics_dir=out_dir)
+
+    assert "\uf8ff" not in pages[0]["decoded_text"]
+    assert pages[0]["symbol_mapped_char_count"] == len(symbol_text)
+    assert "symbol_mapped_text_suspected" in pages[0]["warnings"]
+    assert pages[0]["raw_text"] == pages[0]["decoded_text"]
+    assert summary["symbol_mapped_char_count"] == len(symbol_text)
+    assert summary["warning_counts"]["symbol_mapped_text_suspected"] == 1
+
+    disk_summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
+    assert disk_summary["symbol_mapped_char_count"] == len(symbol_text)
+    page_rows = [json.loads(line) for line in (out_dir / "pages.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [row["symbol_mapped_char_count"] for row in page_rows] == [len(symbol_text)]
+
+
+def test_extract_pdf_symbol_mapped_text_zero_hits_on_clean_and_short_pages(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    # Page 1: clean Thai prose
+    _add_text_page(writer, [], thai_text="สวัสดีครับวันนี้เป็นวันที่ดีมากสำหรับการอ่านหนังสือธรรมะ")
+    # Page 2: clean English prose including standard typographic punctuation
+    _add_text_page(
+        writer,
+        ["Hello world, this is a test with clean prose."],
+        thai_text="“quoted” ‘single’ – — • …",
+    )
+    # Page 3: short page (< 20 non-whitespace characters) even if all symbols
+    _add_text_page(writer, [], thai_text="≠≈◊∫√∑∂∆∏∞≤≥±×÷µ¢£¥")
+    pdf_path = tmp_path / "symbol_clean.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    pages, summary = extract_pdf(pdf_path)
+
+    for page in pages:
+        assert "symbol_mapped_text_suspected" not in page["warnings"]
+    assert pages[0]["symbol_mapped_char_count"] == 0
+    assert pages[1]["symbol_mapped_char_count"] == 0
+    assert pages[2]["symbol_mapped_char_count"] == 19
+    assert summary["symbol_mapped_char_count"] == 19
+    assert "symbol_mapped_text_suspected" not in summary["warning_counts"]
+
+
+def test_cli_reports_symbol_mapped_text_and_respects_quiet(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    symbol_text = "≠≈◊∫√∑∂∆∏∞≤≥±×÷µ¢£¥§©®™°"
+    writer = PdfWriter()
+    _add_text_page(writer, [], thai_text=symbol_text)
+    pdf_path = tmp_path / "symbol_cli.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    exit_code = main([str(pdf_path)])
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert f"warning: {pdf_path.name}: page 1: symbol_mapped_text_suspected ({len(symbol_text)})" in captured.err
+
+    exit_code_quiet = main([str(pdf_path), "--quiet"])
+    captured_quiet = capsys.readouterr()
+    assert exit_code_quiet == 0
+    assert captured_quiet.err == ""
