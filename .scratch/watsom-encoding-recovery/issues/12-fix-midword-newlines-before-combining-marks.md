@@ -39,3 +39,9 @@ Keep `raw.txt` / `raw_text` strictly untouched (stock `pypdf` output). Follow th
 - `.venv/bin/pytest -q`: **32 passed**
 - `.venv/bin/ruff check src/thaipdftotext/extract.py tests/test_core.py scripts/derive_nikhahit_fingerprints.py scripts/derive_type0_outline_map.py`: **All checks passed!**
 - `.venv/bin/mypy src tests`: **Success: no issues found in 6 source files**
+
+### 2026-12-30 — Superseded by Single-Pipeline Replay (`a5fede5`)
+
+- The custom `recovered_parts` layout heuristic (`|dy_page| > 0.35 * effective_font_size`, `pending_break`, `_request_newline`, `_flush_pending_break`) was **removed** in `a5fede5` when `decoded_text` was unified onto `pypdf`'s own layout engine via `_extract_with_recovered_runs()` (substituting only recovered operands).
+- Updated `test_recovered_line_breaks_suppress_combining_mark_and_micro_jitter` in [`tests/test_core.py`](../../../tests/test_core.py) to verify `"\n\u0e49" not in decoded` and `decoded == raw.replace("\ufffd", "\u0e49", 1)`.
+- Under stock `pypdf`'s layout engine, `LuangTaHotline.pdf` (76) and `Satipattan.pdf` (47) still emit mid-word `\n<combining-mark>` breaks because those breaks already exist in `raw_text` itself. Updated hashes/counts are pinned in [`golden-post-recovery.json`](../golden-post-recovery.json).
