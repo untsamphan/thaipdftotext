@@ -1447,3 +1447,48 @@ def test_recover_type0_outline_map_negative_unmatched_preserved(tmp_path: Path) 
     assert summary["warning_counts"]["replacement_character"] == 1
     assert summary["recovery_provenance"]["rules_applied"] == {}
     assert summary["recovery_provenance"]["recovered_runs"] == 0
+
+
+def test_recovered_line_breaks_suppress_combining_mark_and_micro_jitter(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+
+    cmap_text = (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "4 beginbfchar\n"
+        "<01> <0E23>\n"  # ร
+        "<02> <0E39>\n"  # ู
+        "<03> <FFFD>\n"  # ้ via /Differences
+        "<04> <0E01>\n"  # ก
+        "endbfchar\nendcmap\n"
+    )
+    differences: list[int | str] = [0x01, "/uni0E23", "/uni0E39", "/uni0E49", "/uni0E01"]
+    font_ref = writer._add_object(
+        _make_type1_differences_cmap_font(writer, "/TEST+LineBreakType1", differences, cmap_text)
+    )
+    # Tm-scaled font (fs=1.0, scale=12.0):
+    # 1) รู at y=350
+    # 2) Td nudge dy=0.6 (page delta 7.2 > 4.2, yet next run starts with combining mark ้ -> NO newline)
+    # 3) Tm micro-jitter y=350.6 (delta 0.6 <= 4.2 -> NO newline) before ก
+    # 4) Real line break Tm y=334.0 (delta 16.6 > 4.2) before ก -> MUST emit newline
+    content = DecodedStreamObject()
+    content.set_data(
+        b"BT /T1_0 1 Tf "
+        b"12 0 0 12 72 350 Tm <0102> Tj "
+        b"0 0.6 Td <03> Tj "
+        b"12 0 0 12 100 350.6 Tm <04> Tj "
+        b"12 0 0 12 72 334 Tm <04> Tj "
+        b"ET"
+    )
+    page[NameObject("/Contents")] = writer._add_object(content)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/T1_0"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "line_breaks_combining.pdf"
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    pages, _ = extract_pdf(pdf_path)
+    assert pages[0]["decoded_text"] == "\u0e23\u0e39\u0e49\u0e01\n\u0e01"

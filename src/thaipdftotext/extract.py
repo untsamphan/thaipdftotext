@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import struct
 from collections import Counter
@@ -150,6 +151,11 @@ SYMBOL_MAPPED_MIN_RATIO = 0.30
 def _is_thai_char(char: str) -> bool:
     code = ord(char)
     return 0x0E00 <= code <= 0x0E7F
+
+
+def _is_thai_combining_mark(char: str) -> bool:
+    code = ord(char)
+    return code == 0x0E31 or 0x0E34 <= code <= 0x0E3A or 0x0E47 <= code <= 0x0E4E
 
 
 def _is_symbol_mapped_char(char: str) -> bool:
@@ -1067,9 +1073,21 @@ def extract_page(
     recovered_runs = 0
     recovered_chars = 0
     recovered_parts: list[str] = []
-    last_y: list[float | None] = [None]
+    last_page_y: list[float | None] = [None]
+    prev_page_y: list[float | None] = [None]
+    pending_break: list[bool] = [False]
 
-    def _emit_newline() -> None:
+    def _request_newline() -> None:
+        if recovered_parts and not recovered_parts[-1].endswith("\n"):
+            pending_break[0] = True
+
+    def _flush_pending_break(next_text: str) -> None:
+        if not pending_break[0]:
+            return
+        pending_break[0] = False
+        if next_text and _is_thai_combining_mark(next_text[0]):
+            last_page_y[0] = prev_page_y[0]
+            return
         if recovered_parts and not recovered_parts[-1].endswith("\n"):
             recovered_parts.append("\n")
 
@@ -1127,25 +1145,38 @@ def extract_page(
                     pass
             return
         if recovery_rules and operator in (b"Td", b"TD", b"T*", b"Tm"):
-            cur_y = float(tm[5]) if tm else 0.0
-            if operator == b"T*" or (
-                operator in (b"Td", b"TD") and len(operands) >= 2 and abs(float(operands[1])) > 0.5
-            ):
-                _emit_newline()
+            cm_sy = math.hypot(float(cm[2]), float(cm[3])) if cm and len(cm) >= 4 else 1.0
+            cm_ty = float(cm[5]) if cm and len(cm) >= 6 else 0.0
+            tm_sy = math.hypot(float(tm[2]), float(tm[3])) if tm and len(tm) >= 4 else 1.0
+            tm_d = float(tm[3]) if tm and len(tm) >= 4 else 1.0
+            tm_ty = float(tm[5]) if tm and len(tm) >= 6 else 0.0
+            eff_fs = max(abs(frame.font_size) * tm_sy * cm_sy, 1.0)
+            if operator == b"T*":
+                prev_page_y[0] = last_page_y[0]
+                _request_newline()
+                last_page_y[0] = tm_ty * cm_sy + cm_ty
+            elif operator in (b"Td", b"TD") and len(operands) >= 2:
+                dy_text = float(operands[1])
+                dy_page = abs(dy_text) * tm_sy * cm_sy
+                if dy_page > 0.35 * eff_fs:
+                    prev_page_y[0] = last_page_y[0] if last_page_y[0] is not None else tm_ty * cm_sy + cm_ty
+                    _request_newline()
+                last_page_y[0] = (tm_ty + dy_text * tm_d) * cm_sy + cm_ty
             elif operator == b"Tm" and len(operands) >= 6:
-                new_y = float(operands[5])
-                if last_y[0] is not None and abs(new_y - last_y[0]) > 1.0:
-                    _emit_newline()
-                last_y[0] = new_y
-            if operator != b"Tm":
-                last_y[0] = cur_y
+                new_tm_sy = math.hypot(float(operands[2]), float(operands[3]))
+                new_eff_fs = max(abs(frame.font_size) * new_tm_sy * cm_sy, 1.0)
+                new_page_y = float(operands[5]) * cm_sy + cm_ty
+                if last_page_y[0] is not None and abs(new_page_y - last_page_y[0]) > 0.35 * new_eff_fs:
+                    prev_page_y[0] = last_page_y[0]
+                    _request_newline()
+                last_page_y[0] = new_page_y
             return
         if operator not in (b"Tj", b"TJ", b"'", b'"', b"Do"):
             return
         operations[operator.decode("ascii")] += 1
         if operator == b"Do":
             if recovery_rules:
-                _emit_newline()
+                _request_newline()
             pushed = False
             pushed_id: tuple[int, int] | int | None = None
             if operands and frame.resources is not None:
@@ -1171,7 +1202,7 @@ def extract_page(
             do_stack.append((pushed, pushed_id))
             return
         if recovery_rules and operator in (b"'", b'"'):
-            _emit_newline()
+            _request_newline()
         strings = operands[0] if operator == b"TJ" else [operands[-1]]
         has_bytes = False
         need_runs = run_observer is not None or bool(recovery_rules)
@@ -1213,15 +1244,20 @@ def extract_page(
                             matched_action = action
                             break
                     if recovery_rules:
-                        if matched_action is not None:
-                            recovered_parts.append(matched_action.recovered_text)
-                        else:
-                            recovered_parts.append(_decode_unrecovered_run(run))
+                        chunk = (
+                            matched_action.recovered_text
+                            if matched_action is not None
+                            else _decode_unrecovered_run(run)
+                        )
+                        if chunk:
+                            _flush_pending_break(chunk)
+                        recovered_parts.append(chunk)
             elif (
                 recovery_rules
                 and operator == b"TJ"
                 and isinstance(value, (int, float))
                 and abs(float(value)) >= 190.0
+                and not pending_break[0]
                 and recovered_parts
                 and not recovered_parts[-1].endswith((" ", "\n"))
             ):
