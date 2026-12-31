@@ -819,3 +819,19 @@ def test_type1_cff_differences_takes_precedence_over_internal_encoding_on_lpteea
     assert "ı" not in pages[0]["decoded_text"]
     assert "outline_glyph_abstained" not in pages[0]["warnings"]
     assert summary.get("outline_diagnostics") is None
+
+
+def test_dailyprayer_wingdings_glyf_recovery() -> None:
+    from thaipdftotext.extract import extract_pdf
+    from thaipdftotext.recovery import TYPE0_WINGDINGS_GLYF_RULE_ID
+
+    sample = Path("pdf/watsom/DailyPrayer.pdf")
+    if not sample.is_file():
+        pytest.skip("DailyPrayer.pdf not present")
+    pages, summary = extract_pdf(sample)
+    assert summary["c1_control_counts"] == {}
+    assert "c1_control_character" not in summary["warning_counts"]
+    assert summary["recovery_provenance"]["rules_applied"].get(TYPE0_WINGDINGS_GLYF_RULE_ID) == 273
+    assert "2 \u2748 ทำวัตรเช้า-เย็น และ มหาสติปัฏฐานสูตร แปล" in pages[1]["decoded_text"]
+    assert "\u2610  เจริญพระพุทธมนต์ \u2610 แสดงพระธรรมเทศนา" in pages[205]["decoded_text"]
+    assert "\u2756\u2756\u2756\u2756\u2756" in pages[255]["decoded_text"]

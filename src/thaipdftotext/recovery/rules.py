@@ -48,12 +48,14 @@ from thaipdftotext.recovery.data import (
     TYPE0_NIKHAHIT_RULE_ID,
     TYPE0_OUTLINE_MAP_RULE_ID,
     TYPE0_OUTLINE_MODEL_RULE_ID,
+    TYPE0_WINGDINGS_GLYF_RULE_ID,
     TYPE1_FFFD_DIFFERENCES_RULE_ID,
     TYPE1_MACTHAI_OUTLINE_RULE_ID,
     VERIFIED_MACTHAI_TO_UNICODE_SHA256,
     VERIFIED_NIKHAHIT_GLYF_SHA256,
     VERIFIED_NON_THAI_GLYPH_NAMES,
     VERIFIED_TYPE0_OUTLINE_MAP,
+    VERIFIED_WINGDINGS_GLYF_SHA256,
     ZAPFDINGBATS_UNASSIGNED_RULE_ID,
 )
 from thaipdftotext.ttf import (
@@ -1364,6 +1366,83 @@ def recover_zapfdingbats_unassigned(run: RawTextRun) -> RecoveryAction | None:
     )
 
 
+def make_type0_wingdings_recovery_rule(
+    verified_glyf_map: dict[str, str] | None = None,
+) -> RecoveryRule:
+    """Recover verified unmapped /Type0 Wingdings CIDs by exact embedded glyf SHA-256."""
+    table = VERIFIED_WINGDINGS_GLYF_SHA256 if verified_glyf_map is None else verified_glyf_map
+    cache: dict[str, dict[int, str]] = {}
+
+    def _font_cid_map(font: FontContext) -> dict[int, str]:
+        cached = cache.get(font.base_font)
+        if cached is not None:
+            return cached
+        cid_map: dict[int, str] = {}
+        try:
+            import hashlib
+            import io
+
+            from fontTools.ttLib import TTFont
+
+            desc_list = font.font_dict.get("/DescendantFonts")
+            desc0 = desc_list[0].get_object() if desc_list else None
+            fdesc = desc0.get("/FontDescriptor").get_object() if desc0 and desc0.get("/FontDescriptor") else None
+            ff2 = fdesc.get("/FontFile2").get_object() if fdesc and fdesc.get("/FontFile2") else None
+            if ff2 is not None:
+                tt = TTFont(io.BytesIO(ff2.get_data()))
+                gorder = tt.getGlyphOrder()
+                glyf = tt["glyf"]
+                for cid, gn in enumerate(gorder):
+                    if gn in glyf:
+                        raw_g = glyf[gn].compile(glyf)
+                        sha = hashlib.sha256(raw_g).hexdigest()
+                        mapped = table.get(sha)
+                        if mapped is not None:
+                            cid_map[cid] = mapped
+                tt.close()
+        except Exception:  # noqa: BLE001
+            cid_map = {}
+        cache[font.base_font] = cid_map
+        return cid_map
+
+    def recover(run: RawTextRun) -> RecoveryAction | None:
+        font = run.font
+        if (
+            font is None
+            or font.subtype != "/Type0"
+            or font.to_unicode_cmap is not None
+            or "Wingdings" not in font.base_font
+            or len(run.raw_bytes) < 2
+            or len(run.raw_bytes) % 2 != 0
+        ):
+            return None
+        cid_map = _font_cid_map(font)
+        if not cid_map:
+            return None
+        chars: list[str] = []
+        recovered_count = 0
+        for i in range(0, len(run.raw_bytes), 2):
+            cid = (run.raw_bytes[i] << 8) | run.raw_bytes[i + 1]
+            mapped = cid_map.get(cid)
+            if mapped is not None:
+                chars.append(mapped)
+                recovered_count += 1
+            else:
+                chars.append(chr(cid))
+        if recovered_count == 0:
+            return None
+        return RecoveryAction(
+            rule_id=TYPE0_WINGDINGS_GLYF_RULE_ID,
+            recovered_text="".join(chars),
+            count=recovered_count,
+            font_base_font=font.base_font,
+        )
+
+    return recover
+
+
+recover_type0_wingdings: RecoveryRule = make_type0_wingdings_recovery_rule()
+
 DEFAULT_RECOVERY_RULES: tuple[RecoveryRule, ...] = (
     recover_leaked_glyph_names,
     recover_type1_fffd_differences,
@@ -1374,4 +1453,5 @@ DEFAULT_RECOVERY_RULES: tuple[RecoveryRule, ...] = (
     recover_type0_outline_model,
     recover_thai_numeral_ascii,
     recover_zapfdingbats_unassigned,
+    recover_type0_wingdings,
 )

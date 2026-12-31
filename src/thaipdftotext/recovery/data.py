@@ -15,6 +15,7 @@ TYPE1_MACTHAI_OUTLINE_RULE_ID = "type1_macthai_outline_verification"
 TYPE0_OUTLINE_MODEL_RULE_ID = "type0_outline_model_recovery"
 THAI_NUMERAL_ASCII_RULE_ID = "thai_numeral_in_ascii_converted"
 ZAPFDINGBATS_UNASSIGNED_RULE_ID = "zapfdingbats_unassigned_c1_dropped"
+TYPE0_WINGDINGS_GLYF_RULE_ID = "type0_wingdings_glyf_fingerprint"
 
 DEFAULT_OUTLINE_MIN_SIM = 0.76
 DEFAULT_OUTLINE_MIN_PROB = 0.55
@@ -149,3 +150,10 @@ AFII_THAI_MIN = 59681
 AFII_THAI_MAX = 59771
 AFII_MAI_HAN_AKAT_SWAPPED = 59728  # Confirmed corpus swap -> U+0E31 (mai han-akat)
 AFII_SARA_A_SWAPPED = 59729  # Confirmed corpus swap -> U+0E30 (sara a)
+
+# Verified /Type0 Wingdings embedded glyf SHA-256 -> Unicode (visually confirmed from DailyPrayer.pdf).
+VERIFIED_WINGDINGS_GLYF_SHA256: dict[str, str] = {
+    "f4a8ef44c303ed09060c162284fcbdc855f2c638d17ffce8fe495ef43f880341": "\u2610",  # Ballot box ☐ (p.206)
+    "aa454af3c404aae3130d3d52f68843b41a0ea67ba13f3a85e471ed856a54f80c": "\u2748",  # Heavy sparkle ❈ (p.2 header)
+    "3beaf11bb6cf7bb5df0ba8c3b1f76a8222afbd48f0a14f69d438a86d2ae17b34": "\u2756",  # Black diamond minus white X ❖ (p.256)
+}
