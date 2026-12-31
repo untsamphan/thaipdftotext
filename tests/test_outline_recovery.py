@@ -764,3 +764,45 @@ def test_zapfdingbats_unassigned_on_bodhidharma_p33() -> None:
     assert "c1_control_character" not in p33["warnings"]
     assert p33["recovery_provenance"]["rules_applied"].get(ZAPFDINGBATS_UNASSIGNED_RULE_ID) == 2
     assert summary["c1_control_counts"] == {}
+
+
+def test_differences_space_doublemap_recovery() -> None:
+    from thaipdftotext.recovery import (
+        LEAKED_GLYPH_NAME_RULE_ID,
+        FontContext,
+        RawTextRun,
+        recover_leaked_glyph_names,
+    )
+
+    cmap = (
+        "/CIDInit /ProcSet findresource begin\n"
+        "12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "2 beginbfrange\n<02> <02> <0032>\n<20> <20> <0054>\nendbfrange\n"
+        "endcmap end end\n"
+    )
+    font = FontContext(
+        resource_name="/R12",
+        base_font="/HZCJUS+TTE13B1828t00",
+        subtype="/TrueType",
+        encoding="",
+        font_dict={},
+        differences={0x01: "/space", 0x20: "/T"},
+        to_unicode_cmap=cmap,
+        to_unicode_sha256="test-space-doublemap",
+        scope_path=(),
+    )
+    run = RawTextRun(
+        operator="Tj",
+        raw_bytes=b"\x02\x01\x20",
+        font=font,
+        font_size=12.0,
+        cm=(1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
+        tm=(1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
+        scope_path=(),
+    )
+    action = recover_leaked_glyph_names(run)
+    assert action is not None
+    assert action.rule_id == LEAKED_GLYPH_NAME_RULE_ID
+    assert action.recovered_text == "2 T"
+    assert action.count == 1

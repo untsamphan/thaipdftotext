@@ -188,9 +188,16 @@ def recover_leaked_glyph_names(run: RawTextRun) -> RecoveryAction | None:
     if font is None or font.subtype != "/TrueType":
         return None
     diffs = font.differences
-    if not diffs or not any(name.endswith(";") for name in diffs.values()):
+    if not diffs:
         return None
+    has_leaked_semicolon = any(name.endswith(";") for name in diffs.values())
     tu_map = _parse_single_byte_tounicode(font.to_unicode_cmap, font.to_unicode_sha256)
+    tu_20 = tu_map.get(0x20)
+    space_doublemap = tu_20 is not None and tu_20 != " "
+    if not has_leaked_semicolon and not (
+        space_doublemap and any(b not in tu_map and name == "/space" for b, name in diffs.items())
+    ):
+        return None
     chars: list[str] = []
     recovered_count = 0
     for byte_val in run.raw_bytes:
@@ -202,7 +209,7 @@ def recover_leaked_glyph_names(run: RawTextRun) -> RecoveryAction | None:
             resolved = _resolve_leaked_glyph_name(glyph_name)
             if resolved is not None:
                 chars.append(resolved)
-                if glyph_name.endswith(";"):
+                if glyph_name.endswith(";") or (space_doublemap and glyph_name == "/space"):
                     recovered_count += 1
                 continue
             chars.append(glyph_name)
