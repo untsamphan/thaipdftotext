@@ -1655,6 +1655,8 @@ def test_recovery_rule_first_match_wins_and_records_only_winner(tmp_path: Path) 
 
 
 def test_default_recovery_rules_order_contract() -> None:
+    from thaipdftotext.recovery import ZAPFDINGBATS_UNASSIGNED_RULE_ID, recover_zapfdingbats_unassigned
+
     assert DEFAULT_RECOVERY_RULES == (
         recover_leaked_glyph_names,
         recover_type1_fffd_differences,
@@ -1664,7 +1666,9 @@ def test_default_recovery_rules_order_contract() -> None:
         recover_type1_macthai_outline,
         recover_type0_outline_model,
         recover_thai_numeral_ascii,
+        recover_zapfdingbats_unassigned,
     )
+    assert ZAPFDINGBATS_UNASSIGNED_RULE_ID == "zapfdingbats_unassigned_c1_dropped"
     assert LEAKED_GLYPH_NAME_RULE_ID == "leaked_glyph_name_differences"
     assert TYPE1_FFFD_DIFFERENCES_RULE_ID == "type1_fffd_differences"
     assert MACTHAI_SYMBOL_MAPPED_RULE_ID == "macthai_symbol_mapped_tounicode"

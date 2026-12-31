@@ -54,6 +54,7 @@ from thaipdftotext.recovery.data import (
     VERIFIED_NIKHAHIT_GLYF_SHA256,
     VERIFIED_NON_THAI_GLYPH_NAMES,
     VERIFIED_TYPE0_OUTLINE_MAP,
+    ZAPFDINGBATS_UNASSIGNED_RULE_ID,
 )
 from thaipdftotext.ttf import (
     _extract_type0_fontfile2_bytes,
@@ -1310,6 +1311,52 @@ recover_type1_macthai_outline: RecoveryRule = make_type1_macthai_outline_recover
 recover_type0_outline_model: RecoveryRule = make_type0_outline_model_recovery_rule()
 recover_thai_numeral_ascii: RecoveryRule = make_thai_numeral_ascii_recovery_rule()
 
+def _has_embedded_font_stream(font_dict: dict[str, Any]) -> bool:
+    """Return True if a font dictionary's /FontDescriptor embeds a font program."""
+    desc = font_dict.get("/FontDescriptor")
+    if desc is None:
+        return False
+    desc_obj = desc.get_object() if hasattr(desc, "get_object") else desc
+    if not isinstance(desc_obj, dict):
+        return False
+    return any(key in desc_obj for key in ("/FontFile", "/FontFile2", "/FontFile3"))
+
+
+def recover_zapfdingbats_unassigned(run: RawTextRun) -> RecoveryAction | None:
+    """Drop unassigned ZapfDingbats C1 gap bytes (0x8E..0x9F) that render nothing in standard PDF.
+
+    Strictly scoped to unembedded /Type1 /ZapfDingbats fonts with no /ToUnicode and no
+    /Encoding /Differences. raw_text remains unmodified and the drop is recorded in provenance.
+    """
+    font = run.font
+    if (
+        font is None
+        or font.subtype != "/Type1"
+        or font.base_font != "/ZapfDingbats"
+        or font.to_unicode_cmap is not None
+        or font.differences
+        or _has_embedded_font_stream(font.font_dict)
+    ):
+        return None
+    if not any(0x8E <= b <= 0x9F for b in run.raw_bytes):
+        return None
+    from pypdf._codecs.zapfding import _zapfding_encoding
+
+    chars: list[str] = []
+    dropped = 0
+    for byte_val in run.raw_bytes:
+        if 0x8E <= byte_val <= 0x9F:
+            dropped += 1
+            continue
+        chars.append(_zapfding_encoding[byte_val])
+    return RecoveryAction(
+        rule_id=ZAPFDINGBATS_UNASSIGNED_RULE_ID,
+        recovered_text="".join(chars),
+        count=dropped,
+        font_base_font=font.base_font,
+    )
+
+
 DEFAULT_RECOVERY_RULES: tuple[RecoveryRule, ...] = (
     recover_leaked_glyph_names,
     recover_type1_fffd_differences,
@@ -1319,4 +1366,5 @@ DEFAULT_RECOVERY_RULES: tuple[RecoveryRule, ...] = (
     recover_type1_macthai_outline,
     recover_type0_outline_model,
     recover_thai_numeral_ascii,
+    recover_zapfdingbats_unassigned,
 )

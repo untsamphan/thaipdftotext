@@ -703,3 +703,64 @@ def test_type0_symbol_offset_cross_verification_on_lpteean15() -> None:
     assert "unknown_private_use_characters" not in pages[1]["warnings"]
     assert "outline_glyph_abstained" not in pages[1]["warnings"]
     assert summary["unknown_pua_counts"] == {}
+
+
+def test_zapfdingbats_unassigned_c1_dropped_and_scoped() -> None:
+    from thaipdftotext.recovery import (
+        ZAPFDINGBATS_UNASSIGNED_RULE_ID,
+        FontContext,
+        RawTextRun,
+        recover_zapfdingbats_unassigned,
+    )
+
+    clean_font = FontContext(
+        resource_name="/R174",
+        base_font="/ZapfDingbats",
+        subtype="/Type1",
+        encoding="",
+        font_dict={},
+        differences={},
+        to_unicode_cmap=None,
+        to_unicode_sha256=None,
+        scope_path=(),
+    )
+    run = RawTextRun(
+        operator="Tj",
+        raw_bytes=b"\x95\x6c",
+        font=clean_font,
+        font_size=7.0,
+        cm=(1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
+        tm=(1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
+        scope_path=(),
+    )
+    action = recover_zapfdingbats_unassigned(run)
+    assert action is not None
+    assert action.rule_id == ZAPFDINGBATS_UNASSIGNED_RULE_ID
+    assert action.recovered_text == "●"
+    assert action.count == 1
+
+    # Must not fire when an embedded font stream, /Differences, or /ToUnicode is present.
+    embedded_font = FontContext(
+        **{**clean_font.__dict__, "font_dict": {"/FontDescriptor": {"/FontFile": b"x"}}}
+    )
+    assert recover_zapfdingbats_unassigned(RawTextRun(**{**run.__dict__, "font": embedded_font})) is None
+    diff_font = FontContext(**{**clean_font.__dict__, "differences": {0x95: "bullet"}})
+    assert recover_zapfdingbats_unassigned(RawTextRun(**{**run.__dict__, "font": diff_font})) is None
+    tu_font = FontContext(**{**clean_font.__dict__, "to_unicode_cmap": "cmap"})
+    assert recover_zapfdingbats_unassigned(RawTextRun(**{**run.__dict__, "font": tu_font})) is None
+
+
+def test_zapfdingbats_unassigned_on_bodhidharma_p33() -> None:
+    from thaipdftotext.extract import extract_pdf
+    from thaipdftotext.recovery import ZAPFDINGBATS_UNASSIGNED_RULE_ID
+
+    sample = Path("pdf/watsom/Bodhidharma.pdf")
+    if not sample.is_file():
+        pytest.skip("Bodhidharma.pdf not present")
+    pages, summary = extract_pdf(sample)
+    p33 = pages[32]
+    assert "\x95" in p33["raw_text"]
+    assert "\x95" not in p33["decoded_text"]
+    assert "c1_control_character" not in p33["warnings"]
+    assert p33["recovery_provenance"]["rules_applied"].get(ZAPFDINGBATS_UNASSIGNED_RULE_ID) == 2
+    assert summary["c1_control_counts"] == {}

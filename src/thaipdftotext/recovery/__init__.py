@@ -22,6 +22,7 @@ from thaipdftotext.recovery.data import (
     VERIFIED_NIKHAHIT_GLYF_SHA256,
     VERIFIED_NON_THAI_GLYPH_NAMES,
     VERIFIED_TYPE0_OUTLINE_MAP,
+    ZAPFDINGBATS_UNASSIGNED_RULE_ID,
 )
 from thaipdftotext.recovery.rules import (
     DEFAULT_RECOVERY_RULES,
@@ -44,6 +45,7 @@ from thaipdftotext.recovery.rules import (
     recover_type0_outline_model,
     recover_type1_fffd_differences,
     recover_type1_macthai_outline,
+    recover_zapfdingbats_unassigned,
     reset_active_outline_diagnostics,
     set_active_outline_diagnostics,
 )
@@ -71,6 +73,7 @@ __all__ = [
     "VERIFIED_NIKHAHIT_GLYF_SHA256",
     "VERIFIED_NON_THAI_GLYPH_NAMES",
     "VERIFIED_TYPE0_OUTLINE_MAP",
+    "ZAPFDINGBATS_UNASSIGNED_RULE_ID",
     "FontContext",
     "OutlineDiagnosticsSink",
     "RawTextRun",
@@ -90,6 +93,7 @@ __all__ = [
     "recover_type0_outline_model",
     "recover_type1_fffd_differences",
     "recover_type1_macthai_outline",
+    "recover_zapfdingbats_unassigned",
     "reset_active_outline_diagnostics",
     "set_active_outline_diagnostics",
 ]

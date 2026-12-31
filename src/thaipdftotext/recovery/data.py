@@ -14,6 +14,7 @@ TYPE0_OUTLINE_MAP_RULE_ID = "type0_outline_cmap_recovery"
 TYPE1_MACTHAI_OUTLINE_RULE_ID = "type1_macthai_outline_verification"
 TYPE0_OUTLINE_MODEL_RULE_ID = "type0_outline_model_recovery"
 THAI_NUMERAL_ASCII_RULE_ID = "thai_numeral_in_ascii_converted"
+ZAPFDINGBATS_UNASSIGNED_RULE_ID = "zapfdingbats_unassigned_c1_dropped"
 
 DEFAULT_OUTLINE_MIN_SIM = 0.76
 DEFAULT_OUTLINE_MIN_PROB = 0.55
