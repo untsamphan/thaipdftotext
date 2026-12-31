@@ -678,14 +678,50 @@ def _analyze_type0_font_outlines(
     return results
 
 
+def _is_double_quote_outline(rec: dict[str, Any]) -> bool:
+    """Return True when a CFF glyph outline matches a spacing 2-contour upper-half double quote."""
+    if rec.get("nc") != 2 or rec.get("adv_zero"):
+        return False
+    adv_norm = float(rec.get("adv_norm", 0.0))
+    if adv_norm < 0.10:
+        return False
+    bbox = rec.get("bbox")
+    if not isinstance(bbox, (tuple, list)) or len(bbox) != 4:
+        return False
+    xmin, ymin, _xmax, ymax = (float(v) for v in bbox)
+    return xmin >= -0.05 and ymin >= 0.20 and ymax <= 0.65 and (ymax - ymin) <= 0.30
+
+
+def _macthai_extended_candidate(tu_val: str | None) -> tuple[int, str] | None:
+    """Return (mac_byte, mapped_unicode) if tu_val encodes to a MACTHAI_EXTENDED_BYTE_TO_UNICODE slot."""
+    if tu_val is None or len(tu_val) != 1:
+        return None
+    code = ord(tu_val)
+    if 0x20 <= code <= 0x7E:
+        return None
+    try:
+        encoded = tu_val.encode("mac_roman")
+    except UnicodeEncodeError:
+        return None
+    if len(encoded) != 1:
+        return None
+    mac_byte = encoded[0]
+    ext_char = MACTHAI_EXTENDED_BYTE_TO_UNICODE.get(mac_byte)
+    if ext_char is None:
+        return None
+    return mac_byte, ext_char
+
+
 def _analyze_type1_macthai_outlines(
     font: FontContext,
     model: OutlineModel,
     tau_sim: float,
-) -> dict[int, tuple[bool, str, float, list[tuple[str, float]]]] | None:
+    one_byte_map: dict[int, str] | None = None,
+) -> dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]] | None:
     """Run Stages 0-3 Hungarian verification on an unseen /Type1 CFF MacThai font.
 
-    Returns byte_val -> (is_tofu, assigned_char, max_sim, top3_ranked), or None if not a Thai CFF font.
+    Returns byte_val -> (is_tofu, assigned_char, max_sim, top3_ranked, is_double_quote_outline),
+    or None if not a Thai CFF font.
     """
     recs = extract_type1_cff_glyphs(font.font_dict)
     if not recs:
@@ -709,6 +745,32 @@ def _analyze_type1_macthai_outlines(
         for rec in sub_recs
     ]
 
+    # Small MacThai subsets (e.g. 2-glyph UPCDLight containing only 0x8D 'ç' and 0x8E 'é')
+    # cannot reach max(3, 60%) Thai votes; verify each glyph directly with predict_ensemble.
+    if len(sub_recs) < 3 and one_byte_map is not None:
+        quote_matches: list[tuple[int, str]] = []
+        for rec in sub_recs:
+            byte_val = rec.get("byte_val")
+            if not isinstance(byte_val, int) or not _is_double_quote_outline(rec):
+                quote_matches = []
+                break
+            ext_match = _macthai_extended_candidate(one_byte_map.get(byte_val))
+            if ext_match is None or ext_match[0] not in (0x8D, 0x8E):
+                quote_matches = []
+                break
+            quote_matches.append((byte_val, ext_match[1]))
+        if quote_matches:
+            by_byte_q: dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]] = {}
+            for (byte_val, ext_char), fx in zip(quote_matches, sub_feats):
+                ranked, ms = predict_ensemble(model, fx, fx)
+                by_byte_q[byte_val] = (False, ext_char, ms, ranked[:3], True)
+            for i, tf in enumerate(tofu_flags):
+                if tf:
+                    byte_val = recs[i].get("byte_val")
+                    if isinstance(byte_val, int):
+                        by_byte_q[byte_val] = (True, "", 0.0, [], False)
+            return by_byte_q
+
     thai_votes = 0
     for fx in sub_feats:
         ranked, ms = predict_ensemble(model, fx, fx)
@@ -718,17 +780,17 @@ def _analyze_type1_macthai_outlines(
         return None
 
     solved = solve_type1_cff_hungarian(model, sub_recs, sub_feats, y_base, y_cap)
-    by_byte: dict[int, tuple[bool, str, float, list[tuple[str, float]]]] = {}
+    by_byte: dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]] = {}
     for idx, sol in zip(non_tofu_indices, solved):
         byte_val = recs[idx].get("byte_val")
         if isinstance(byte_val, int):
             assigned_char, ms, top3 = sol
-            by_byte[byte_val] = (False, assigned_char, ms, top3)
+            by_byte[byte_val] = (False, assigned_char, ms, top3, _is_double_quote_outline(recs[idx]))
     for i, tf in enumerate(tofu_flags):
         if tf:
             byte_val = recs[i].get("byte_val")
             if isinstance(byte_val, int):
-                by_byte[byte_val] = (True, "", 0.0, [])
+                by_byte[byte_val] = (True, "", 0.0, [], False)
     return by_byte
 
 
@@ -743,7 +805,7 @@ def make_type1_macthai_outline_recovery_rule(
     """Build a confidence/margin-gated outline recovery rule for unseen /Type1 MacThai CFF fonts."""
     cache: dict[
         tuple[str | None, str],
-        dict[int, tuple[bool, str, float, list[tuple[str, float]]]] | None,
+        dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]] | None,
     ] = {}
     cached_model: list[OutlineModel] = []
 
@@ -766,7 +828,9 @@ def make_type1_macthai_outline_recovery_rule(
 
         cache_key = (font.to_unicode_sha256, font.base_font)
         if cache_key not in cache:
-            cache[cache_key] = _analyze_type1_macthai_outlines(font, _get_model(), tau_sim)
+            cache[cache_key] = _analyze_type1_macthai_outlines(
+                font, _get_model(), tau_sim, one_byte_map=one_byte_map
+            )
         by_byte = cache[cache_key]
         if by_byte is None:
             return None
@@ -780,7 +844,7 @@ def make_type1_macthai_outline_recovery_rule(
             if entry is None:
                 chars.append(fallback)
                 continue
-            is_tofu, assigned_char, max_sim, top3 = entry
+            is_tofu, assigned_char, max_sim, top3, is_quote_outline = entry
             if is_tofu:
                 _record_outline_diagnostic(
                     font,
@@ -800,6 +864,15 @@ def make_type1_macthai_outline_recovery_rule(
             if tu_val is not None and len(tu_val) == 1 and 0x20 <= ord(tu_val) <= 0x7E:
                 chars.append(fallback)
                 continue
+            # Cross-verify declared MacThai extended slots (e.g. 0x8D 'ç' -> “, 0x8E 'é' -> ”)
+            # in confirmed MacThai CFF fonts against outline predictions / quote geometry.
+            ext_match = _macthai_extended_candidate(tu_val)
+            if ext_match is not None and max_sim >= 0.90:
+                mac_byte, ext_char = ext_match
+                if any(c == ext_char for c, _ in top3) or (mac_byte in (0x8D, 0x8E) and is_quote_outline):
+                    chars.append(ext_char)
+                    recovered_count += 1
+                    continue
             dec_tu = decode_glyphs(tu_val) if tu_val is not None else None
             if dec_tu == assigned_char:
                 chars.append(fallback)
@@ -933,6 +1006,13 @@ def make_type0_outline_model_recovery_rule(
             if not top3:
                 parts.append(fallback)
                 continue
+            # Cross-verify Windows Symbol-offset PUA (U+F020..U+F07E) against outline top-3.
+            if val is not None and len(val) == 1 and 0xF020 <= ord(val) <= 0xF07E:
+                symbol_candidate = chr(ord(val) & 0xFF)
+                if max_sim >= 0.90 and any(c == symbol_candidate for c, _ in top3):
+                    parts.append(symbol_candidate)
+                    recovered_count += 1
+                    continue
             pred_char = top3[0][0]
             dec_val = decode_glyphs(val) if val is not None else None
             if dec_val is not None and len(dec_val) == 1 and dec_val == pred_char:

@@ -19,7 +19,7 @@ from pypdf import PdfReader
 from pypdf.generic import IndirectObject, NameObject
 
 from thaipdftotext.cmap import _parse_tounicode_maps, parse_cmap_source_ranges
-from thaipdftotext.decode import count_codepoints, decode_glyphs, is_pua
+from thaipdftotext.decode import count_codepoints, decode_glyphs, is_c1_control, is_pua
 from thaipdftotext.normalize import find_intracluster_spaces
 from thaipdftotext.recovery import (
     DEFAULT_RECOVERY_RULES,
@@ -493,6 +493,21 @@ def extract_page(
     decoded_source = _extract_with_recovered_runs(page, recovered_overrides) if recovered_runs > 0 else raw
     decoded = decode_glyphs(decoded_source)
     unknown_pua = count_codepoints("".join(char for char in decoded if is_pua(char)))
+    c1_controls = count_codepoints("".join(char for char in decoded if is_c1_control(char)))
+    replacement_character_count = decoded.count("\ufffd")
+    outline_abstained_glyphs: list[dict[str, str]] = []
+    for (font_base_font, _sha), diag in outline_diag_sink.items():
+        for code_key, g_diag in diag.get("glyphs", {}).items():
+            if g_diag.get("status") == "abstained":
+                declared = g_diag.get("declared_char")
+                item: dict[str, str] = {
+                    "font_base_font": font_base_font,
+                    "code_key": code_key,
+                    "reason": str(g_diag.get("reason", "")),
+                }
+                if isinstance(declared, str) and declared:
+                    item["codepoint"] = f"U+{ord(declared[0]):04X}" if len(declared) == 1 else declared
+                outline_abstained_glyphs.append(item)
     spacing_issues = find_intracluster_spaces(decoded)
     anomaly = _encoding_anomaly_counts(decoded)
     leaked_glyph_name_count = anomaly["leaked_glyph_name_count"]
@@ -503,8 +518,12 @@ def extract_page(
     warnings: list[str] = []
     if unknown_pua:
         warnings.append("unknown_private_use_characters")
-    if "\ufffd" in decoded:
+    if c1_controls:
+        warnings.append("c1_control_character")
+    if replacement_character_count:
         warnings.append("replacement_character")
+    if outline_abstained_glyphs:
+        warnings.append("outline_glyph_abstained")
     if used_fonts_needing_map_review:
         warnings.append("used_font_without_to_unicode")
     if not decoded.strip():
@@ -547,6 +566,9 @@ def extract_page(
         "decoded_text_sha256": hashlib.sha256(decoded.encode("utf-8")).hexdigest(),
         "font_keys": font_keys,
         "unknown_pua_counts": unknown_pua,
+        "c1_control_counts": c1_controls,
+        "replacement_character_count": replacement_character_count,
+        "outline_abstained_glyphs": outline_abstained_glyphs,
         "intracluster_spaces": spacing_issues,
         "leaked_glyph_name_count": leaked_glyph_name_count,
         "symbol_mapped_char_count": symbol_mapped_char_count,
@@ -578,6 +600,7 @@ def extract_pdf(
     pages: list[dict[str, Any]] = []
     warning_counts: Counter[str] = Counter()
     unknown_pua_totals: Counter[str] = Counter()
+    c1_control_totals: Counter[str] = Counter()
     leaked_glyph_name_total = 0
     symbol_mapped_char_total = 0
     recovery_rules_total: Counter[str] = Counter()
@@ -596,6 +619,7 @@ def extract_pdf(
         pages.append(data)
         warning_counts.update(data["warnings"])
         unknown_pua_totals.update(data["unknown_pua_counts"])
+        c1_control_totals.update(data["c1_control_counts"])
         leaked_glyph_name_total += data["leaked_glyph_name_count"]
         symbol_mapped_char_total += data["symbol_mapped_char_count"]
         prov = data["recovery_provenance"]
@@ -617,6 +641,7 @@ def extract_pdf(
         "fonts": len(inventory),
         "warning_counts": dict(sorted(warning_counts.items())),
         "unknown_pua_counts": dict(sorted(unknown_pua_totals.items())),
+        "c1_control_counts": dict(sorted(c1_control_totals.items())),
         "leaked_glyph_name_count": leaked_glyph_name_total,
         "symbol_mapped_char_count": symbol_mapped_char_total,
         "recovery_provenance": {

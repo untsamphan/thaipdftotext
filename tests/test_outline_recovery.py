@@ -296,6 +296,8 @@ def test_runtime_type0_abstains_low_sim_ood_and_emits_top3(tmp_path: Path) -> No
 
     assert pages[0]["decoded_text"] == "\u0e04\ufffd"
     assert "replacement_character" in pages[0]["warnings"]
+    assert "outline_glyph_abstained" in pages[0]["warnings"]
+    assert summary["warning_counts"]["outline_glyph_abstained"] == 1
     assert summary["schema_version"] == 1
     assert summary["recovery_provenance"]["recovered_runs"] == 0
     assert summary["outline_diagnostics"]["abstained_count"] == 1
@@ -624,3 +626,80 @@ def test_thai_cross_script_split_gate_and_combining_filter() -> None:
     # Tight margin (< 0.15) must NOT bypass min_prob=0.55.
     tight_split = [("\u0e50", 0.40), ("o", 0.30), ("O", 0.05)]
     assert not _is_thai_cross_script_split(0.96, tight_split, min_margin=0.15)
+
+
+def test_windows_symbol_offset_and_macthai_extended_helpers() -> None:
+    from thaipdftotext.decode import is_c1_control
+    from thaipdftotext.recovery.rules import _is_double_quote_outline, _macthai_extended_candidate
+
+    assert is_c1_control("\x80")
+    assert is_c1_control("\x95")
+    assert is_c1_control("\x9f")
+    assert not is_c1_control("\x7f")
+    assert not is_c1_control("\xa0")
+
+    assert _macthai_extended_candidate("ç") == (0x8D, "\u201c")
+    assert _macthai_extended_candidate("é") == (0x8E, "\u201d")
+    assert _macthai_extended_candidate("A") is None
+    assert _macthai_extended_candidate("ก") is None
+
+    # UPCDLight / Votr4a quote geometry passes; combining marks / single contours fail.
+    assert _is_double_quote_outline(
+        {"nc": 2, "adv_zero": False, "adv_norm": 0.201, "bbox": (0.028, 0.331, 0.178, 0.456)}
+    )
+    assert _is_double_quote_outline(
+        {"nc": 2, "adv_zero": False, "adv_norm": 0.233, "bbox": (-0.012, 0.303, 0.227, 0.479)}
+    )
+    assert not _is_double_quote_outline(
+        {"nc": 2, "adv_zero": False, "adv_norm": 0.001, "bbox": (-0.428, 0.452, -0.138, 0.717)}
+    )
+    assert not _is_double_quote_outline(
+        {"nc": 1, "adv_zero": False, "adv_norm": 0.25, "bbox": (0.02, 0.30, 0.20, 0.45)}
+    )
+
+
+def test_cli_format_warning_includes_codepoints_and_counts() -> None:
+    from thaipdftotext.cli import _format_warning
+
+    c1_page = {"pdf_page": 33, "c1_control_counts": {"U+0095": 2}}
+    assert (
+        _format_warning("Bodhidharma.pdf", c1_page, "c1_control_character")
+        == "warning: Bodhidharma.pdf: page 33: c1_control_character (U+0095: 2)"
+    )
+
+    rep_page = {"pdf_page": 4, "replacement_character_count": 3}
+    assert (
+        _format_warning("doc.pdf", rep_page, "replacement_character")
+        == "warning: doc.pdf: page 4: replacement_character (U+FFFD: 3)"
+    )
+
+    abs_page = {
+        "pdf_page": 2,
+        "outline_abstained_glyphs": [
+            {
+                "font_base_font": "/F1",
+                "code_key": "cid:16",
+                "codepoint": "U+F02D",
+                "reason": "low_prob",
+            }
+        ],
+    }
+    assert (
+        _format_warning("book.pdf", abs_page, "outline_glyph_abstained")
+        == "warning: book.pdf: page 2: outline_glyph_abstained (U+F02D [cid:16]: low_prob)"
+    )
+
+
+def test_type0_symbol_offset_cross_verification_on_lpteean15() -> None:
+    from thaipdftotext.extract import extract_pdf
+
+    sample = Path("pdf/lpteean/15_เปิดประตูสู่สัจจธรรม.pdf")
+    if not sample.is_file():
+        pytest.skip("lpteean 15 PDF not present")
+    pages, summary = extract_pdf(sample)
+    p2 = pages[1]["decoded_text"]
+    assert "โทรศัพท์ ๐-๒๒๗๙-๗๘๓๘" in p2
+    assert "ISBN : 978-974-04-7554-5" in p2
+    assert "unknown_private_use_characters" not in pages[1]["warnings"]
+    assert "outline_glyph_abstained" not in pages[1]["warnings"]
+    assert summary["unknown_pua_counts"] == {}

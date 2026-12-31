@@ -84,6 +84,12 @@ def is_pua(char: str) -> bool:
     return 0xE000 <= code <= 0xF8FF or 0xF0000 <= code <= 0xFFFFD or 0x100000 <= code <= 0x10FFFD
 
 
+def is_c1_control(char: str) -> bool:
+    """Return True if char is a C1 control character (U+0080..U+009F)."""
+    code = ord(char)
+    return 0x0080 <= code <= 0x009F
+
+
 def count_codepoints(text: str) -> dict[str, int]:
     """Return sorted Unicode code point counts (U+XXXX -> count)."""
     return {f"U+{ord(char):04X}": count for char, count in sorted(Counter(text).items())}

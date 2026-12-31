@@ -44,6 +44,29 @@ def _format_warning(pdf_name: str, page: dict[str, object], warning: str) -> str
         if isinstance(counts, dict) and counts:
             detail = ", ".join(f"{code}: {count}" for code, count in counts.items())
             return f"{prefix} ({detail})"
+    elif warning == "c1_control_character":
+        counts = page.get("c1_control_counts")
+        if isinstance(counts, dict) and counts:
+            detail = ", ".join(f"{code}: {count}" for code, count in counts.items())
+            return f"{prefix} ({detail})"
+    elif warning == "replacement_character":
+        count = page.get("replacement_character_count")
+        if isinstance(count, int) and count > 0:
+            return f"{prefix} (U+FFFD: {count})"
+    elif warning == "outline_glyph_abstained":
+        glyphs = page.get("outline_abstained_glyphs")
+        if isinstance(glyphs, list) and glyphs:
+            parts: list[str] = []
+            for item in glyphs:
+                if not isinstance(item, dict):
+                    continue
+                codepoint = item.get("codepoint")
+                code_key = str(item.get("code_key", ""))
+                reason = str(item.get("reason", ""))
+                label = f"{codepoint} [{code_key}]" if codepoint else code_key
+                parts.append(f"{label}: {reason}" if reason else label)
+            if parts:
+                return f"{prefix} ({', '.join(parts)})"
     elif warning == "used_font_without_to_unicode":
         fonts = page["used_fonts_needing_map_review"]
         if isinstance(fonts, list) and fonts:
