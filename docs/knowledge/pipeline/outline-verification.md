@@ -77,29 +77,33 @@ To preserve `raw_text` and obey the non-guessing invariant in `AGENTS.md`, deplo
 
 ## 5. Training Font Bank & Provenance Hygiene
 
-To eliminate the macOS 19-font diversity bottleneck (which lacks book serifs like `Angsana`/`Sarabun`, calligraphic faces, and diverse loopless families) without violating licenses or leaking test sets, organize the offline training bank into two license tiers plus an explicit exclusion list:
+To eliminate the macOS 19-font diversity bottleneck (which lacks book serifs like `Angsana`/`Sarabun`, calligraphic faces, and diverse loopless families) without violating licenses or leaking test sets, organize the offline training bank into two license tiers plus an explicit exclusion list. Apply a uniform **max 4 faces per family** selection (`Light 300`, `Regular 400`, `Bold 700`, `Regular Italic` where available; Variable Fonts instantiated at `wght=300, 400, 700` via `fontTools.varLib.instancer`) so weight-heavy families do not drown out 1–2 face families.
 
-### Tier 1 — Permissive Core (`SIL OFL 1.1` / `Apache-2.0`)
-Cleanest provenance for shipping derived `int8` weights inside `thaipdftotext`:
+### Tier 1 — Permissive Core (`SIL OFL 1.1` / `Apache-2.0`, 48 Families)
+Cleanest provenance for shipping derived `int8` weights inside `thaipdftotext`, sourced from `github.com/google/fonts`:
 
-- **Google Fonts Thai (`github.com/google/fonts/tree/main/ofl/`)** across all three structural clusters (include Light, Regular, Bold, and Italic faces):
-  - *Looped Book Serif & Traditional Sans*: `Sarabun`, `Noto Serif Thai`, `Noto Sans Thai Looped`, `IBM Plex Sans Thai Looped`, `Taviraj`, `Trirong`, `Pridi`, `Maitree`, `Athiti`, `Niramit`, `Fahkwang` (closes the `AngsanaNew` / `CordiaNew` / `*UPC` / `DBThaiTextX` / `JSJindara` gap).
-  - *Loopless Modern / Geometric*: `Noto Sans Thai`, `IBM Plex Sans Thai`, `Anuphan`, `Prompt`, `Kanit`, `Mitr`, `Bai Jamjuree`, `Chakra Petch`, `K2D`, `KoHo`, `Kodchasan`, `Krub` (closes the `DBGillSiamX-Light` gap).
-  - *Calligraphic / Brush / Display*: `Charm`, `Charmonman`, `Srisakdi`, `Chonburi`, `Sriracha`, `Pattaya`, `Itim`, `Mali` (closes the `DBPenThaiX` / `DBMahaChaiX` / `DBKingKaan` gap).
-- **Latin + Monospace + Symbol OOD Pack**: `Liberation Serif`, `Liberation Sans`, `Liberation Mono`, `Carlito`, `Caladea`; plus Google Fonts `Inter`, `Roboto`, `Open Sans`, `Source Serif 4`, `Merriweather`, `Oswald`, `Playfair Display`, `Caveat`, `JetBrains Mono`, `Fira Code`, and `Inconsolata`. Use `Noto Sans Symbols`, `Noto Sans Symbols 2`, and `Noto Sans Math` strictly as a negative-only OOD threshold calibration set (not trained as Thai classes).
+- **Thai — 30 Families**:
+  - *Looped Book Serif & Traditional Sans (11)*: `sarabun`, `notoserifthai`, `notosansthailooped`, `ibmplexsansthailooped`, `taviraj`, `trirong`, `pridi`, `maitree`, `athiti`, `niramit`, `fahkwang` (closes the `AngsanaNew` / `CordiaNew` / `*UPC` / `DBThaiTextX` / `JSJindara` gap).
+  - *Loopless Modern / Geometric (11)*: `notosansthai`, `ibmplexsansthai`, `anuphan`, `prompt`, `kanit`, `mitr`, `baijamjuree`, `chakrapetch`, `k2d`, `kodchasan`, `krub` (closes the `DBGillSiamX-Light` gap).
+  - *Calligraphic / Brush / Handwritten / Display (8)*: `charm`, `charmonman`, `srisakdi`, `chonburi`, `sriracha`, `pattaya`, `itim`, `mali` (closes the `DBPenThaiX` / `DBMahaChaiX` / `DBKingKaan` gap).
+- **Latin + Monospace + Script — 15 Families** (for multi-script ~190-class training):
+  - *PDF metric-compatible classics (5)*: `ofl/tinos` (`Times`), `ofl/arimo` (`Arial`), `apache/cousine` (`Courier`), `ofl/carlito` (`Calibri`), `ofl/caladea` (`Cambria`).
+  - *Modern sans / serif / condensed / script (7)*: `ofl/inter`, `ofl/roboto`, `ofl/opensans`, `ofl/sourceserif4`, `ofl/merriweather`, `ofl/oswald`, `ofl/caveat`.
+  - *Monospace (3)*: `ofl/jetbrainsmono`, `ofl/firacode`, `ofl/inconsolata`.
+- **Negative-Only OOD Threshold Calibration — 3 Families** *(not trained as Thai classes)*: `ofl/notosanssymbols`, `ofl/notosanssymbols2`, `ofl/notosansmath`.
 
-### Tier 2 — Legacy Thai DTP & Rich-`GSUB` Ablation Pack (`GPLv2+` / Public Dedication)
+### Tier 2 — Legacy Thai DTP & Rich-`GSUB` Ablation Pack (`GPLv2+` / Public Dedication, 25 Families)
 Evaluate as an explicit ablation against Tier 1, and only fold into shipped `int8` weights if zero-shot gains on held-out commercial fonts (`DB*`, `PSL*`, `Angsana`/`*UPC`) justify `GPLv2+` training provenance:
 
-- **`fonts-tlwg`** (`Norasi`, `Kinnari`, `Garuda`, `Loma`, `Waree`, `Umpush`, `Sawasdee`, `Purisa`, `TlwgTypo` / `TlwgMono`): Legacy Thai print proportions and complete TLWG `GSUB` positional alternates.
-- **13 Thai National Fonts (SIPA / DIP)** (`TH Sarabun New` / `TH Sarabun PSK` with both `GSUB` and legacy Windows PUA `U+F700–U+F71A` slots, plus `TH Niramit AS`, `TH Krub`, etc.): Deduplicate near-identical glyphs (`cos > 0.995`) against their Google Fonts OFL derivatives.
-- **JS Fonts** (2006 public / GPLv2 release by JS Technology: `JS Chanok`, `JS Saksit`, `JS Angsumalin`, `JS Wansika`, `JS Chawlewhieng`, etc.): Captures 1990s Thai DTP book/display aesthetics. Two mandatory guardrails: (1) verify a true Unicode `U+0E01–U+0E5B` `cmap` before ingestion (classic copies frequently use TIS-620/Windows-874/MacThai slots and reversed CCW winding), and (2) hold out `JSJindara` during zero-shot benchmarking since it appears in Watsom `T1`/`T3`.
+- **`fonts-tlwg` (13 families, `linux.thai.net/pub/thailinux/software/fonts-tlwg/fonts/`)**: `Norasi`, `Kinnari`, `Laksaman`, `Garuda`, `Loma`, `Waree`, `Umpush`, `Sawasdee`, `Purisa`, `TlwgMono`, `TlwgTypewriter`, `TlwgTypist`, `TlwgTypo` — legacy Thai print proportions and complete TLWG `GSUB` positional alternates.
+- **Thai National Fonts (SIPA / DIP, 2 primary families, `github.com/epsilonxe/SIPAFonts`)**: `TH Sarabun New`, `TH Sarabun PSK` (with both `GSUB` and legacy Windows PUA `U+F700–U+F71A` slots; skip the remaining 11 SIPA families already modernized in Tier 1 OFL and deduplicate near-identical glyphs at `cos > 0.995` against `Sarabun`).
+- **JS Fonts (10 families, 2006 public / GPLv2 release via `jeffmcneill/thai-font-collection`)**: `JS Chanok`, `JS Saksit`, `JS Angsumalin`, `JS Wansika`, `JS Chawlewhieng`, `JS Chaimongkol`, `JS Prasoplarp`, `JS Sadayu`, `JS Thanaporn`, `JS Wanida` — captures 1990s Thai DTP book/display aesthetics. Two mandatory guardrails: (1) verify a true Unicode `U+0E01–U+0E5B` `cmap` (`>= 80/87` code points) before ingestion (classic copies frequently use TIS-620/Windows-874/MacThai slots and reversed CCW winding), and (2) hard-exclude `JSJindara*` since it appears in Watsom `T1`/`T3`.
 
-### Excluded — Proprietary Windows Thai Fonts
-- **Do NOT include `Angsana New`, `Cordia New`, `Browallia New`, `*UPC` (`EucrosiaUPC`, `FreesiaUPC`, `IrisUPC`, `JasmineUPC`, etc.), `Leelawadee UI`, or `Tahoma`** in shipped training banks. They are proprietary Microsoft / Unity Progress EULA fonts (third-party `.ttf` downloads are unauthorized mirrors and non-redistributable) and directly overlap `T1` / `T2` / `T3`, which would invalidate zero-shot evaluation. Keep them strictly as held-out PDF evaluation targets.
+### Hard Blocklist (Never Download / Never Train On)
+- **Proprietary Windows Thai**: `Angsana*`, `Cordia*`, `Browallia*`, `DilleniaUPC`, `EucrosiaUPC`, `FreesiaUPC`, `IrisUPC`, `JasmineUPC`, `KodchiangUPC`, `LilyUPC`, `Leelawadee*`, `Tahoma*` *(Microsoft / Unity Progress EULA + `T1`/`T2`/`T3` test leakage)*.
+- **Held-out corpus PDF families**: `DB*`, `PSL*`, `JSJindara*`, `ChulabhornLikitText*`, `TEPC*`, `UPCM*`.
 
 ### Curation Guardrails
-- Instantiate Variable Fonts (`fontTools.varLib.instancer` at `wght=300, 400, 700`) so static weight coverage is uniform.
 - Harvest all `GSUB` positional alternates and legacy PUA (`U+F700–U+F71A`, `U+F884–U+F89E`) glyphs mapped back to canonical Thai code points.
 - Store font binaries strictly locally under `.tmp/font_bank/` (never commit font files to git) and enforce a strict font-family train/eval split.
 
