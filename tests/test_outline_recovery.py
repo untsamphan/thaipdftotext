@@ -602,3 +602,25 @@ def test_default_packaged_model_recovers_unseen_font_pdf_end_to_end(tmp_path: Pa
     assert "\ufffd" in pages[0]["raw_text"]
     assert pages[0]["decoded_text"] == expected
     assert summary["recovery_provenance"]["rules_applied"].get(TYPE0_OUTLINE_MODEL_RULE_ID) == 1
+
+
+def test_thai_cross_script_split_gate_and_combining_filter() -> None:
+    from thaipdftotext.recovery.rules import _is_thai_cross_script_split, _passes_outline_gate
+
+    # Thai digit ๐ beating Latin o/O at high similarity and margin >= 0.15 passes.
+    thai_zero_split = [("\u0e50", 0.44), ("o", 0.23), ("O", 0.05)]
+    assert _is_thai_cross_script_split(0.96, thai_zero_split, min_margin=0.15)
+    ok, reason, _, _ = _passes_outline_gate(0.96, thai_zero_split, tau_sim=0.76, min_prob=0.55, min_margin=0.15)
+    assert ok and reason == "accepted_thai_cross_script"
+
+    # Intra-Thai ambiguity must NOT bypass min_prob=0.55.
+    intra_thai = [("\u0e48", 0.44), ("\u0e49", 0.23), ("\u0e4a", 0.05)]
+    assert not _is_thai_cross_script_split(0.96, intra_thai, min_margin=0.15)
+    ok2, reason2, _, _ = _passes_outline_gate(0.96, intra_thai, tau_sim=0.76, min_prob=0.55, min_margin=0.15)
+    assert not ok2 and reason2 == "low_prob"
+
+    # Low similarity (< 0.90) must NOT bypass min_prob=0.55.
+    assert not _is_thai_cross_script_split(0.85, thai_zero_split, min_margin=0.15)
+    # Tight margin (< 0.15) must NOT bypass min_prob=0.55.
+    tight_split = [("\u0e50", 0.40), ("o", 0.30), ("O", 0.05)]
+    assert not _is_thai_cross_script_split(0.96, tight_split, min_margin=0.15)

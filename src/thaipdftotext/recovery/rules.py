@@ -513,6 +513,29 @@ def _record_outline_diagnostic(
         }
 
 
+def _is_thai_cross_script_split(
+    max_sim: float,
+    ranked: list[tuple[str, float]],
+    *,
+    min_margin: float,
+    min_sim: float = 0.90,
+) -> bool:
+    """Return True when a high-sim Thai prediction only loses softmax mass to non-Thai lookalikes.
+
+    Example: Thai digit ``๐`` vs Latin ``o``/``O`` (sim >= 0.96, margin >= 0.15, prob ~0.41-0.55).
+    Never fires on intra-Thai ambiguities or low-margin predictions.
+    """
+    if max_sim < min_sim or not ranked:
+        return False
+    top_char, top_prob = ranked[0]
+    if not _is_thai_unicode_char(top_char):
+        return False
+    margin = float(top_prob - ranked[1][1]) if len(ranked) > 1 else float(top_prob)
+    if margin < min_margin:
+        return False
+    return all(not _is_thai_unicode_char(c) for c, _ in ranked[1:3])
+
+
 def _passes_outline_gate(
     max_sim: float,
     ranked: list[tuple[str, float]],
@@ -529,6 +552,8 @@ def _passes_outline_gate(
     if max_sim < tau_sim:
         return False, "ood_low_sim", prob, margin
     if prob < min_prob:
+        if _is_thai_cross_script_split(max_sim, ranked, min_margin=min_margin):
+            return True, "accepted_thai_cross_script", prob, margin
         return False, "low_prob", prob, margin
     if margin < min_margin:
         return False, "low_margin", prob, margin
@@ -957,6 +982,7 @@ def make_type0_outline_model_recovery_rule(
                     val is None
                     or val == "\ufffd"
                     or _has_unmapped_pua_char(val)
+                    or any(0x2300 <= ord(ch) <= 0x23FF for ch in val)
                     or (len(val) > 1 and any(_is_thai_unicode_char(ch) for ch in val))
                     or (val == "\u0e33" and pred_char in ("\u0e32", "\u0e4d"))
                 )

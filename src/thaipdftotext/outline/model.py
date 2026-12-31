@@ -403,9 +403,23 @@ def solve_type1_cff_hungarian(
         probs_all.append(dict(ranked))
 
     spacing_idxs = [i for i, r in enumerate(recs) if not is_geom_combining(r, y_base, y_cap)]
-    results: list[tuple[str, float, list[tuple[str, float]]]] = [
-        (ranked_all[i][0][0], max_sims[i], ranked_all[i][:3]) for i in range(len(recs))
-    ]
+    spacing_set = set(spacing_idxs)
+    results: list[tuple[str, float, list[tuple[str, float]]]] = []
+    for i in range(len(recs)):
+        if i not in spacing_set:
+            # Geometrically combining marks (above/below baseline) must map to Thai combining
+            # marks rather than spacing ASCII lookalikes like "'" or "·".
+            comb_ranked = [(c, p) for c, p in ranked_all[i] if c in ALL_COMB]
+            if comb_ranked:
+                total = sum(p for _, p in comb_ranked)
+                if total > 0.0:
+                    inv = 1.0 / total
+                    comb_norm = [(c, p * inv) for c, p in comb_ranked[:3]]
+                else:
+                    comb_norm = comb_ranked[:3]
+                results.append((comb_norm[0][0], max_sims[i], comb_norm))
+                continue
+        results.append((ranked_all[i][0][0], max_sims[i], ranked_all[i][:3]))
     if spacing_idxs and len(spacing_idxs) <= len(spacing_cols):
         mat = [[math.log(max(probs_all[i].get(c, 1e-9), 1e-9)) for c in spacing_cols] for i in spacing_idxs]
         assigned = hungarian_max_weight(mat)
