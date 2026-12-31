@@ -1,0 +1,342 @@
+{
+  "book_count": 14,
+  "books": {
+    "01_To_one_that_feels.pdf": {
+      "decoded_text_sha256": "34005d112d73c96c2176cc788df7abbc9551ea39b60852a25eb5278f6fddc1da",
+      "fffd_count": 0,
+      "fonts": 10,
+      "input_bytes": 342539,
+      "input_sha256": "ef57ee47be737600c7f836d91b5039f85729e23755026f06787f861094e45814",
+      "leaked_glyph_name_count": 0,
+      "pages": 56,
+      "raw_text_sha256": "34005d112d73c96c2176cc788df7abbc9551ea39b60852a25eb5278f6fddc1da",
+      "recovery_provenance": {
+        "pages_with_recovery": 0,
+        "recovered_chars": 0,
+        "recovered_runs": 0,
+        "rules_applied": {}
+      },
+      "symbol_mapped_char_count": 92,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "used_font_without_to_unicode": 54
+      }
+    },
+    "03_รู้อย่างไม่รู้_รู้อย่างผู้รู้.pdf": {
+      "decoded_text_sha256": "9bb51ab0549e88e5a13109318d02d29d99c18f9008ae264bf76d58dcdc06d815",
+      "fffd_count": 0,
+      "fonts": 4,
+      "input_bytes": 309797,
+      "input_sha256": "48d277b21b1e090460c8c105ef8199152a922bc0510eb91444be667edfbfce03",
+      "leaked_glyph_name_count": 0,
+      "pages": 43,
+      "raw_text_sha256": "fbb8d48c3bcd3a16511eb2b9b9f86b9a3aef734c708a8526af3c75a8037ff414",
+      "recovery_provenance": {
+        "pages_with_recovery": 43,
+        "recovered_chars": 31180,
+        "recovered_runs": 5513,
+        "rules_applied": {
+          "thai_numeral_in_ascii_converted": 77,
+          "type1_macthai_outline_verification": 29143
+        }
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "content_stream_upward_jump": 43,
+        "thai_numeral_in_ascii_converted": 43
+      }
+    },
+    "06_นิพพาน.pdf": {
+      "decoded_text_sha256": "389ea502b8d3d1b2d94619d7a6454694513e081bdb08f27b459d08319da75559",
+      "fffd_count": 0,
+      "fonts": 9,
+      "input_bytes": 104414,
+      "input_sha256": "3c0cb929b07422013b89cc23512fafffddc762c3e36f6b1ce6496174feef1a3f",
+      "leaked_glyph_name_count": 0,
+      "pages": 3,
+      "raw_text_sha256": "389ea502b8d3d1b2d94619d7a6454694513e081bdb08f27b459d08319da75559",
+      "recovery_provenance": {
+        "pages_with_recovery": 0,
+        "recovered_chars": 0,
+        "recovered_runs": 0,
+        "rules_applied": {}
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "used_font_without_to_unicode": 3
+      }
+    },
+    "07_การประจักษ์แจ้งสัจจะ.pdf": {
+      "decoded_text_sha256": "8a8b60e3d7c9f1e9ef3a3ab96bfe9d9320fd91306c7db74f38e14a89d1152f3f",
+      "fffd_count": 0,
+      "fonts": 4,
+      "input_bytes": 987270,
+      "input_sha256": "7aff77a5300362d320cc929a5473a8957b99f814434448f9a846e7e5d7a1448a",
+      "leaked_glyph_name_count": 0,
+      "pages": 80,
+      "raw_text_sha256": "77f76d6dc7d604bf6f37d2b5c7d2eec366a7b2f80f3baa26cdd42f37194a15da",
+      "recovery_provenance": {
+        "pages_with_recovery": 80,
+        "recovered_chars": 70755,
+        "recovered_runs": 11582,
+        "rules_applied": {
+          "thai_numeral_in_ascii_converted": 151,
+          "type1_macthai_outline_verification": 67708
+        }
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "content_stream_upward_jump": 4,
+        "thai_numeral_in_ascii_converted": 80
+      }
+    },
+    "08_ความรู้สึกตัว.pdf": {
+      "decoded_text_sha256": "96a3b7bef014cfe6cea6165ce3cc13cde95175b58cab5d45ce468b03240a5982",
+      "fffd_count": 0,
+      "fonts": 4,
+      "input_bytes": 301625,
+      "input_sha256": "ec8791b6f1089369a96840b12b4b759cbfd4f027b34dce90fb227ae6df54917a",
+      "leaked_glyph_name_count": 0,
+      "pages": 32,
+      "raw_text_sha256": "c7f1260b86e7cc215ad2fda5fa196ff2aba57e4b9eb92860dfb96ddd00ed2216",
+      "recovery_provenance": {
+        "pages_with_recovery": 32,
+        "recovered_chars": 29621,
+        "recovered_runs": 4777,
+        "rules_applied": {
+          "thai_numeral_in_ascii_converted": 55,
+          "type1_macthai_outline_verification": 28099
+        }
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "content_stream_upward_jump": 31,
+        "thai_numeral_in_ascii_converted": 32
+      }
+    },
+    "11_Normality_2551_Revised.pdf": {
+      "decoded_text_sha256": "2b7d12edb8262f825870b923582c42bd4b6eef46eb21b9ee321ddff9e6f2cc89",
+      "fffd_count": 0,
+      "fonts": 9,
+      "input_bytes": 2678943,
+      "input_sha256": "5b4ffd58ac4c529c5c0050cece8513118c785c91a29f77717080cb82ddfc4ea0",
+      "leaked_glyph_name_count": 0,
+      "pages": 171,
+      "raw_text_sha256": "2b7d12edb8262f825870b923582c42bd4b6eef46eb21b9ee321ddff9e6f2cc89",
+      "recovery_provenance": {
+        "pages_with_recovery": 0,
+        "recovered_chars": 0,
+        "recovered_runs": 0,
+        "rules_applied": {}
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 3,
+        "content_stream_upward_jump": 152,
+        "text_operations_without_extracted_text": 3,
+        "used_font_without_to_unicode": 154
+      }
+    },
+    "12_ปกติ.pdf": {
+      "decoded_text_sha256": "ded560c7a0a27318e97e3007680a3748b24fa38714faaebe2c8f3438d83f25d0",
+      "fffd_count": 0,
+      "fonts": 6,
+      "input_bytes": 4262282,
+      "input_sha256": "551e93b12bc790042a8e97c4970a94258647e57848fffd10f522111d23a1987b",
+      "leaked_glyph_name_count": 0,
+      "pages": 47,
+      "raw_text_sha256": "ad610f7cbcc73fd93427104d048b087b7b2bad1ab08f5b8521fd3a0bb4837e34",
+      "recovery_provenance": {
+        "pages_with_recovery": 36,
+        "recovered_chars": 74028,
+        "recovered_runs": 10912,
+        "rules_applied": {
+          "thai_numeral_in_ascii_converted": 207,
+          "type1_macthai_outline_verification": 70440
+        }
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 11,
+        "blank_page_with_xobject": 11,
+        "content_stream_upward_jump": 36,
+        "thai_numeral_in_ascii_converted": 35
+      }
+    },
+    "13_จิตหลุดพ้น_แล้วญาณย่อมมี.pdf": {
+      "decoded_text_sha256": "3102b3c9168032a69cb0efbdd7e12558046fac1d6509ae24a442fe6842ad6161",
+      "fffd_count": 0,
+      "fonts": 11,
+      "input_bytes": 496797,
+      "input_sha256": "171fbf6160deb5bd810bd18e58d993b4c51fd06d1dad2b6d8959dcd4513992e7",
+      "leaked_glyph_name_count": 0,
+      "pages": 31,
+      "raw_text_sha256": "1d3bd1548dff39e3f6fa834933ba8acc70417c4f9ed3bf307d0621966b4f39fb",
+      "recovery_provenance": {
+        "pages_with_recovery": 30,
+        "recovered_chars": 37267,
+        "recovered_runs": 5728,
+        "rules_applied": {
+          "thai_numeral_in_ascii_converted": 68,
+          "type1_macthai_outline_verification": 34028
+        }
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 1,
+        "blank_page_with_xobject": 1,
+        "content_stream_upward_jump": 28,
+        "thai_numeral_in_ascii_converted": 17
+      }
+    },
+    "14_ชีวิตคืออะไร.pdf": {
+      "decoded_text_sha256": "eb8fffbfc7ff9faabc35979d37054997b0e93e3d33174d9d4d7d76cea963de66",
+      "fffd_count": 0,
+      "fonts": 12,
+      "input_bytes": 537404,
+      "input_sha256": "26f6dfe5159bfa92e3fd733d68744a9e5061c4c724a1b97ce406cb5abdc60451",
+      "leaked_glyph_name_count": 0,
+      "pages": 48,
+      "raw_text_sha256": "a9ad221cdc5210353a26d405b91576453f687319f1f7ff9b31fb454ffeb1f274",
+      "recovery_provenance": {
+        "pages_with_recovery": 48,
+        "recovered_chars": 51754,
+        "recovered_runs": 7566,
+        "rules_applied": {
+          "thai_numeral_in_ascii_converted": 87,
+          "type1_macthai_outline_verification": 48303
+        }
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "content_stream_upward_jump": 6,
+        "thai_numeral_in_ascii_converted": 48
+      }
+    },
+    "15_เปิดประตูสู่สัจจธรรม.pdf": {
+      "decoded_text_sha256": "a2522e7a178d3708afce343725ccd4f4791dc5877967dec983e0acfdb94c356d",
+      "fffd_count": 0,
+      "fonts": 8,
+      "input_bytes": 5620231,
+      "input_sha256": "7477f5c08dae4183f5fca51c042a9bcb64fdd2cec92f4dc3b47cdff34663f2d7",
+      "leaked_glyph_name_count": 0,
+      "pages": 72,
+      "raw_text_sha256": "f1c3d533dec9f69fc40dd13f92dd11110895327bf65d243bc9afb79e8f2f4cbc",
+      "recovery_provenance": {
+        "pages_with_recovery": 63,
+        "recovered_chars": 48639,
+        "recovered_runs": 22380,
+        "rules_applied": {
+          "type0_outline_model_recovery": 46599
+        }
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 1,
+        "blank_page_with_xobject": 1,
+        "content_stream_upward_jump": 55
+      }
+    },
+    "16_ตามรอยหลวงพ่อเทียน.pdf": {
+      "decoded_text_sha256": "42c9c2bc6eaa38502a1836d27bead4d601add37ad217f91c2d26e3fa0b214966",
+      "fffd_count": 0,
+      "fonts": 0,
+      "input_bytes": 20513710,
+      "input_sha256": "d07d5a7391a46a51abf48337920caf446372fbfb8d0643ae829c41ebc329ea40",
+      "leaked_glyph_name_count": 0,
+      "pages": 114,
+      "raw_text_sha256": "42c9c2bc6eaa38502a1836d27bead4d601add37ad217f91c2d26e3fa0b214966",
+      "recovery_provenance": {
+        "pages_with_recovery": 0,
+        "recovered_chars": 0,
+        "recovered_runs": 0,
+        "rules_applied": {}
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 114,
+        "blank_page_with_xobject": 114
+      }
+    },
+    "17_ตามรอยหลวงพ่อเทียน_๒.pdf": {
+      "decoded_text_sha256": "da29d0087e913182718cd131dd36fd1cba166b81f4916c67094c9ce09752eb0c",
+      "fffd_count": 0,
+      "fonts": 0,
+      "input_bytes": 9553637,
+      "input_sha256": "e775f2f7f1b2e84d9b53a84a882c32a181fe959015c7aa378d243f33385df577",
+      "leaked_glyph_name_count": 0,
+      "pages": 56,
+      "raw_text_sha256": "da29d0087e913182718cd131dd36fd1cba166b81f4916c67094c9ce09752eb0c",
+      "recovery_provenance": {
+        "pages_with_recovery": 0,
+        "recovered_chars": 0,
+        "recovered_runs": 0,
+        "rules_applied": {}
+      },
+      "symbol_mapped_char_count": 0,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 56,
+        "blank_page_with_xobject": 56
+      }
+    },
+    "tamroy_1_text.pdf": {
+      "decoded_text_sha256": "9d84d9bef52d36cba66cfe28084e58c0c9622afe6aa0d11194112be400d345b5",
+      "fffd_count": 0,
+      "fonts": 1,
+      "input_bytes": 6883125,
+      "input_sha256": "f9e5075c5fd99e832a1a393c8fc72880c918c6f2bd5e9d322a23cf6080990b23",
+      "leaked_glyph_name_count": 0,
+      "pages": 114,
+      "raw_text_sha256": "9d84d9bef52d36cba66cfe28084e58c0c9622afe6aa0d11194112be400d345b5",
+      "recovery_provenance": {
+        "pages_with_recovery": 0,
+        "recovered_chars": 0,
+        "recovered_runs": 0,
+        "rules_applied": {}
+      },
+      "symbol_mapped_char_count": 35,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 12,
+        "blank_page_with_xobject": 12,
+        "content_stream_upward_jump": 4,
+        "used_font_without_to_unicode": 26
+      }
+    },
+    "tamroy_2_text.pdf": {
+      "decoded_text_sha256": "700b3d6520f125e6ea3bdd7d495fe84098b47d59e0496582e71792b2e66dd35a",
+      "fffd_count": 0,
+      "fonts": 1,
+      "input_bytes": 3297458,
+      "input_sha256": "163092a0c8d9d21226117561da9e543950a39b85ba3a5a5637566f59967ae196",
+      "leaked_glyph_name_count": 0,
+      "pages": 56,
+      "raw_text_sha256": "700b3d6520f125e6ea3bdd7d495fe84098b47d59e0496582e71792b2e66dd35a",
+      "recovery_provenance": {
+        "pages_with_recovery": 0,
+        "recovered_chars": 0,
+        "recovered_runs": 0,
+        "rules_applied": {}
+      },
+      "symbol_mapped_char_count": 9,
+      "unknown_pua_counts": {},
+      "warning_counts": {
+        "blank_extracted_page": 2,
+        "blank_page_with_xobject": 2,
+        "content_stream_upward_jump": 10,
+        "used_font_without_to_unicode": 19
+      }
+    }
+  }
+}
