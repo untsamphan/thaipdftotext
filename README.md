@@ -5,7 +5,7 @@ Small R&D command-line tool for converting poorly encoded Thai PDFs into plain t
 ## Pipeline
 
 1. **Extract** raw text (strictly stock `pypdf` output in `raw.txt`), font dictionaries, `ToUnicode` CMaps, and text-position data via a font-aware raw-byte decode seam.
-2. **Decode** deterministic font-verified recovery rules (`DEFAULT_RECOVERY_RULES`) plus documented legacy Windows/Mac Thai Private Use Area (PUA) positional glyphs into `decoded.txt`. Unknown PUA characters and unverified/corrupted glyphs are preserved visibly, never silently dropped.
+2. **Decode** deterministic font-verified recovery rules (`DEFAULT_RECOVERY_RULES`), zero-ML-dependency `int8` outline verification/recovery (`thaipdftotext.outline`), font-consensus Thai-numeral-in-ASCII conversion (`0–9` → `๐–๙`), plus documented legacy Windows/Mac Thai Private Use Area (PUA) positional glyphs into `decoded.txt`. Unknown PUA characters, tofu boxes (`U+F71B`), and unverified/low-confidence glyphs are preserved visibly (with Top-3 outline diagnostic candidates), never silently dropped.
 3. **Normalize** Thai Unicode sequences: decomposed Sara Am, misordered tone marks, and double Sara E (`เเ` → `แ`).
 
 ## Usage
@@ -33,7 +33,16 @@ thaipdftotext input.pdf --diagnostics-dir .tmp/run1
 - `replacement_character` — `U+FFFD` characters in extracted text.
 - `leaked_glyph_name` — leaked PostScript/AGL glyph-name tokens (`/afii...;`, `/f7xx;`).
 - `symbol_mapped_text_suspected` — high density of Latin-1/symbol/math characters with near-zero Thai Unicode (common when `ToUnicode` CMaps use Mac symbol glyph names).
+- `thai_numeral_in_ascii_converted` — font-level consensus (`>= 3` ASCII digit glyphs `'0'–'9'`, `>= 80%` matching visual Thai numerals `๐–๙`) triggered automatic conversion in `decoded.txt` (`raw.txt` stays untouched).
 - `used_font_without_to_unicode`, `intracluster_space_detected`, `content_stream_upward_jump`, `blank_extracted_page`, `text_operations_without_extracted_text`, `blank_page_with_xobject`.
+
+Abstained or tofu (`U+F71B`) glyphs recorded during outline verification retain their original text in `decoded.txt` and attach Top-3 diagnostic candidates in `fonts.json` / `summary.json` without breaking `schema_version: 1`.
+
+For offline font-by-font auditing without mutating extracted text, use:
+
+```bash
+.venv/bin/python3 scripts/verify_outlines.py input.pdf
+```
 
 ## Architecture
 
@@ -41,21 +50,31 @@ thaipdftotext input.pdf --diagnostics-dir .tmp/run1
 src/thaipdftotext/
   extract.py        # Page/PDF extraction, pypdf single-pipeline replay, diagnostics
   cmap.py           # ToUnicode CMap parsing + bounded LRU cache (CMAP_MAPS_CACHE_MAXSIZE)
-  ttf.py            # Stdlib TTF glyf/outline helpers + bounded LRU caches (TTF_CACHE_MAXSIZE)
+  ttf.py            # Stdlib/fontTools TTF glyf & CIDToGIDMap helpers + LRU caches
+  outline/          # Zero-ML-dependency int8 hybrid outline verification (Stages 0–4)
+    extract.py      # Unified TTF/CFF polyline extraction (fontTools, truncated hmtx)
+    features.py     # Tofu gate, slant/scale calibration, 557-dim VHOG + 16x16 raster
+    model.py        # Pure-Python math.sumprod int8 RBF+MLP, MLLR, Hungarian, ortho rules
+    audit.py        # Offline PDF font audit & diagnostic classification
+    model_tier12_k3_int8.bin  # Packaged Tier 1+2 K=3 int8 weights (~509 KB)
+    MODEL_CARD.md   # Training provenance & verified zero-shot benchmarks
   recovery/         # Raw-byte recovery rules, data loaders, and DEFAULT_RECOVERY_RULES
     data.py         # Rule IDs, verified MacThai/non-Thai maps, packaged JSON loaders
-    rules.py        # FontContext, RawTextRun, RecoveryAction, 5 recovery rules
+    rules.py        # FontContext, RawTextRun, RecoveryAction, 8 recovery rules
   decode.py         # Documented Windows/Mac Thai PUA_TO_THAI mapping
   normalize.py      # Thai Unicode normalization and intracluster-space detection
   cli.py            # CLI entry point
+scripts/
+  verify_outlines.py     # Offline Phase A outline audit CLI
+  train_outline_model.py # Reproducible offline Tier 1+2 int8 model trainer
 ```
 
-Both `raw.txt` and `decoded.txt` flow through `pypdf`'s own layout engine: when one or more runs on a page match a rule in `DEFAULT_RECOVERY_RULES`, `_extract_with_recovered_runs()` replays the page substituting only those recovered operands (so unrecovered runs keep stock `pypdf` decoding, spacing, and line breaks). Packaged reference JSON files (`nikhahit_fingerprints.json`, `type0_outline_map.json`) are declared under `[tool.setuptools.package-data]` in `pyproject.toml`.
+Both `raw.txt` and `decoded.txt` flow through `pypdf`'s own layout engine: when one or more runs on a page match a rule in `DEFAULT_RECOVERY_RULES`, `_extract_with_recovered_runs()` replays the page substituting only those recovered operands (so unrecovered runs keep stock `pypdf` decoding, spacing, and line breaks). Packaged reference JSON files (`nikhahit_fingerprints.json`, `type0_outline_map.json`) and outline model files (`model_tier12_k3_int8.bin`, `MODEL_CARD.md`) are declared under `[tool.setuptools.package-data]` in `pyproject.toml`. Runtime dependencies are `pypdf` and `fonttools` (no ML runtime dependencies).
 
 ## Testing
 
 ```bash
-# Fast unit, rule-ordering, and packaging tests
+# Fast unit, outline verification, rule-ordering, and packaging tests
 .venv/bin/pytest -q
 
 # Opt-in 13-book Watsom corpus regression test (requires mounted corpus)

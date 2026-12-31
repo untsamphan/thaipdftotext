@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Blocked by: 02, 03
 
 # 04 — Phase B: Runtime Gated `/Type0` & `/Type1` MacThai Outline Recovery

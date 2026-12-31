@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Blocked by: 01
 
 # 02 — Offline Trainer & Packaged `Tier 1 + Tier 2` `int8` Hybrid Model

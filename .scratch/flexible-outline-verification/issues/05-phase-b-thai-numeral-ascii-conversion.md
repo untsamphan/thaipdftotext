@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Blocked by: 04
 
 # 05 — Phase B: Font-Consensus Visual Thai-Numeral-in-ASCII Conversion

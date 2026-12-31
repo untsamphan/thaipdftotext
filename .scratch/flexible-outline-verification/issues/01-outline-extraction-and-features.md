@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # 01 — Outline Extraction & Calibrated Hybrid Feature Module
 

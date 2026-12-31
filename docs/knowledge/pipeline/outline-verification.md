@@ -3,8 +3,8 @@ type: Architecture Decision
 title: Flexible Outline Verification
 description: Zero-ML-dependency hybrid vector/raster glyph recognition (fontTools + pure-Python int8), per-font calibration, multi-script OOD gating, and 0-KB orthographic tie-breaking.
 tags: [architecture, outline-verification, fonts, thai, pdf, ttf, cff]
-status: draft
-generated: { by: agent/gemini-neon, at: "2026-12-31T12:30:00Z" }
+status: active
+generated: { by: agent/gemini-helium, at: "2026-12-31T13:48:00Z" }
 sources:
   - id: src-ttf
     resource: src/thaipdftotext/ttf.py
@@ -37,7 +37,7 @@ Hardcoded `glyf` SHA-256 maps (`nikhahit_fingerprints.json`, `type0_outline_map.
 
 Flattening TrueType `glyf` quadratic contours (both simple glyphs and recursive composite `numberOfContours < 0` glyphs) and CFF `/FontFile3` Type 2 cubic charstrings via `fontTools` (paired with defensive wrappers for truncated PDF-subset `hmtx` tables, `(1,0)`/`(3,0)` TrueType CMaps, and post-draw CFF `T2CharString.width` reads) into one format-agnostic polyline intermediate representation (IR) lets a single verification engine cover `/Type0` `/CIDFontType2` subsets, `/TrueType`, and `/Type1` CFF fonts (generalizing beyond the 38 hardcoded MacThai `/ToUnicode` SHA-256 hashes in `recovery/data.py`).[^src-ttf][^src-recovery-data]
 
-Note that [ttf.py](../../../src/thaipdftotext/ttf.py) already accepts omitted `/CIDToGIDMap` as `/Identity` per PDF 1.7 §9.7.4.2; stream-based `/CIDToGIDMap` table decoding will be added alongside the `thaipdftotext.outline` module.[^src-ttf]
+Note that [ttf.py](../../../src/thaipdftotext/ttf.py) accepts omitted and indirect `/Identity` `/CIDToGIDMap` entries per PDF 1.7 §9.7.4.2 as well as binary stream-based `/CIDToGIDMap` tables, paired with the `thaipdftotext.outline` module.[^src-ttf]
 
 ## 3. Verified Zero-Shot Benchmark Summary
 
@@ -135,6 +135,15 @@ Evaluate as an explicit ablation against Tier 1, and only fold into shipped `int
 2. **Thai-numeral-in-ASCII policy (`UPCMNumeric`, `DBChuanPimPSU-Light`, `TEPCChulaNarak`, `TEPCCM-Prasanmit`)**: Automatically convert ASCII `'0'–'9'` to visually rendered Thai digits `๐–๙` in `decoded_text` when font-level outline consensus triggers (`>= 3` digit glyphs present, `>= 80%` classified as `๐–๙`), keeping `raw_text` strictly unmodified.
 3. **Phased rollout**: Ship **Phase A** first (packaged `int8` weights + offline audit/curation tool & diagnostics), then **Phase B** (runtime gated recovery in `recovery/rules.py`).
 4. **Shipped `int8` weights**: Package the **`Tier 1 + Tier 2` (`Tier1+2_All_203f`, `K=3`, `508.6 KB`)** `int8` model alongside a `MODEL_CARD.md` documenting Tier 1 (`SIL OFL 1.1` / `Apache-2.0`) and Tier 2 (`fonts-tlwg` `GPLv2+` Font Exception, SIPA, JS Fonts) training provenance.
+
+## 8. Implementation Status (2026-12-31, Commit `bf9ee56`)
+
+All Phase A and Phase B tickets (`01`–`05` in `.scratch/flexible-outline-verification/`) are implemented and verified:
+
+- **Core outline package (`src/thaipdftotext/outline/`)**: `extract.py` (unified TTF/CFF polyline IR via `fonttools>=4.50`, truncated `hmtx` padding, post-draw CFF `.width`), `features.py` (Stage 0 `is_tofu_box`, Stage 1 slant/vertical calibration, CCW-invariant `557`-dim Vector-HOG + `16×16` blurred scanline raster), `model.py` (pure-Python `math.sumprod` `int8` inference, nearest-`K=3` MLLR, single base-consonant uniqueness prior, geometric-partitioned Hungarian, 0-KB Thai orthographic tie-breaking), `audit.py`, `model_tier12_k3_int8.bin` (`523,063` bytes), and `MODEL_CARD.md`.
+- **Scripts**: `scripts/train_outline_model.py` (reproducible offline trainer enforcing the hard blocklist and swap-safe `GSUB` harvesting) and `scripts/verify_outlines.py` (Phase A offline audit CLI with optional `--oracle` hook).
+- **Runtime recovery (`src/thaipdftotext/recovery/rules.py`, `src/thaipdftotext/extract.py`)**: Added `type1_macthai_outline_verification`, `type0_outline_model_recovery`, and `thai_numeral_in_ascii_converted` to `DEFAULT_RECOVERY_RULES` after the deterministic fast-paths. Default runtime mode (`force_verify=False`) guards `type0_outline_model_recovery` to only update suspect tokens and never overwrite a valid single Thai char with a non-Thai char (preventing false positives on stylized `/Type0` fonts such as `DBGillSiamX-Light`, `DBBradley*`, `DBArtivistX`, `DBMahaChaiX`, and `JSJindara`).
+- **Corpus verification**: `68 passed, 14 skipped` unit tests, `ruff`/`mypy` clean, and `13/13` Watsom corpus tests passing with `raw_text_sha256` unchanged across all 13 books. Font-consensus Thai-numeral-in-ASCII conversion performed `2,781` exact `0–9 → ๐–๙` conversions across 6 books (`Book_Dhama in1hand_web.pdf`: 643, `Book_KaeFaoDoo_Web.pdf`: 456, `KarnRooTham.pdf`: 423, `MindfulnessHandbook.pdf`: 103, `book_Saitrong_Luangta_web.pdf`: 823, `mindfulness-the-secret-to-introspection.pdf`: 333) with `0` other diffs, recorded in `.scratch/watsom-encoding-recovery/golden-post-recovery.json`.
 
 ## Related Concepts
 

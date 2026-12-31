@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Blocked by: 01, 02
 
 # 03 — Phase A: Offline Outline Audit & Curation CLI / Diagnostics Tool
