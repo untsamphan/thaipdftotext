@@ -945,6 +945,14 @@ def make_type1_macthai_outline_recovery_rule(
                     chars.append(ext_char)
                     recovered_count += 1
                     continue
+            # Cross-verify declared MacThai cp874 slots (e.g. U+00A0 -> MacRoman 0xCA -> 'ส')
+            # against the outline model's top-3 when max_sim >= tau_sim.
+            if tu_val is not None and len(tu_val) == 1 and max_sim >= tau_sim:
+                macthai_char, was_macthai = _decode_macthai_symbol_char(tu_val)
+                if was_macthai and any(c == macthai_char for c, _ in top3):
+                    chars.append(macthai_char)
+                    recovered_count += 1
+                    continue
             dec_tu = decode_glyphs(tu_val) if tu_val is not None else None
             if dec_tu == assigned_char:
                 chars.append(fallback)

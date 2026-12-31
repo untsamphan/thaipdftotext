@@ -837,3 +837,16 @@ def test_dailyprayer_wingdings_glyf_recovery() -> None:
     assert "2 \u2748 ทำวัตรเช้า-เย็น และ มหาสติปัฏฐานสูตร แปล" in pages[1]["decoded_text"]
     assert "\u2610  เจริญพระพุทธมนต์ \u2610 แสดงพระธรรมเทศนา" in pages[205]["decoded_text"]
     assert "\u2756\u2756\u2756\u2756\u2756" in pages[255]["decoded_text"]
+
+
+def test_macthai_cp874_outline_cross_verification_on_lpteean14() -> None:
+    from thaipdftotext.extract import extract_pdf
+
+    sample = Path("pdf/lpteean/14_ชีวิตคืออะไร.pdf")
+    if not sample.is_file():
+        pytest.skip("lpteean 14 PDF not present")
+    pages, summary = extract_pdf(sample)
+    assert "หลวงพ่อเทียน จิตฺตสุโภ   ๑" in pages[0]["decoded_text"]
+    assert "\u00a0" not in "".join(pg["decoded_text"] for pg in pages)
+    assert "outline_glyph_abstained" not in summary["warning_counts"]
+    assert summary.get("outline_diagnostics") is None
