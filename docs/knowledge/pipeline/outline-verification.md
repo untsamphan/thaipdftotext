@@ -4,7 +4,7 @@ title: Flexible Outline Verification
 description: Zero-dependency hybrid vector/raster glyph recognition, per-font calibration, multi-script OOD gating, and 0-KB orthographic tie-breaking.
 tags: [architecture, outline-verification, fonts, thai, pdf, ttf, cff]
 status: draft
-generated: { by: agent/gemini-neon, at: "2026-12-31T03:02:00Z" }
+generated: { by: agent/gemini-neon, at: "2026-12-31T12:30:00Z" }
 sources:
   - id: src-ttf
     resource: src/thaipdftotext/ttf.py
@@ -61,6 +61,23 @@ All models below were trained **zero-shot on preinstalled macOS system fonts** (
 
 *\*`T4` rows marked `*` reflect initial pre-fix CFF width extraction; verified fixed-CFF `T4` metrics are reported on `K3-int8 Proto-MLLR+Uniq+MLP` (`95.2% / 99.2%`) and `Geom-Partitioned Hungarian` (`96.5%`).*
 
+### 3.1 Open-Licensed Font Bank Benchmark (Step 1: Tier 1 vs. Tier 1+2)
+
+Trained and evaluated on the finalized open-licensed font bank (`.tmp/font_bank/manifest.json`, zero-shot against all `2,756` unseen commercial Thai glyphs across `T1`–`T4`, `98` Watsom English PDF Latin glyphs, `Lat618` unseen macOS Latin, `297` negative-only `ood_symbols`, and isolated genuine Pali runs):
+
+| Model (`int8` real quant., `190` classes) | Train Glyphs | `int8` KB / Speed / Drift | T1 (950) S2→S3 (Top-3) | T2 (193) S2→S3 / PUA (41) | T3 (144) S2→S3 / S21 | T4 CFF (1,469) S2→Hung (Med F1/F3) | OOD (`T6g` / `EngPDF` / `Lat618` / `F71B` / `Wdg`) | Pali (`DailyPrayer` 600 / `MBU` 981, 16 `ฺ`) |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| `Baseline_macOS_27f` (`K=3`) | 4,499 | 508.6 KB / 2.8 ms / -0.10 pp | 92.11% → 92.21% (98.11%) | 84.46% → 84.46% / 82.93% | 94.44% → 94.44% / 21/21 | 92.24% → 95.10% (95.51 / 100%) | `0/27` / `1/98` / `3/618` / `0/4` / `0/3` | 100.0% (0 flp) / 94.8% (0 flp, `0` `ฺ`) |
+| `Tier1_OFL_142f` (`K=3`) | 25,188 | 508.6 KB / 2.87 ms / +0.00 pp | 94.95% → 95.16% (98.95%) | 96.89% → 97.41% / 100.0% | 94.44% → 95.14% / 21/21 | 94.01% → 96.19% (96.36 / 100%) | `0/27` / `1/98` / `7/618` / `0/4` / `0/3` | 100.0% (0 flp) / 99.8% (0 flp, `0` `ฺ`) |
+| **`Tier1+2_All_203f` (`K=3`)** | **37,109** | **508.6 KB / 2.7 ms / +0.10 pp** | **97.05% → 97.05%** (98.95%) | **100.0% → 100.0% / 100.0%** | **97.92% → 97.92%** / **21/21** | **96.66% → 98.09%** (97.93 / 100%) | **`0/27` / `0/98` / `4/618 (0.65%)` / `0/4` / `0/3`** | **100.0% (0 flp) / 100.0% (0 flp, `0` `ฺ`)** |
+| `Tier1_OFL_142f_K5` (`K=5` Thai) | 25,188 | 603.9 KB / 3.15 ms / -0.10 pp | 94.95% → 95.26% (99.16%) | 96.89% → 97.41% / 100.0% | 94.44% → 95.14% / 21/21 | 94.01% → 96.26% (96.36 / 100%) | — | — |
+| `Tier1+2_All_203f_K5` (`K=5` Thai) | 37,109 | 603.9 KB / 3.1 ms / +0.10 pp | 97.05% → 97.05% (99.16%) | 100.0% → 100.0% / 100.0% | 97.92% → 97.92% / 21/21 | 96.66% → 98.09% (97.93 / 100%) | — | — |
+
+Key Step 1 takeaways:
+- **Tier 1+2 cuts unseen commercial errors nearly in half (`-48.2%`, `114 → 59` errors across `2,756` `DB*`, `PSL*`, `Angsana`, `*UPC`, `Cordia*`, `JSJindara*` glyphs)** at the exact same `508.6 KB` footprint and `2.7 ms/glyph` latency (`CordiaNew-Italic` `80.0% → 100.0%`, `JasmineUPC` `79.2% → 87.5%`, `DBGillSiamX-Light` `83.3% → 87.5%`, `AngsanaNew` `97.41% → 100.0%`, `T4` `96.19% → 98.09%`).
+- **`K=3` is optimal**: `K=5` Thai prototypes add `95.3 KB` (`508.6 → 603.9 KB`) for `<= +0.10 pp` gain.
+- **`T5` (32 intra-font above-mark variants)** hits `100.0%` on both `Tier1_OFL_142f` and `Tier1+2_All_203f` (vs `84.38%` on `Baseline_macOS_27f`), and `T6_ThaiNum (30/30)` + `UPCMNumeric (10/10)` reach `100.0%` exact Thai-digit `๐–๙` recognition on all three models.
+
 ## 4. Target 5-Stage Zero-Dependency Architecture
 
 To preserve `raw_text` and obey the non-guessing invariant in `AGENTS.md`, deploy flexible outline verification in five stages:[^pipeline-staged]
@@ -104,12 +121,20 @@ Evaluate as an explicit ablation against Tier 1, and only fold into shipped `int
 - **Held-out corpus PDF families**: `DB*`, `PSL*`, `JSJindara*`, `ChulabhornLikitText*`, `TEPC*`, `UPCM*`.
 
 ### Curation Guardrails
-- Harvest all `GSUB` positional alternates and legacy PUA (`U+F700–U+F71A`, `U+F884–U+F89E`) glyphs mapped back to canonical Thai code points.
+- **Swap-safe `GSUB` alternate harvesting**: Reject contextual mark-reordering `SingleSubst` swap subtables (`fonts-tlwg` Lookups `20..51` and `Chonburi` Lookup `15`, which map `uni0E38 <-> uni0E48.low`, `uni0E38 <-> uni0E3A`, `uni0E38 <-> k`, etc. — naively scraping them poisoned `2,479` TLWG labels and stalled MLP loss at `0.2252` vs. `0.0206` fixed). Drop any `SingleSubst` subtable with cross-Thai-`cmap` or 2-cycle swaps, exclude targets mapped in non-PUA `cmap` (while keeping PUA `U+E000–U+F8FF` targets allowed so `.descless` and `.low` alternates survive), and verify explicit `uni0E..` glyph tags match the source code point.[^pitfalls-cmap]
+- Harvest all clean `GSUB` positional alternates and legacy PUA (`U+F700–U+F71A`, `U+F884–U+F89E`) glyphs mapped back to canonical Thai code points.
 - Store font binaries strictly locally under `.tmp/font_bank/` (never commit font files to git) and enforce a strict font-family train/eval split.
 
 ## 6. Optional Offline ML Oracle
 
 `OpenThai2.2-OCR-Text` (Apache-2.0, `~8 MB` ONNX, `~0.39 s/page` CPU) includes a dedicated secondary recognizer for loopless/old Thai fonts and a dedicated classifier for old-style `๙` vs `๕`. It is a strong candidate as an optional offline `[oracle]` extra for automated ground-truth curation (closing the no-renderer oracle caveat in [cmap-and-fonts.md](../pitfalls/cmap-and-fonts.md)) while keeping core runtime zero-ML-dependency.[^pitfalls-cmap]
+
+## 7. Locked-In Implementation Decisions
+
+1. **Core outline parser (`fontTools`)**: Add `fontTools` as a core runtime dependency in Phase B for simple/composite `glyf` and CFF Type 2 contour decoding, paired with defensive wrappers for truncated PDF-subset `hmtx` tables and post-draw CFF `.width` reads (Phase A ships with `fontTools` offline tooling first).[^pitfalls-cmap]
+2. **Thai-numeral-in-ASCII policy (`UPCMNumeric`, `DBChuanPimPSU-Light`, `TEPCChulaNarak`, `TEPCCM-Prasanmit`)**: Automatically convert ASCII `'0'–'9'` to visually rendered Thai digits `๐–๙` in `decoded_text` when font-level outline consensus triggers (`>= 3` digit glyphs present, `>= 80%` classified as `๐–๙`), keeping `raw_text` strictly unmodified.
+3. **Phased rollout**: Ship **Phase A** first (packaged `int8` weights + offline audit/curation tool & diagnostics), then **Phase B** (runtime gated recovery in `recovery/rules.py`).
+4. **Shipped `int8` weights**: Package the **`Tier 1 + Tier 2` (`Tier1+2_All_203f`, `K=3`, `508.6 KB`)** `int8` model alongside a `MODEL_CARD.md` documenting Tier 1 (`SIL OFL 1.1` / `Apache-2.0`) and Tier 2 (`fonts-tlwg` `GPLv2+` Font Exception, SIPA, JS Fonts) training provenance.
 
 ## Related Concepts
 

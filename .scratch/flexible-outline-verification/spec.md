@@ -1,4 +1,4 @@
-Status: needs-triage
+Status: ready-for-agent
 
 # Spec: Flexible PDF Glyph-to-Unicode Outline Verification
 
@@ -21,10 +21,15 @@ Full experimental results, verified benchmark comparisons, and architectural det
 ### Summary of Target 5-Stage Zero-Dependency Pipeline (`int8`, Pure Python `math.sumprod`)
 
 1. **Stage 0 — Deterministic Fast-Paths & Tofu Gate**: Preserve `/Encoding` `/Differences` and SHA-256 caches; reject filled tofu rectangles via `is_tofu_box` (`nc == 1`, `solidity >= 0.96`, `h/base_h >= 0.75`, `w/base_h >= 0.25` — catches `4/4` `U+F71B` and `19/19` `.notdef` with `0/2,813` false positives).
-2. **Stage 1 — Per-Font Unsupervised Geometric Calibration**: Estimate italic slant and cap-height (`base_h`) from each font's own outlines (combining `adv == 0 or adv > 32767` with `is_geom_combining`).
-3. **Stage 2 — Unified Multi-Script `int8` Hybrid Classifier (`~473 KB`, `~3.3 ms/glyph`)**: `Vector-HOG + 16×16 blurred even-odd scanline raster` → `int8` `K=3` RBF + MLP ensemble trained offline on 100+ open Thai fonts + all `GSUB` positional alternates + ASCII/punctuation, gated by `max_sim >= 0.76`. (Never use an unconditional `nonthai_top5` cutoff, which drops `4.5–6.3 pp` of valid Thai; condition any cross-script gate strictly on verified surrounding Latin/digit runs.)
-4. **Stage 3 — Within-Font Adaptation & Global Verification**: Intra-font matching (`cos >= 0.96`), nearest-`K=3`-prototype MLLR mean-shift + single base-consonant uniqueness prior for `/Type0`, and geometric-partitioned Hungarian assignment for whole-font `/Type1` CFF verification (`96.5%` Top-1, `98.5%` median font Top-1, `100.0%` median Top-3).
-5. **Stage 4 — 0-KB Deterministic Thai Orthographic Tie-Breaking + Abstention**: Strip intracluster `TJ` spaces and apply hard Thai invariants (`ๅ` after `ฤ`/`ฦ`, decomposed `ํ+[tone?]+า`, cluster legality) strictly on low-margin Top-3 outline ties (`21/21` `Silent-21`, `100.0%` genuine `DailyPrayer` Pali with `0/284` flips, `93.4%` MBU Tipitaka Pali with `0/1,297` flips and `0/20` *phinthu* `ฺ` flips). Drop the 250-KB character trigram LM. Uncertain glyphs remain visibly preserved with Top-3 diagnostic candidates.
+2. **Stage 1 — Per-Font Unsupervised Geometric Calibration**: Estimate italic slant and cap-height (`base_h`) from each font's own outlines (combining `adv == 0 or adv > 32767` with `is_geom_combining`, and reading CFF `T2CharString.width` post-draw).
+3. **Stage 2 — Unified Multi-Script `int8` Hybrid Classifier (`508.6 KB`, `2.7 ms/glyph`)**: `Vector-HOG + 16×16 blurred even-odd scanline raster` → `int8` `K=3` RBF + `256`-hidden MLP ensemble trained offline on `Tier 1 + Tier 2` (`203` training faces, `37,109` glyphs with swap-safe `GSUB` + ASCII/punctuation, SIPA deduped at `cos > 0.995` vs. `Sarabun`), gated by `max_sim >= 0.76`. (Never use an unconditional `nonthai_top5` cutoff, which drops `4.5–6.3 pp` of valid Thai; condition any cross-script gate strictly on verified surrounding Latin/digit runs.)
+4. **Stage 3 — Within-Font Adaptation & Global Verification**: Intra-font matching (`cos >= 0.97`), nearest-`K=3`-prototype MLLR mean-shift + single base-consonant uniqueness prior for `/Type0`, and geometric-partitioned Hungarian assignment for whole-font `/Type1` CFF verification (`98.09%` Top-1, `97.93%` median font Top-1, `100.0%` median Top-3).
+5. **Stage 4 — 0-KB Deterministic Thai Orthographic Tie-Breaking + Abstention**: Strip intracluster `TJ` / cursor-move spaces before combining marks and apply hard Thai invariants (`ๅ` after `ฤ`/`ฦ`, decomposed `ํ+[tone?]+า`, cluster legality) strictly on low-margin Top-3 outline ties (`21/21` `Silent-21`, `100.0%` genuine `DailyPrayer` Pali with `0/600` flips, `100.0%` MBU Tipitaka Pali with `0/981` flips and `0/16` *phinthu* `ฺ` flips). Drop the 250-KB character trigram LM. Uncertain glyphs remain visibly preserved with Top-3 diagnostic candidates.
+
+### Step 1 Open-Font Benchmark Verification (Completed)
+
+- **Tier 1 (`142` faces, `25,188` glyphs) vs. Tier 1+2 (`203` faces, `37,109` glyphs)**: `Tier1+2_All_203f` (`K=3`, `508.6 KB` `int8`) cuts unseen commercial errors by **`-48.2%`** (`114 → 59` errors across `2,756` glyphs): `T1` `95.16% → 97.05%`, `T2 MBU AngsanaNew` `97.41% → 100.0%`, `T2-PUA` `100.0%`, `T3 Bucket C` `95.14% → 97.92%` (`98.51%` after Stage 4), `Silent-21` `100.0% (21/21)`, `T4 MacThai CFF Hungarian` `96.19% → 98.09%`, `T5` `100.0%`, `T6g` `0/27`, `EngPDF` `0/98`, `Lat618` `4/618 (0.65%)`, `F71B` `0/4`, `Wingdings` `0/3`, `T6_ThaiNum` `30/30`, `UPCMNumeric` `10/10`, `DailyPrayer` Pali `100.0% (0 flips)`, `MBU Tipitaka` Pali `100.0% (0/16 ฺ flips)`.
+- **`K=5` Thai prototype ablation**: Adds `95.3 KB` (`508.6 → 603.9 KB`) for `<= +0.10 pp`; keep `K=3`.
 
 ## Phased Roadmap
 
@@ -41,16 +46,24 @@ Full experimental results, verified benchmark comparisons, and architectural det
 4. **Optional `[oracle]` extra**: Evaluate integrating `OpenThai2.2-OCR-Text` (Apache-2.0, `~8 MB` ONNX) as an optional offline curation/audit oracle so outline maps and candidate recoveries can be verified automatically without a system PDF renderer.
 
 ### Phase B — Runtime Decoder & Gated Integration
-1. **Unified outline decoding**: Support simple + composite `glyf` contour decoding (`numberOfContours < 0`) and stream-based `/CIDToGIDMap` in `src/thaipdftotext/ttf.py`, plus CFF `/FontFile3` Type 2 charstrings (via stdlib or optional `[outline]` `fontTools` extra). Note `ttf.py` already handles omitted `/CIDToGIDMap` as `/Identity`.
-2. **Font-level verification & gated recovery**: Integrate Stage 0–4 to verify `/Type1` MacThai fonts (retiring hardcoded CMap hashes) and Bucket C `/Type0` subsets, emitting Top-3 diagnostic candidates for low-confidence glyphs without guessing.
-3. **Corpus verification**: Verify zero regressions on `THAIPDFTOTEXT_RUN_CORPUS=1 .venv/bin/pytest tests/test_corpus.py` alongside committed synthetic PDF unit tests.
+1. **Unified outline decoding**: Use `fontTools` (core dependency) with defensive wrappers for truncated PDF-subset `hmtx` tables, composite `glyf` contours (`numberOfContours < 0`), stream-based `/CIDToGIDMap`, and CFF `/FontFile3` Type 2 charstrings (reading `.width` post-draw). Note `ttf.py` already handles omitted `/CIDToGIDMap` as `/Identity`.
+2. **Font-level verification & gated recovery**: Integrate Stage 0–4 to verify `/Type1` MacThai fonts (generalizing beyond hardcoded CMap hashes) and Bucket C `/Type0` subsets, convert Thai-numeral-in-ASCII fonts to visual `๐–๙` under font-level consensus (`>= 3` digits, `>= 80%` matching `๐–๙`), and emit Top-3 diagnostic candidates for low-confidence/tofu glyphs without guessing.
+3. **Corpus verification**: Verify zero regressions on `THAIPDFTOTEXT_RUN_CORPUS=1 .venv/bin/pytest tests/test_corpus.py` alongside committed synthetic PDF unit tests (updating/reviewing golden expectations explicitly for newly enabled visual `๐–๙` digit fonts).
 
-## Open Decisions (Requiring Maintainer Input)
+## Locked-In Architectural Decisions
 
-1. **Runtime outline parser dependency**: Implement pure-stdlib composite `glyf` + CFF Type 2 charstring decoding (~250–350 lines for CFF) vs. offering `fontTools` as an optional `[outline]` extra (or core dependency).
-2. **Policy for Thai-numeral-in-ASCII fonts (`UPCMNumeric`, `DBChuanPimPSU-Light`, `TEPCChulaNarak`, `TEPCCM-Prasanmit`)**: Preserve `/ToUnicode` ASCII `'0'–'9'` or emit the visually rendered Thai digits `๐–๙` (detected reliably by outline verification).
-3. **Initial Phase A landing target**: Ship Phase A first as an offline audit/curation CLI or module (`[oracle]`/`scripts/`) before enabling runtime recovery in `DEFAULT_RECOVERY_RULES`.
-4. **Shipped model training-license boundary**: Keep shipped `int8` weights strictly `SIL OFL 1.1` / `Apache-2.0` (Tier 1 only) or incorporate Tier 2 `GPLv2+` fonts (`fonts-tlwg`, SIPA, JS Fonts) if ablation proves a significant zero-shot gain on unseen commercial PDF fonts.
+1. **Runtime outline parser dependency (`1C`)**: Add `fontTools` as a core runtime dependency in `pyproject.toml`, paired with defensive handling for truncated PDF-subset `hmtx` tables, `(1,0)`/`(3,0)` TrueType CMaps, and lazy CFF `T2CharString.width` (simpler maintenance and full OTF/CFF coverage).
+2. **Thai-numeral-in-ASCII policy (`2B`)**: Automatically convert ASCII `'0'–'9'` to visually rendered Thai digits `๐–๙` in `decoded_text` when font-level outline consensus triggers (`>= 3` ASCII digit glyphs present and `>= 80%` matching visual `๐–๙`), matching user visual expectations while leaving `raw_text` strictly untouched.
+3. **Rollout order (`3A`)**: Ship **Phase A** first (packaged `int8` model + offline audit/curation tool & diagnostics), then **Phase B** runtime gated recovery.
+4. **Shipped `int8` weights (`4A`)**: Ship **`Tier 1 + Tier 2`** (`Tier1+2_All_203f`, `K=3`, `508.6 KB` `int8` weights, `-48.2%` commercial font errors over Tier 1) with transparent training provenance documented in `src/thaipdftotext/outline/MODEL_CARD.md`.
+
+## Implementation Issues
+
+- [01 — Outline Extraction & Features](./issues/01-outline-extraction-and-features.md) (`ready-for-agent`)
+- [02 — Train & Package `int8` Hybrid Model](./issues/02-train-and-package-int8-model.md) (`ready-for-agent`, blocked by `01`)
+- [03 — Phase A Offline Audit & Diagnostics Tool](./issues/03-phase-a-offline-audit-tool.md) (`ready-for-agent`, blocked by `01, 02`)
+- [04 — Phase B Runtime `/Type0` & MacThai Recovery](./issues/04-phase-b-runtime-type0-and-macthai-recovery.md) (`ready-for-agent`, blocked by `02, 03`)
+- [05 — Phase B Font-Consensus Thai-Numeral-in-ASCII Conversion](./issues/05-phase-b-thai-numeral-ascii-conversion.md) (`ready-for-agent`, blocked by `04`)
 
 ## Shared Definition of Done
 
