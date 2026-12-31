@@ -8,6 +8,7 @@ build/
 .mypy_cache/
 .ruff_cache/
 .tmp/
+pdf/
 logs/
 .DS_Store
 scripts/_trainer.so
