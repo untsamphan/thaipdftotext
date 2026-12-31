@@ -56,7 +56,7 @@ src/thaipdftotext/
     features.py     # Tofu gate, slant/scale calibration, 557-dim VHOG + 16x16 raster
     model.py        # Pure-Python math.sumprod int8 RBF+MLP, MLLR, Hungarian, ortho rules
     audit.py        # Offline PDF font audit & diagnostic classification
-    model_tier12_k3_int8.bin  # Packaged Tier 1+2 K=3 int8 weights (~509 KB)
+    model_tier12_k3_int8.bin  # Packaged Tier 1+2 K=3 int8 weights (~511 KiB)
     MODEL_CARD.md   # Training provenance & verified zero-shot benchmarks
   recovery/         # Raw-byte recovery rules, data loaders, and DEFAULT_RECOVERY_RULES
     data.py         # Rule IDs, verified MacThai/non-Thai maps, packaged JSON loaders
@@ -65,8 +65,12 @@ src/thaipdftotext/
   normalize.py      # Thai Unicode normalization and intracluster-space detection
   cli.py            # CLI entry point
 scripts/
-  verify_outlines.py     # Offline Phase A outline audit CLI
-  train_outline_model.py # Reproducible offline Tier 1+2 int8 model trainer
+  verify_outlines.py         # Offline Phase A outline audit CLI
+  download_fonts.py          # Download Tier 1 + Tier 2 open-licensed font bank
+  audit_font_bank.py         # Audit font bank & write manifest.json
+  train_outline_model.py     # Reproducible offline Tier 1+2 int8 model trainer
+  trainer.py / trainer.c     # C-accelerated offline AdamW trainer (runtime stays pure Python)
+  sweep_outline_thresholds.py # Reproducible gate threshold sweep (tau_sim, min_prob, min_margin)
 ```
 
 Both `raw.txt` and `decoded.txt` flow through `pypdf`'s own layout engine: when one or more runs on a page match a rule in `DEFAULT_RECOVERY_RULES`, `_extract_with_recovered_runs()` replays the page substituting only those recovered operands (so unrecovered runs keep stock `pypdf` decoding, spacing, and line breaks). Packaged reference JSON files (`nikhahit_fingerprints.json`, `type0_outline_map.json`) and outline model files (`model_tier12_k3_int8.bin`, `MODEL_CARD.md`) are declared under `[tool.setuptools.package-data]` in `pyproject.toml`. Runtime dependencies are `pypdf` and `fonttools` (no ML runtime dependencies).
@@ -77,7 +81,7 @@ Both `raw.txt` and `decoded.txt` flow through `pypdf`'s own layout engine: when 
 # Fast unit, outline verification, rule-ordering, and packaging tests
 .venv/bin/pytest -q
 
-# Opt-in 13-book Watsom corpus regression test (requires mounted corpus)
+# Opt-in 13-book Watsom corpus regression test (reads pdf/watsom/ or THAIPDFTOTEXT_CORPUS_DIR)
 THAIPDFTOTEXT_RUN_CORPUS=1 .venv/bin/pytest tests/test_corpus.py -v
 ```
 
