@@ -23,9 +23,9 @@
 
 ## Verified Zero-Shot Benchmarks
 
-> **Reproducibility & Licensing Note**: The benchmark table below is recorded from the local offline evaluation run in `.tmp/outline_research/step1_report.md` (gitignored). The trainer (`scripts/train_outline_model.py`, `scripts/trainer.py`, `scripts/trainer.c`) is committed; rebuilding the weights requires downloading the Tier 1 + Tier 2 font bank into `.tmp/font_bank/`. No font binaries are redistributed in this package; the shipped `int8` classifier weights trained on Tier 1 (`SIL OFL 1.1` / `Apache-2.0`) and Tier 2 (`fonts-tlwg` `GPLv2+` with Font Exception, SIPA National Fonts, and JS Fonts) are not treated as covered by the source fonts' GPL license.
+> **Reproducibility & Licensing Note**: The benchmark table below is recorded from [`docs/benchmarks/step1_report.md`](../../../docs/benchmarks/step1_report.md) (including the `tau_sim` sweep table); the font bank breakdown is in [`docs/benchmarks/font_bank_audit.md`](../../../docs/benchmarks/font_bank_audit.md). The full training pipeline (`scripts/download_fonts.py`, `scripts/audit_font_bank.py`, `scripts/train_outline_model.py`, `scripts/trainer.py`, `scripts/trainer.c`) is committed — run those scripts to download the Tier 1 + Tier 2 font bank into `.tmp/font_bank/` and rebuild the weights. No font binaries are redistributed in this package; the shipped `int8` classifier weights trained on Tier 1 (`SIL OFL 1.1` / `Apache-2.0`) and Tier 2 (`fonts-tlwg` `GPLv2+` with Font Exception, SIPA National Fonts, and JS Fonts) are not treated as covered by the source fonts' GPL license.
 
-From `.tmp/outline_research/step1_report.md` (`Tier1+2_All_203f`, `K=3`, `int8`, `2.7 ms/glyph`, `f64→int8` drift `+0.10 pp`):
+From [`docs/benchmarks/step1_report.md`](../../../docs/benchmarks/step1_report.md) (`Tier1+2_All_203f`, `K=3`, `int8`, `2.7 ms/glyph`, `f64→int8` drift `+0.10 pp`):
 
 | Benchmark | Metric |
 |---|---|
