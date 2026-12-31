@@ -184,7 +184,8 @@
         "recovered_runs": 5728,
         "rules_applied": {
           "thai_numeral_in_ascii_converted": 68,
-          "type1_macthai_outline_verification": 34028
+          "type1_cff_empty_space": 1,
+          "type1_macthai_outline_verification": 34027
         }
       },
       "symbol_mapped_char_count": 0,

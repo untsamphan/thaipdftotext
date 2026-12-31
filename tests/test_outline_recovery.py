@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -667,7 +668,7 @@ def test_cli_format_warning_includes_codepoints_and_counts() -> None:
         == "warning: Bodhidharma.pdf: page 33: c1_control_character (U+0095: 2)"
     )
 
-    rep_page = {"pdf_page": 4, "replacement_character_count": 3}
+    rep_page: dict[str, object] = {"pdf_page": 4, "replacement_character_count": 3}
     assert (
         _format_warning("doc.pdf", rep_page, "replacement_character")
         == "warning: doc.pdf: page 4: replacement_character (U+FFFD: 3)"
@@ -821,6 +822,7 @@ def test_type1_cff_differences_takes_precedence_over_internal_encoding_on_lpteea
     assert "ı" not in pages[0]["decoded_text"]
     assert "outline_glyph_abstained" not in pages[0]["warnings"]
     assert summary.get("outline_diagnostics") is None
+    assert summary["recovery_provenance"]["rules_applied"].get("type1_cff_empty_space") == 1
 
 
 def test_dailyprayer_wingdings_glyf_recovery() -> None:

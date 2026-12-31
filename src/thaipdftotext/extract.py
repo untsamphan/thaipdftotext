@@ -445,6 +445,9 @@ def extract_page(
                         action = rule(run)
                         if action is not None:
                             rules_applied[action.rule_id] += action.count
+                            if action.extra_rule_counts:
+                                for extra_id, extra_count in action.extra_rule_counts.items():
+                                    rules_applied[extra_id] += extra_count
                             recovered_runs += 1
                             recovered_chars += len(action.recovered_text)
                             recovered_overrides[(op_idx, str_idx)] = action.recovered_text

@@ -49,6 +49,7 @@ from thaipdftotext.recovery.data import (
     TYPE0_OUTLINE_MAP_RULE_ID,
     TYPE0_OUTLINE_MODEL_RULE_ID,
     TYPE0_WINGDINGS_GLYF_RULE_ID,
+    TYPE1_CFF_EMPTY_SPACE_RULE_ID,
     TYPE1_FFFD_DIFFERENCES_RULE_ID,
     TYPE1_MACTHAI_OUTLINE_RULE_ID,
     VERIFIED_MACTHAI_TO_UNICODE_SHA256,
@@ -139,6 +140,7 @@ class RecoveryAction:
     count: int = 1
     font_base_font: str = ""
     detail: str | None = None
+    extra_rule_counts: dict[str, int] | None = None
 
 
 RecoveryRule = Callable[[RawTextRun], RecoveryAction | None]
@@ -874,6 +876,7 @@ def make_type1_macthai_outline_recovery_rule(
 
         chars: list[str] = []
         recovered_count = 0
+        empty_space_count = 0
         for byte_val in run.raw_bytes:
             tu_val = one_byte_map.get(byte_val)
             fallback = tu_val if tu_val is not None else chr(byte_val)
@@ -881,7 +884,7 @@ def make_type1_macthai_outline_recovery_rule(
             if entry is None:
                 if byte_val in empty_bytes and not fallback.isspace():
                     chars.append(" ")
-                    recovered_count += 1
+                    empty_space_count += 1
                     continue
                 chars.append(fallback)
                 continue
@@ -969,13 +972,22 @@ def make_type1_macthai_outline_recovery_rule(
                 )
                 chars.append(fallback)
 
-        if recovered_count == 0:
+        if recovered_count == 0 and empty_space_count == 0:
             return None
+        if recovered_count == 0:
+            return RecoveryAction(
+                rule_id=TYPE1_CFF_EMPTY_SPACE_RULE_ID,
+                recovered_text="".join(chars),
+                count=empty_space_count,
+                font_base_font=font.base_font,
+            )
+        extra = {TYPE1_CFF_EMPTY_SPACE_RULE_ID: empty_space_count} if empty_space_count > 0 else None
         return RecoveryAction(
             rule_id=TYPE1_MACTHAI_OUTLINE_RULE_ID,
             recovered_text="".join(chars),
             count=recovered_count,
             font_base_font=font.base_font,
+            extra_rule_counts=extra,
         )
 
     return recover
