@@ -154,12 +154,31 @@ def _resolve_uni_glyph_name(glyph_name: str) -> str | None:
     return "".join(chr(int(hex_digits[i : i + 4], 16)) for i in range(0, len(hex_digits), 4))
 
 
-def _resolve_leaked_glyph_name(glyph_name: str) -> str | None:
+def _pdf_char_width(font_dict: dict[str, Any], byte_val: int) -> float | None:
+    """Return the PDF /Widths advance width for byte_val, or None if unavailable."""
+    widths = font_dict.get("/Widths")
+    if widths is None:
+        return None
+    w_obj = widths.get_object() if hasattr(widths, "get_object") else widths
+    if not isinstance(w_obj, list):
+        return None
+    first_char = int(font_dict.get("/FirstChar", 0))
+    idx = byte_val - first_char
+    if 0 <= idx < len(w_obj):
+        val = w_obj[idx]
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            return float(val)
+    return None
+
+
+def _resolve_leaked_glyph_name(glyph_name: str, *, char_width: float | None = None) -> str | None:
     """Resolve one /Encoding /Differences glyph name to Unicode if deterministically known.
 
     Strips leading '/' and trailing ';'. Maps:
-    - afii59681..afii59771 -> U+0E01 + (n - 59681), with confirmed corpus swap
-      afii59728 -> U+0E31 (mai han-akat) and afii59729 -> U+0E30 (sara a).
+    - afii59681..afii59771 -> U+0E01 + (n - 59681).
+      For afii59728 / afii59729, prefer the font's PDF /Widths advance width when available
+      (width == 0 -> U+0E31 mai han-akat; width > 0 -> U+0E30 sara a), falling back to the
+      confirmed corpus swap (afii59728 -> U+0E31, afii59729 -> U+0E30) when widths are absent.
     - f7xx hex glyph names -> U+F7XX passed through existing PUA_TO_THAI.
     - Only the 7 observed non-Thai names in VERIFIED_NON_THAI_GLYPH_NAMES.
     Returns None for unrecognised or ambiguous glyph names so they remain preserved verbatim.
@@ -170,10 +189,10 @@ def _resolve_leaked_glyph_name(glyph_name: str) -> str | None:
     afii_match = _AFII_THAI_RE.match(cleaned)
     if afii_match:
         num = int(afii_match.group(1))
-        if num == AFII_MAI_HAN_AKAT_SWAPPED:
-            return "\u0e31"
-        if num == AFII_SARA_A_SWAPPED:
-            return "\u0e30"
+        if num in (AFII_MAI_HAN_AKAT_SWAPPED, AFII_SARA_A_SWAPPED):
+            if char_width is not None:
+                return "\u0e31" if char_width == 0 else "\u0e30"
+            return "\u0e31" if num == AFII_MAI_HAN_AKAT_SWAPPED else "\u0e30"
         if AFII_THAI_MIN <= num <= AFII_THAI_MAX:
             return chr(0x0E01 + (num - AFII_THAI_MIN))
         return None
@@ -208,7 +227,10 @@ def recover_leaked_glyph_names(run: RawTextRun) -> RecoveryAction | None:
             continue
         glyph_name = diffs.get(byte_val)
         if glyph_name is not None:
-            resolved = _resolve_leaked_glyph_name(glyph_name)
+            resolved = _resolve_leaked_glyph_name(
+                glyph_name,
+                char_width=_pdf_char_width(font.font_dict, byte_val),
+            )
             if resolved is not None:
                 chars.append(resolved)
                 if glyph_name.endswith(";") or (space_doublemap and glyph_name == "/space"):

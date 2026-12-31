@@ -850,3 +850,17 @@ def test_macthai_cp874_outline_cross_verification_on_lpteean14() -> None:
     assert "\u00a0" not in "".join(pg["decoded_text"] for pg in pages)
     assert "outline_glyph_abstained" not in summary["warning_counts"]
     assert summary.get("outline_diagnostics") is None
+
+
+def test_afii59728_59729_disambiguated_by_pdf_char_width() -> None:
+    from thaipdftotext.recovery.rules import _resolve_leaked_glyph_name
+
+    # Combining mark (width == 0) is always mai han-akat (U+0E31), regardless of swap direction.
+    assert _resolve_leaked_glyph_name("/afii59728;", char_width=0.0) == "\u0e31"
+    assert _resolve_leaked_glyph_name("/afii59729;", char_width=0.0) == "\u0e31"
+    # Spacing vowel (width > 0) is always sara a (U+0E30), regardless of swap direction.
+    assert _resolve_leaked_glyph_name("/afii59728;", char_width=358.0) == "\u0e30"
+    assert _resolve_leaked_glyph_name("/afii59729;", char_width=350.0) == "\u0e30"
+    # Without /Widths, falls back to the documented corpus default.
+    assert _resolve_leaked_glyph_name("/afii59728;") == "\u0e31"
+    assert _resolve_leaked_glyph_name("/afii59729;") == "\u0e30"
