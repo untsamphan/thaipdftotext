@@ -816,6 +816,8 @@ def test_type1_cff_differences_takes_precedence_over_internal_encoding_on_lpteea
         pytest.skip("lpteean 13 PDF not present")
     pages, summary = extract_pdf(sample)
     assert "สงวนสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ.๒๕๒๑" in pages[0]["decoded_text"]
+    assert "โทรศัพท์  ๐-๒๘๘๘-๗๐๒๖, ๐-๒๘๘๘-๘๓๕๖" in pages[0]["decoded_text"]
+    assert "\u2039" not in pages[0]["decoded_text"]
     assert "ı" not in pages[0]["decoded_text"]
     assert "outline_glyph_abstained" not in pages[0]["warnings"]
     assert summary.get("outline_diagnostics") is None

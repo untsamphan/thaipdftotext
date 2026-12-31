@@ -804,6 +804,60 @@ def _analyze_type1_macthai_outlines(
     return by_byte
 
 
+def _extract_type1_empty_cff_bytes(font_dict: dict[str, Any]) -> frozenset[int]:
+    """Return byte codes whose /Type1 CFF CharString is empty (endchar-only spacing glyph)."""
+    fdesc = font_dict.get("/FontDescriptor")
+    fdesc_obj = fdesc.get_object() if fdesc is not None and hasattr(fdesc, "get_object") else fdesc
+    if not isinstance(fdesc_obj, dict):
+        return frozenset()
+    ff3 = fdesc_obj.get("/FontFile3")
+    ff3_obj = ff3.get_object() if ff3 is not None and hasattr(ff3, "get_object") else ff3
+    if ff3_obj is None or not hasattr(ff3_obj, "get_data"):
+        return frozenset()
+    try:
+        import io
+
+        from fontTools.cffLib import CFFFontSet
+
+        from thaipdftotext.outline.extract import _extract_encoding_differences
+
+        cff = CFFFontSet()
+        cff.decompile(io.BytesIO(ff3_obj.get_data()), None)
+        top = cff[0]
+        cs = top.CharStrings
+        diffs = _extract_encoding_differences(font_dict)
+        cff_enc = getattr(top, "Encoding", None)
+    except Exception:  # noqa: BLE001
+        return frozenset()
+
+    def _is_empty_charstring(gname: str) -> bool:
+        if gname not in cs:
+            return False
+        try:
+            g = cs[gname]
+            g.decompile()
+            prog = g.program
+        except Exception:  # noqa: BLE001
+            return False
+        return (len(prog) == 1 and prog[0] == "endchar") or (
+            len(prog) == 2 and isinstance(prog[0], (int, float)) and not isinstance(prog[0], bool) and prog[1] == "endchar"
+        )
+
+    empty: set[int] = set()
+    seen_codes: set[int] = set()
+    for code, gname in sorted(diffs.items()):
+        seen_codes.add(code)
+        if _is_empty_charstring(gname):
+            empty.add(code)
+    if isinstance(cff_enc, list):
+        for code, gname in enumerate(cff_enc):
+            if code in seen_codes:
+                continue
+            if _is_empty_charstring(gname):
+                empty.add(code)
+    return frozenset(empty)
+
+
 def make_type1_macthai_outline_recovery_rule(
     *,
     model: OutlineModel | None = None,
@@ -817,6 +871,7 @@ def make_type1_macthai_outline_recovery_rule(
         tuple[str | None, str],
         dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]] | None,
     ] = {}
+    empty_cache: dict[tuple[str | None, str], frozenset[int]] = {}
     cached_model: list[OutlineModel] = []
 
     def _get_model() -> OutlineModel:
@@ -844,6 +899,9 @@ def make_type1_macthai_outline_recovery_rule(
         by_byte = cache[cache_key]
         if by_byte is None:
             return None
+        if cache_key not in empty_cache:
+            empty_cache[cache_key] = _extract_type1_empty_cff_bytes(font.font_dict)
+        empty_bytes = empty_cache[cache_key]
 
         chars: list[str] = []
         recovered_count = 0
@@ -852,6 +910,10 @@ def make_type1_macthai_outline_recovery_rule(
             fallback = tu_val if tu_val is not None else chr(byte_val)
             entry = by_byte.get(byte_val)
             if entry is None:
+                if byte_val in empty_bytes and not fallback.isspace():
+                    chars.append(" ")
+                    recovered_count += 1
+                    continue
                 chars.append(fallback)
                 continue
             is_tofu, assigned_char, max_sim, top3, is_quote_outline = entry
