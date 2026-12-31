@@ -308,11 +308,26 @@ def extract_truetype_glyphs(font_dict: dict[str, Any]) -> list[dict[str, Any]]:
     return records
 
 
-def extract_type1_cff_glyphs(font_dict: dict[str, Any]) -> list[dict[str, Any]]:
-    """Extract per-glyph contour records for a /Type1 font with embedded CFF /FontFile3."""
+def _is_empty_cff_charstring(cs: Any, gname: str) -> bool:
+    """Return True if CFF CharString is empty (endchar-only spacing glyph)."""
+    if gname not in cs:
+        return False
+    try:
+        glyph = cs[gname]
+        glyph.decompile()
+        prog = glyph.program
+    except (TTLibError, KeyError, IndexError, ValueError, TypeError, AttributeError, OSError):
+        return False
+    return (len(prog) == 1 and prog[0] == "endchar") or (
+        len(prog) == 2 and isinstance(prog[0], (int, float)) and not isinstance(prog[0], bool) and prog[1] == "endchar"
+    )
+
+
+def extract_type1_cff_glyphs_and_empty(font_dict: dict[str, Any]) -> tuple[list[dict[str, Any]], frozenset[int]]:
+    """Extract contour records and empty (endchar-only) byte codes in one CFF decompile."""
     cff_bytes = _extract_font_stream(font_dict, "/FontFile3")
     if not cff_bytes:
-        return []
+        return [], frozenset()
     try:
         cff = CFFFontSet()
         cff.decompile(io.BytesIO(cff_bytes), None)
@@ -322,10 +337,11 @@ def extract_type1_cff_glyphs(font_dict: dict[str, Any]) -> list[dict[str, Any]]:
         upm = round(1.0 / fm[0]) if fm and fm[0] else 1000.0
         default_w = float(getattr(top.Private, "defaultWidthX", 0.0) or 0.0)
     except (TTLibError, KeyError, IndexError, ValueError, TypeError, ZeroDivisionError, AttributeError, OSError):
-        return []
+        return [], frozenset()
     diffs = _extract_encoding_differences(font_dict)
     cff_enc = getattr(top, "Encoding", None)
     records: list[dict[str, Any]] = []
+    empty_codes: set[int] = set()
     seen_gnames: set[str] = set()
     seen_codes: set[int] = set()
     for code, gname in sorted(diffs.items()):
@@ -343,6 +359,8 @@ def extract_type1_cff_glyphs(font_dict: dict[str, Any]) -> list[dict[str, Any]]:
         )
         if rec is not None:
             records.append(rec)
+        elif _is_empty_cff_charstring(cs, gname):
+            empty_codes.add(code)
     if isinstance(cff_enc, list):
         for code, gname in enumerate(cff_enc):
             if code in seen_codes or gname in seen_gnames or gname not in cs:
@@ -359,6 +377,8 @@ def extract_type1_cff_glyphs(font_dict: dict[str, Any]) -> list[dict[str, Any]]:
             )
             if rec is not None:
                 records.append(rec)
+            elif _is_empty_cff_charstring(cs, gname):
+                empty_codes.add(code)
     for gname in cs.keys():  # noqa: SIM118  # fontTools CharStrings lacks __iter__
         if gname in seen_gnames:
             continue
@@ -372,6 +392,12 @@ def extract_type1_cff_glyphs(font_dict: dict[str, Any]) -> list[dict[str, Any]]:
         )
         if rec is not None:
             records.append(rec)
+    return records, frozenset(empty_codes)
+
+
+def extract_type1_cff_glyphs(font_dict: dict[str, Any]) -> list[dict[str, Any]]:
+    """Extract per-glyph contour records for a /Type1 font with embedded CFF /FontFile3."""
+    records, _ = extract_type1_cff_glyphs_and_empty(font_dict)
     return records
 
 

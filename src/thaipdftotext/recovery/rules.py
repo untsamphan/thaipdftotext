@@ -10,7 +10,7 @@ from typing import Any
 
 from thaipdftotext.cmap import _parse_single_byte_tounicode, _parse_tounicode_maps
 from thaipdftotext.decode import PUA_TO_THAI, decode_glyphs, is_pua
-from thaipdftotext.outline.extract import extract_font_glyphs, extract_type0_glyphs, extract_type1_cff_glyphs
+from thaipdftotext.outline.extract import extract_font_glyphs, extract_type0_glyphs, extract_type1_cff_glyphs_and_empty
 from thaipdftotext.outline.features import (
     estimate_font_slant,
     estimate_font_vertical_metrics,
@@ -177,8 +177,10 @@ def _resolve_leaked_glyph_name(glyph_name: str, *, char_width: float | None = No
     Strips leading '/' and trailing ';'. Maps:
     - afii59681..afii59771 -> U+0E01 + (n - 59681).
       For afii59728 / afii59729, prefer the font's PDF /Widths advance width when available
-      (width == 0 -> U+0E31 mai han-akat; width > 0 -> U+0E30 sara a), falling back to the
-      confirmed corpus swap (afii59728 -> U+0E31, afii59729 -> U+0E30) when widths are absent.
+      (width == 0 -> U+0E31 mai han-akat; width > 0 -> U+0E30 sara a; assumes valid font
+      widths as verified across all 11 subsets in Bodhidharma.pdf and WatchAndKnow.pdf),
+      falling back to the confirmed corpus swap (afii59728 -> U+0E31, afii59729 -> U+0E30)
+      when widths are absent.
     - f7xx hex glyph names -> U+F7XX passed through existing PUA_TO_THAI.
     - Only the 7 observed non-Thai names in VERIFIED_NON_THAI_GLYPH_NAMES.
     Returns None for unrecognised or ambiguous glyph names so they remain preserved verbatim.
@@ -749,13 +751,15 @@ def _analyze_type1_macthai_outlines(
     model: OutlineModel,
     tau_sim: float,
     one_byte_map: dict[int, str] | None = None,
-) -> dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]] | None:
+) -> tuple[dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]], frozenset[int]] | None:
     """Run Stages 0-3 Hungarian verification on an unseen /Type1 CFF MacThai font.
 
-    Returns byte_val -> (is_tofu, assigned_char, max_sim, top3_ranked, is_double_quote_outline),
-    or None if not a Thai CFF font.
+    Returns (by_byte, empty_bytes) where by_byte maps byte_val ->
+    (is_tofu, assigned_char, max_sim, top3_ranked, is_double_quote_outline) and empty_bytes
+    holds endchar-only spacing byte codes from the same CFF decompile, or None if not a
+    Thai CFF font.
     """
-    recs = extract_type1_cff_glyphs(font.font_dict)
+    recs, empty_bytes = extract_type1_cff_glyphs_and_empty(font.font_dict)
     if not recs:
         return None
     tofu_flags = [is_tofu_box(rec) for rec in recs]
@@ -801,7 +805,7 @@ def _analyze_type1_macthai_outlines(
                     byte_val = recs[i].get("byte_val")
                     if isinstance(byte_val, int):
                         by_byte_q[byte_val] = (True, "", 0.0, [], False)
-            return by_byte_q
+            return by_byte_q, empty_bytes
 
     thai_votes = 0
     for fx in sub_feats:
@@ -823,61 +827,7 @@ def _analyze_type1_macthai_outlines(
             byte_val = recs[i].get("byte_val")
             if isinstance(byte_val, int):
                 by_byte[byte_val] = (True, "", 0.0, [], False)
-    return by_byte
-
-
-def _extract_type1_empty_cff_bytes(font_dict: dict[str, Any]) -> frozenset[int]:
-    """Return byte codes whose /Type1 CFF CharString is empty (endchar-only spacing glyph)."""
-    fdesc = font_dict.get("/FontDescriptor")
-    fdesc_obj = fdesc.get_object() if fdesc is not None and hasattr(fdesc, "get_object") else fdesc
-    if not isinstance(fdesc_obj, dict):
-        return frozenset()
-    ff3 = fdesc_obj.get("/FontFile3")
-    ff3_obj = ff3.get_object() if ff3 is not None and hasattr(ff3, "get_object") else ff3
-    if ff3_obj is None or not hasattr(ff3_obj, "get_data"):
-        return frozenset()
-    try:
-        import io
-
-        from fontTools.cffLib import CFFFontSet
-
-        from thaipdftotext.outline.extract import _extract_encoding_differences
-
-        cff = CFFFontSet()
-        cff.decompile(io.BytesIO(ff3_obj.get_data()), None)
-        top = cff[0]
-        cs = top.CharStrings
-        diffs = _extract_encoding_differences(font_dict)
-        cff_enc = getattr(top, "Encoding", None)
-    except Exception:  # noqa: BLE001
-        return frozenset()
-
-    def _is_empty_charstring(gname: str) -> bool:
-        if gname not in cs:
-            return False
-        try:
-            g = cs[gname]
-            g.decompile()
-            prog = g.program
-        except Exception:  # noqa: BLE001
-            return False
-        return (len(prog) == 1 and prog[0] == "endchar") or (
-            len(prog) == 2 and isinstance(prog[0], (int, float)) and not isinstance(prog[0], bool) and prog[1] == "endchar"
-        )
-
-    empty: set[int] = set()
-    seen_codes: set[int] = set()
-    for code, gname in sorted(diffs.items()):
-        seen_codes.add(code)
-        if _is_empty_charstring(gname):
-            empty.add(code)
-    if isinstance(cff_enc, list):
-        for code, gname in enumerate(cff_enc):
-            if code in seen_codes:
-                continue
-            if _is_empty_charstring(gname):
-                empty.add(code)
-    return frozenset(empty)
+    return by_byte, empty_bytes
 
 
 def make_type1_macthai_outline_recovery_rule(
@@ -891,9 +841,8 @@ def make_type1_macthai_outline_recovery_rule(
     """Build a confidence/margin-gated outline recovery rule for unseen /Type1 MacThai CFF fonts."""
     cache: dict[
         tuple[str | None, str],
-        dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]] | None,
+        tuple[dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]], frozenset[int]] | None,
     ] = {}
-    empty_cache: dict[tuple[str | None, str], frozenset[int]] = {}
     cached_model: list[OutlineModel] = []
 
     def _get_model() -> OutlineModel:
@@ -918,12 +867,10 @@ def make_type1_macthai_outline_recovery_rule(
             cache[cache_key] = _analyze_type1_macthai_outlines(
                 font, _get_model(), tau_sim, one_byte_map=one_byte_map
             )
-        by_byte = cache[cache_key]
-        if by_byte is None:
+        analyzed = cache[cache_key]
+        if analyzed is None:
             return None
-        if cache_key not in empty_cache:
-            empty_cache[cache_key] = _extract_type1_empty_cff_bytes(font.font_dict)
-        empty_bytes = empty_cache[cache_key]
+        by_byte, empty_bytes = analyzed
 
         chars: list[str] = []
         recovered_count = 0
@@ -968,10 +915,12 @@ def make_type1_macthai_outline_recovery_rule(
                     recovered_count += 1
                     continue
             # Cross-verify declared MacThai cp874 slots (e.g. U+00A0 -> MacRoman 0xCA -> 'ส')
-            # against the outline model's top-3 when max_sim >= tau_sim.
+            # against the outline model's top-3 when max_sim >= tau_sim and the declared
+            # character itself carries meaningful probability.
             if tu_val is not None and len(tu_val) == 1 and max_sim >= tau_sim:
                 macthai_char, was_macthai = _decode_macthai_symbol_char(tu_val)
-                if was_macthai and any(c == macthai_char for c, _ in top3):
+                min_agree_prob = min(min_prob, 0.25)
+                if was_macthai and any(c == macthai_char and p >= min_agree_prob for c, p in top3):
                     chars.append(macthai_char)
                     recovered_count += 1
                     continue

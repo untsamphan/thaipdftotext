@@ -2,7 +2,7 @@
   "book_count": 13,
   "books": {
     "Bodhidharma.pdf": {
-      "decoded_text_sha256": "66fede92cca0fe3e8f653208e3df1a2db5e2a3b710c20d39ad6fdb5461ee88b1",
+      "decoded_text_sha256": "418a70cbca5d6cbea647b056f0a6c8c8d092659a15137047ea99d3d3940e1b98",
       "fffd_count": 0,
       "fonts": 19,
       "input_bytes": 1151601,
@@ -11,18 +11,21 @@
       "pages": 55,
       "raw_text_sha256": "1c0ad15b6cf5e1294cab1fdd028134bc7c21bbb99cacf5f8cedb2ce5a58f0486",
       "recovery_provenance": {
-        "pages_with_recovery": 54,
-        "recovered_chars": 123193,
-        "recovered_runs": 97404,
+        "pages_with_recovery": 55,
+        "recovered_chars": 130504,
+        "recovered_runs": 102553,
         "rules_applied": {
-          "leaked_glyph_name_differences": 121296
+          "leaked_glyph_name_differences": 128607,
+          "zapfdingbats_unassigned_c1_dropped": 2
         }
       },
       "symbol_mapped_char_count": 92,
       "unknown_pua_counts": {},
       "warning_counts": {
+        "blank_extracted_page": 1,
         "content_stream_upward_jump": 54,
         "intracluster_space_detected": 1,
+        "text_operations_without_extracted_text": 1,
         "used_font_without_to_unicode": 19
       }
     },
@@ -106,7 +109,7 @@
       }
     },
     "DailyPrayer.pdf": {
-      "decoded_text_sha256": "b4f062a26fb79d4b2540f9293c89d2c7ed4d8cfcd3def60cd0d2b661fd42604e",
+      "decoded_text_sha256": "d8cf3b9dc46ad6c777a5dda2b011f6ba4da332f554c6f8f59162077c6861b493",
       "fffd_count": 0,
       "fonts": 20,
       "input_bytes": 1609215,
@@ -115,12 +118,14 @@
       "pages": 263,
       "raw_text_sha256": "b4f062a26fb79d4b2540f9293c89d2c7ed4d8cfcd3def60cd0d2b661fd42604e",
       "recovery_provenance": {
-        "pages_with_recovery": 0,
-        "recovered_chars": 0,
-        "recovered_runs": 0,
-        "rules_applied": {}
+        "pages_with_recovery": 262,
+        "recovered_chars": 273,
+        "recovered_runs": 269,
+        "rules_applied": {
+          "type0_wingdings_glyf_fingerprint": 273
+        }
       },
-      "symbol_mapped_char_count": 0,
+      "symbol_mapped_char_count": 6,
       "unknown_pua_counts": {},
       "warning_counts": {
         "content_stream_upward_jump": 211,
@@ -227,7 +232,7 @@
       }
     },
     "WatchAndKnow.pdf": {
-      "decoded_text_sha256": "2846e944bb3119bb88a20b1708248f809fb288fd5efc19f96404d6318b2cf054",
+      "decoded_text_sha256": "5ba0842f7de4875a246a1fae7a0229b17f5a3284be235f89fff2236d8627cd8e",
       "fffd_count": 0,
       "fonts": 13,
       "input_bytes": 1614975,

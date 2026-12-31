@@ -853,7 +853,7 @@ def test_macthai_cp874_outline_cross_verification_on_lpteean14() -> None:
 
 
 def test_afii59728_59729_disambiguated_by_pdf_char_width() -> None:
-    from thaipdftotext.recovery.rules import _resolve_leaked_glyph_name
+    from thaipdftotext.recovery.rules import _pdf_char_width, _resolve_leaked_glyph_name
 
     # Combining mark (width == 0) is always mai han-akat (U+0E31), regardless of swap direction.
     assert _resolve_leaked_glyph_name("/afii59728;", char_width=0.0) == "\u0e31"
@@ -864,3 +864,46 @@ def test_afii59728_59729_disambiguated_by_pdf_char_width() -> None:
     # Without /Widths, falls back to the documented corpus default.
     assert _resolve_leaked_glyph_name("/afii59728;") == "\u0e31"
     assert _resolve_leaked_glyph_name("/afii59729;") == "\u0e30"
+
+    # _pdf_char_width handles /FirstChar offsets, indirect objects, out-of-range, and bad entries.
+    class _Indirect:
+        def __init__(self, value: object) -> None:
+            self._value = value
+
+        def get_object(self) -> object:
+            return self._value
+
+    font_dict = {"/FirstChar": 4, "/Widths": _Indirect([358, 0, True, "bad", 421.5])}
+    assert _pdf_char_width(font_dict, 4) == 358.0
+    assert _pdf_char_width(font_dict, 5) == 0.0
+    assert _pdf_char_width(font_dict, 6) is None
+    assert _pdf_char_width(font_dict, 7) is None
+    assert _pdf_char_width(font_dict, 8) == 421.5
+    assert _pdf_char_width(font_dict, 3) is None
+    assert _pdf_char_width(font_dict, 9) is None
+    assert _pdf_char_width({}, 4) is None
+
+
+def test_afii59728_59729_widths_regression_on_watsom_books() -> None:
+    from thaipdftotext.extract import extract_pdf
+
+    bodhi = Path("pdf/watsom/Bodhidharma.pdf")
+    watch = Path("pdf/watsom/WatchAndKnow.pdf")
+    if not (bodhi.is_file() and watch.is_file()):
+        pytest.skip("watsom PDFs not present")
+
+    b_pages, _ = extract_pdf(bodhi)
+    p33 = b_pages[32]["decoded_text"]
+    assert "พระพุทธเจ้าทั้งหลาย" in p33
+    assert "และไม่ได้ประสบพุทธภาวะ" in p33
+    assert "ปฏิเสธ" in p33
+    assert "พรัพุทธเจ้า" not in p33
+    assert "ทะ้งหลาย" not in p33
+
+    w_pages, _ = extract_pdf(watch)
+    w_txt = "".join(pg["decoded_text"] for pg in w_pages)
+    assert "ทั้งหลาย" in w_txt
+    assert "ประสบ" in w_txt
+    assert "พรัพุทธเจ้า" not in w_txt
+    assert "ทะ้งหลาย" not in w_txt
+    assert "ปรัสบ" not in w_txt
