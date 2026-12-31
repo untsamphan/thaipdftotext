@@ -1,0 +1,515 @@
+"""Runtime integration tests for Phase B gated /Type0 and /Type1 MacThai outline recovery."""
+
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+from typing import Any
+
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.t2CharStringPen import T2CharStringPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from pypdf import PdfWriter
+from pypdf.generic import (
+    ArrayObject,
+    DecodedStreamObject,
+    DictionaryObject,
+    NameObject,
+    NumberObject,
+)
+
+from thaipdftotext.extract import extract_pdf
+from thaipdftotext.outline import (
+    OutlineModel,
+    extract_calibrated_hybrid,
+    extract_type0_glyphs,
+    extract_type1_cff_glyphs,
+    load_default_model,
+)
+from thaipdftotext.recovery import (
+    THAI_NUMERAL_ASCII_RULE_ID,
+    TYPE0_OUTLINE_MODEL_RULE_ID,
+    TYPE1_MACTHAI_OUTLINE_RULE_ID,
+    make_thai_numeral_ascii_recovery_rule,
+    make_type0_outline_model_recovery_rule,
+    make_type1_macthai_outline_recovery_rule,
+)
+
+
+def _rect_ttglyph(x0: int, y0: int, x1: int, y1: int) -> Any:
+    pen = TTGlyphPen(None)
+    pen.moveTo((x0, y0))
+    pen.lineTo((x1, y0))
+    pen.lineTo((x1, y1))
+    pen.lineTo((x0, y1))
+    pen.closePath()
+    return pen.glyph()
+
+
+def _poly_ttglyph(points: list[tuple[int, int]]) -> Any:
+    pen = TTGlyphPen(None)
+    pen.moveTo(points[0])
+    for pt in points[1:]:
+        pen.lineTo(pt)
+    pen.closePath()
+    return pen.glyph()
+
+
+def _poly_t2cs(points: list[tuple[int, int]], width: int = 520) -> Any:
+    pen = T2CharStringPen(width, None)
+    pen.moveTo(points[0])
+    for pt in points[1:]:
+        pen.lineTo(pt)
+    pen.closePath()
+    return pen.getCharString()
+
+
+def _cmap_2byte(mapping: dict[int, str]) -> bytes:
+    lines = [
+        "/CIDInit /ProcSet findresource begin",
+        "12 dict begin",
+        "begincmap",
+        "1 begincodespacerange",
+        "<0000> <FFFF>",
+        "endcodespacerange",
+        f"{len(mapping)} beginbfchar",
+    ]
+    for cid, text in sorted(mapping.items()):
+        hex_dst = "".join(f"{ord(ch):04X}" for ch in text)
+        lines.append(f"<{cid:04X}> <{hex_dst}>")
+    lines.extend(["endbfchar", "endcmap", "end", "end"])
+    return "\n".join(lines).encode("latin-1")
+
+
+def _cmap_1byte(mapping: dict[int, str]) -> bytes:
+    lines = [
+        "/CIDInit /ProcSet findresource begin",
+        "12 dict begin",
+        "begincmap",
+        "1 begincodespacerange",
+        "<00> <FF>",
+        "endcodespacerange",
+        f"{len(mapping)} beginbfchar",
+    ]
+    for code, text in sorted(mapping.items()):
+        hex_dst = "".join(f"{ord(ch):04X}" for ch in text)
+        lines.append(f"<{code:02X}> <{hex_dst}>")
+    lines.extend(["endbfchar", "endcmap", "end", "end"])
+    return "\n".join(lines).encode("latin-1")
+
+
+def _build_proto_model(char_to_feat: dict[str, list[float]], *, name: str = "SynthRecoveryModel") -> OutlineModel:
+    classes = tuple(sorted(char_to_feat.keys()))
+    dim = len(next(iter(char_to_feat.values())))
+    protos = [char_to_feat[c] for c in classes]
+    k_by_c = {c: [char_to_feat[c]] for c in classes}
+    return OutlineModel(
+        name=name,
+        dim=dim,
+        hidden=1,
+        classes=classes,
+        thai_classes=tuple(c for c in classes if 0x0E01 <= ord(c) <= 0x0E5B),
+        p_chars=classes,
+        k_by_c=k_by_c,
+        mean_x=[0.0] * dim,
+        std_x=[1.0] * dim,
+        protos=protos,
+        W1=[[0.0] * dim],
+        b1=[0.0],
+        W2=[[0.0] for _ in classes],
+        b2=[0.0 for _ in classes],
+        gamma=18.0,
+        tau_sim=0.76,
+        uniq_penalty=0.35,
+    )
+
+
+def _write_single_page_pdf(path: Path, font_dict: DictionaryObject, content_bytes: bytes) -> None:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+    font_ref = writer._add_object(font_dict)
+    content = DecodedStreamObject()
+    content.set_data(content_bytes)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
+    )
+    page[NameObject("/Contents")] = writer._add_object(content)
+    with path.open("wb") as fh:
+        writer.write(fh)
+
+
+def _make_type0_font(ttf_bytes: bytes, tounicode_map: dict[int, str], base_font: str) -> DictionaryObject:
+    ff2 = DecodedStreamObject()
+    ff2.set_data(ttf_bytes)
+    tu = DecodedStreamObject()
+    tu.set_data(_cmap_2byte(tounicode_map))
+    return DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type0"),
+            NameObject("/BaseFont"): NameObject(base_font),
+            NameObject("/Encoding"): NameObject("/Identity-H"),
+            NameObject("/ToUnicode"): tu,
+            NameObject("/DescendantFonts"): ArrayObject(
+                [
+                    DictionaryObject(
+                        {
+                            NameObject("/Type"): NameObject("/Font"),
+                            NameObject("/Subtype"): NameObject("/CIDFontType2"),
+                            NameObject("/BaseFont"): NameObject(base_font),
+                            NameObject("/CIDToGIDMap"): NameObject("/Identity"),
+                            NameObject("/FontDescriptor"): DictionaryObject(
+                                {
+                                    NameObject("/Type"): NameObject("/FontDescriptor"),
+                                    NameObject("/FontName"): NameObject(base_font),
+                                    NameObject("/FontFile2"): ff2,
+                                }
+                            ),
+                        }
+                    )
+                ]
+            ),
+        }
+    )
+
+
+def _build_synth_type0_ttf(*, include_tofu: bool = False, include_ood: bool = False) -> bytes:
+    fb = FontBuilder(1000, isTTF=True)
+    glyph_order = [".notdef", "g_kho", "g_nik", "g_aa", "g_tho", "g_phinthu"]
+    if include_tofu:
+        glyph_order.append("g_tofu")
+    if include_ood:
+        glyph_order.append("g_ood")
+    fb.setupGlyphOrder(glyph_order)
+    fb.setupCharacterMap({})
+    glyf: dict[str, Any] = {
+        ".notdef": _rect_ttglyph(50, 0, 450, 700),
+        "g_kho": _poly_ttglyph(
+            [(80, 0), (80, 480), (260, 520), (460, 420), (460, 0), (370, 0), (370, 360), (250, 420), (170, 390), (170, 0)]
+        ),
+        "g_nik": _poly_ttglyph(
+            [(180, 560), (280, 560), (320, 620), (280, 680), (180, 680), (140, 620)]
+        ),
+        "g_aa": _poly_ttglyph(
+            [(160, 480), (420, 480), (440, 0), (350, 0), (340, 390), (180, 390)]
+        ),
+        "g_tho": _poly_ttglyph(
+            [(100, 0), (100, 500), (420, 500), (420, 0), (340, 0), (340, 410), (180, 410), (180, 0)]
+        ),
+        # Below-baseline dot (Pali phinthu U+0E3A)
+        "g_phinthu": _poly_ttglyph([(200, -180), (280, -180), (280, -100), (200, -100)]),
+    }
+    if include_tofu:
+        glyf["g_tofu"] = _rect_ttglyph(50, 0, 450, 620)
+    if include_ood:
+        # Distinct rotated star-like zigzag far from all Thai prototypes
+        glyf["g_ood"] = _poly_ttglyph(
+            [(50, 200), (150, 450), (230, 120), (310, 480), (400, 80), (470, 300), (420, 340), (360, 180), (270, 420), (190, 180)]
+        )
+    fb.setupGlyf(glyf)
+    metrics = {g: (0 if g in ("g_nik", "g_phinthu") else 520, 0) for g in glyph_order}
+    fb.setupHorizontalMetrics(metrics)
+    fb.setupHorizontalHeader(ascent=800, descent=-200)
+    fb.setupNameTable({"familyName": "SynthType0", "styleName": "Regular"})
+    fb.setupOS2()
+    fb.setupPost()
+    buf = io.BytesIO()
+    fb.font.save(buf)
+    return buf.getvalue()
+
+
+def test_runtime_type0_unseen_bucket_c_and_raw_text_untouched(tmp_path: Path) -> None:
+    ttf_bytes = _build_synth_type0_ttf(include_tofu=True, include_ood=False)
+    true_map = {1: "\u0e04", 2: "\u0e4d", 3: "\u0e32", 4: "\u0e16", 5: "\u0e3a"}  # ค ํ า ถ ฺ
+    ref_fd = _make_type0_font(ttf_bytes, true_map, "/UNSEEN+BucketCFamily")
+    recs = extract_type0_glyphs(ref_fd)
+    feats = {
+        true_map[r["cid"]]: extract_calibrated_hybrid(r, slant_k=0.0, y_base=0.0, y_cap=0.50)
+        for r in recs
+        if r["cid"] in true_map
+    }
+    model = _build_proto_model(feats)
+
+    # Corrupted Bucket C ToUnicode: leaked syllable "คำ", U+FFFD, silent mismap "ำ"->"า", clean "ถ", "ฺ", tofu U+F71B
+    corrupt_map = {
+        1: "\u0e04\u0e33",  # leaked syllable -> ค
+        2: "\ufffd",  # U+FFFD -> ํ
+        3: "\u0e33",  # silent mismap -> า
+        4: "\u0e16",  # clean ถ
+        5: "\u0e3a",  # Pali phinthu ฺ (must remain untouched)
+        6: "\uf71b",  # Tofu box (must remain preserved, never guessed/stripped)
+    }
+    pdf_path = tmp_path / "unseen_type0_bucket_c.pdf"
+    _write_single_page_pdf(
+        pdf_path,
+        _make_type0_font(ttf_bytes, corrupt_map, "/UNSEEN+BucketCFamily"),
+        b"BT /F1 12 Tf 72 350 Td <000100020003000400050006> Tj ET",
+    )
+
+    diag_dir = tmp_path / "diag"
+    rule = make_type0_outline_model_recovery_rule(model=model, min_prob=0.50)
+    pages, summary = extract_pdf(pdf_path, diagnostics_dir=diag_dir, recovery_rules=[rule])
+
+    # raw_text remains unmodified stock pypdf output.
+    assert "\ufffd" in pages[0]["raw_text"]
+    assert "\uf71b" in pages[0]["raw_text"]
+    # decoded_text recovers ค ํ า, keeps clean ถ and Pali phinthu ฺ, preserves tofu U+F71B.
+    assert pages[0]["decoded_text"] == "\u0e04\u0e4d\u0e32\u0e16\u0e3a\uf71b"
+    assert "replacement_character" not in pages[0]["warnings"]
+    assert "unknown_private_use_characters" in pages[0]["warnings"]
+    assert summary["schema_version"] == 1
+    assert summary["recovery_provenance"]["rules_applied"] == {TYPE0_OUTLINE_MODEL_RULE_ID: 3}
+    assert summary["outline_diagnostics"]["tofu_box_count"] >= 1
+
+    fonts_json = json.loads((diag_dir / "fonts.json").read_text(encoding="utf-8"))
+    font_entry = next(iter(fonts_json.values()))
+    odiag = font_entry["outline_diagnostics"]
+    assert odiag["glyphs"]["cid:6"]["status"] == "tofu_box"
+    assert odiag["glyphs"]["cid:6"]["top3"] == []
+
+
+def test_runtime_type0_abstains_low_sim_ood_and_emits_top3(tmp_path: Path) -> None:
+    ttf_bytes = _build_synth_type0_ttf(include_tofu=False, include_ood=True)
+    true_map = {1: "\u0e04", 2: "\u0e4d", 3: "\u0e32", 4: "\u0e16", 5: "\u0e3a"}
+    ref_fd = _make_type0_font(ttf_bytes, true_map, "/UNSEEN+OODFamily")
+    recs = extract_type0_glyphs(ref_fd)
+    feats = {
+        true_map[r["cid"]]: extract_calibrated_hybrid(r, slant_k=0.0, y_base=0.0, y_cap=0.50)
+        for r in recs
+        if r["cid"] in true_map
+    }
+    model = _build_proto_model(feats)
+
+    # CID 6 is the OOD zigzag mapped to U+FFFD; must abstain and emit Top-3 diagnostics.
+    cmap_map = {1: "\u0e04", 2: "\u0e4d", 3: "\u0e32", 4: "\u0e16", 5: "\u0e3a", 6: "\ufffd"}
+    pdf_path = tmp_path / "unseen_type0_ood.pdf"
+    _write_single_page_pdf(
+        pdf_path,
+        _make_type0_font(ttf_bytes, cmap_map, "/UNSEEN+OODFamily"),
+        b"BT /F1 12 Tf 72 350 Td <00010006> Tj ET",
+    )
+
+    diag_dir = tmp_path / "diag"
+    rule = make_type0_outline_model_recovery_rule(model=model, tau_sim=0.95)
+    pages, summary = extract_pdf(pdf_path, diagnostics_dir=diag_dir, recovery_rules=[rule])
+
+    assert pages[0]["decoded_text"] == "\u0e04\ufffd"
+    assert "replacement_character" in pages[0]["warnings"]
+    assert summary["schema_version"] == 1
+    assert summary["recovery_provenance"]["recovered_runs"] == 0
+    assert summary["outline_diagnostics"]["abstained_count"] == 1
+
+    fonts_json = json.loads((diag_dir / "fonts.json").read_text(encoding="utf-8"))
+    font_entry = next(iter(fonts_json.values()))
+    g6 = font_entry["outline_diagnostics"]["glyphs"]["cid:6"]
+    assert g6["status"] == "abstained"
+    assert g6["reason"] == "ood_low_sim"
+    assert len(g6["top3"]) == 3
+
+
+def test_runtime_type1_macthai_cff_unseen_hungarian_recovery(tmp_path: Path) -> None:
+    fb = FontBuilder(1000, isTTF=False)
+    glyph_order = [".notdef", "g_ko", "g_kho", "g_kho_k", "g_ngo"]
+    fb.setupGlyphOrder(glyph_order)
+    fb.setupCharacterMap({})
+    charstrings = {
+        ".notdef": _poly_t2cs([(50, 0), (450, 0), (450, 700), (50, 700)], width=500),
+        "g_ko": _poly_t2cs(
+            [(80, 0), (140, 500), (420, 500), (460, 0), (380, 0), (350, 410), (190, 410), (160, 0)]
+        ),
+        "g_kho": _poly_t2cs(
+            [(100, 500), (420, 500), (420, 0), (80, 0), (80, 320), (180, 260), (180, 90), (330, 90), (330, 410), (100, 410)]
+        ),
+        "g_kho_k": _poly_t2cs(
+            [(80, 0), (80, 480), (260, 520), (460, 420), (460, 0), (370, 0), (370, 360), (250, 420), (170, 390), (170, 0)]
+        ),
+        "g_ngo": _poly_t2cs([(380, 500), (460, 500), (460, 0), (120, 180), (160, 260), (370, 140)]),
+    }
+    fb.setupCFF(
+        psName="UNSEEN+SynthMacThai",
+        fontInfo={"FullName": "SynthMacThai"},
+        charStringsDict=charstrings,
+        privateDict={},
+    )
+    fb.setupHorizontalMetrics({g: (520, 60) for g in glyph_order})
+    fb.setupHorizontalHeader(ascent=800, descent=-200)
+    fb.setupNameTable({"familyName": "SynthMacThai", "styleName": "Regular"})
+    fb.setupOS2()
+    fb.setupPost()
+
+    raw_otf = io.BytesIO()
+    fb.font.save(raw_otf)
+    from fontTools.ttLib import TTFont
+
+    tt = TTFont(io.BytesIO(raw_otf.getvalue()))
+    cff_bytes = tt.reader["CFF "]
+    tt.close()
+
+    ff3 = DecodedStreamObject()
+    ff3.set_data(cff_bytes)
+    ff3[NameObject("/Subtype")] = NameObject("/Type1C")
+
+    # MacRoman-symbol ToUnicode CMap NOT in legacy VERIFIED_MACTHAI_TO_UNICODE_SHA256
+    tu_map = {0xA1: "\u00a1", 0xA2: "\u00a2", 0xA3: "\u00a3", 0xA4: "\u00a4"}
+    tu = DecodedStreamObject()
+    tu.set_data(_cmap_1byte(tu_map))
+
+    diff_arr = ArrayObject(
+        [NumberObject(0xA1), NameObject("/g_ko"), NameObject("/g_kho"), NameObject("/g_kho_k"), NameObject("/g_ngo")]
+    )
+    font_dict = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/UNSEEN+SynthMacThai"),
+            NameObject("/Encoding"): DictionaryObject(
+                {
+                    NameObject("/Type"): NameObject("/Encoding"),
+                    NameObject("/BaseEncoding"): NameObject("/MacRomanEncoding"),
+                    NameObject("/Differences"): diff_arr,
+                }
+            ),
+            NameObject("/ToUnicode"): tu,
+            NameObject("/FontDescriptor"): DictionaryObject(
+                {
+                    NameObject("/Type"): NameObject("/FontDescriptor"),
+                    NameObject("/FontName"): NameObject("/UNSEEN+SynthMacThai"),
+                    NameObject("/FontFile3"): ff3,
+                }
+            ),
+        }
+    )
+
+    recs = extract_type1_cff_glyphs(font_dict)
+    true_by_byte = {0xA1: "\u0e01", 0xA2: "\u0e02", 0xA3: "\u0e04", 0xA4: "\u0e07"}  # ก ข ค ง
+    feats = {
+        true_by_byte[r["byte_val"]]: extract_calibrated_hybrid(r, slant_k=0.0, y_base=0.0, y_cap=0.50)
+        for r in recs
+        if r.get("byte_val") in true_by_byte
+    }
+    model = _build_proto_model(feats)
+
+    pdf_path = tmp_path / "unseen_macthai_cff.pdf"
+    _write_single_page_pdf(pdf_path, font_dict, b"BT /F1 12 Tf 72 350 Td <A1A2A3A4> Tj ET")
+
+    rule = make_type1_macthai_outline_recovery_rule(model=model)
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[rule])
+
+    # raw_text stays unmodified MacRoman symbols; decoded_text recovers exact Thai via Hungarian.
+    assert pages[0]["raw_text"] == "\u00a1\u00a2\u00a3\u00a4"
+    assert pages[0]["decoded_text"] == "\u0e01\u0e02\u0e04\u0e07"
+    assert summary["schema_version"] == 1
+    assert summary["recovery_provenance"]["rules_applied"] == {TYPE1_MACTHAI_OUTLINE_RULE_ID: 4}
+
+
+def test_sample_02_preserves_f71b_tofu_box_with_default_rules(tmp_path: Path) -> None:
+    sample = Path("samples/02_unknown_pua_f71b_mbu68_p925.pdf")
+    diag_dir = tmp_path / "diag_sample02"
+    pages, summary = extract_pdf(sample, diagnostics_dir=diag_dir)
+
+    assert "\uf71b" in pages[0]["raw_text"]
+    assert "\uf71b" in pages[0]["decoded_text"]
+    assert "unknown_private_use_characters" in pages[0]["warnings"]
+    assert summary["schema_version"] == 1
+    assert summary["recovery_provenance"]["recovered_runs"] == 0
+    assert summary["outline_diagnostics"]["tofu_box_count"] >= 1
+    # Verify default model loads cleanly and Stage 0 tofu check protected U+F71B.
+    assert load_default_model().tau_sim == 0.76
+
+
+def _build_synth_digit_type0_ttf(glyph_names: list[str]) -> bytes:
+    """Build a synthetic TrueType font with distinct geometric contours for digit glyphs."""
+    shapes: dict[str, list[tuple[int, int]]] = {
+        "g_0": [(120, 0), (380, 0), (420, 260), (380, 520), (120, 520), (80, 260)],
+        "g_1": [(100, 0), (100, 460), (260, 520), (420, 420), (420, 0), (330, 0), (330, 360), (190, 400), (190, 0)],
+        "g_2": [(80, 0), (440, 0), (440, 90), (190, 90), (420, 360), (360, 520), (120, 520), (120, 420), (310, 420)],
+        "g_3": [(90, 0), (430, 0), (430, 520), (90, 520), (90, 430), (330, 430), (330, 290), (180, 290), (180, 210), (330, 210), (330, 90), (90, 90)],
+        "g_4": [(340, 0), (430, 0), (430, 520), (340, 520), (340, 240), (170, 240), (170, 520), (80, 520), (80, 150), (340, 150)],
+    }
+    fb = FontBuilder(1000, isTTF=True)
+    order = [".notdef", *glyph_names]
+    fb.setupGlyphOrder(order)
+    fb.setupCharacterMap({})
+    glyf: dict[str, Any] = {".notdef": _rect_ttglyph(50, 0, 450, 700)}
+    for g in glyph_names:
+        glyf[g] = _poly_ttglyph(shapes[g])
+    fb.setupGlyf(glyf)
+    fb.setupHorizontalMetrics({g: (520, 60) for g in order})
+    fb.setupHorizontalHeader(ascent=800, descent=-200)
+    fb.setupNameTable({"familyName": "SynthDigits", "styleName": "Regular"})
+    fb.setupOS2()
+    fb.setupPost()
+    buf = io.BytesIO()
+    fb.font.save(buf)
+    return buf.getvalue()
+
+
+def test_thai_numeral_ascii_consensus_converts_true_font(tmp_path: Path) -> None:
+    ttf_bytes = _build_synth_digit_type0_ttf(["g_0", "g_1", "g_2", "g_3"])
+    cmap = {1: "0", 2: "1", 3: "2", 4: "3"}
+    font_dict = _make_type0_font(ttf_bytes, cmap, "/SYNTH+ThaiNumAscii")
+    recs = extract_type0_glyphs(font_dict)
+    true_thai = {1: "\u0e50", 2: "\u0e51", 3: "\u0e52", 4: "\u0e53"}
+    feats = {
+        true_thai[r["cid"]]: extract_calibrated_hybrid(r, slant_k=0.0, y_base=0.0, y_cap=0.52)
+        for r in recs
+        if r["cid"] in true_thai
+    }
+    model = _build_proto_model(feats)
+
+    pdf_path = tmp_path / "thai_num_ascii_true.pdf"
+    _write_single_page_pdf(pdf_path, font_dict, b"BT /F1 12 Tf 72 350 Td <0001000200030004> Tj ET")
+    rule = make_thai_numeral_ascii_recovery_rule(model=model)
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[rule])
+
+    assert pages[0]["raw_text"] == "0123"
+    assert pages[0]["decoded_text"] == "\u0e50\u0e51\u0e52\u0e53"
+    assert THAI_NUMERAL_ASCII_RULE_ID in pages[0]["warnings"]
+    assert summary["schema_version"] == 1
+    assert summary["recovery_provenance"]["rules_applied"] == {THAI_NUMERAL_ASCII_RULE_ID: 4}
+    assert summary["warning_counts"][THAI_NUMERAL_ASCII_RULE_ID] == 1
+
+
+def test_thai_numeral_ascii_skips_normal_ascii_digit_font(tmp_path: Path) -> None:
+    ttf_bytes = _build_synth_digit_type0_ttf(["g_0", "g_1", "g_2", "g_3"])
+    cmap = {1: "0", 2: "1", 3: "2", 4: "3"}
+    font_dict = _make_type0_font(ttf_bytes, cmap, "/SYNTH+NormalAsciiDigits")
+    recs = extract_type0_glyphs(font_dict)
+    feats = {
+        cmap[r["cid"]]: extract_calibrated_hybrid(r, slant_k=0.0, y_base=0.0, y_cap=0.52)
+        for r in recs
+        if r["cid"] in cmap
+    }
+    model = _build_proto_model(feats)
+
+    pdf_path = tmp_path / "thai_num_ascii_normal.pdf"
+    _write_single_page_pdf(pdf_path, font_dict, b"BT /F1 12 Tf 72 350 Td <0001000200030004> Tj ET")
+    rule = make_thai_numeral_ascii_recovery_rule(model=model)
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[rule])
+
+    assert pages[0]["raw_text"] == "0123"
+    assert pages[0]["decoded_text"] == "0123"
+    assert THAI_NUMERAL_ASCII_RULE_ID not in pages[0]["warnings"]
+    assert summary["recovery_provenance"]["recovered_runs"] == 0
+
+
+def test_thai_numeral_ascii_skips_sparse_single_digit_font(tmp_path: Path) -> None:
+    ttf_bytes = _build_synth_digit_type0_ttf(["g_0"])
+    cmap = {1: "0"}
+    font_dict = _make_type0_font(ttf_bytes, cmap, "/SYNTH+SparseStylizedZero")
+    recs = extract_type0_glyphs(font_dict)
+    feats = {
+        "\u0e50": extract_calibrated_hybrid(recs[0], slant_k=0.0, y_base=0.0, y_cap=0.52)
+    }
+    model = _build_proto_model(feats)
+
+    pdf_path = tmp_path / "thai_num_ascii_sparse.pdf"
+    _write_single_page_pdf(pdf_path, font_dict, b"BT /F1 12 Tf 72 350 Td <0001> Tj ET")
+    rule = make_thai_numeral_ascii_recovery_rule(model=model)
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[rule])
+
+    assert pages[0]["raw_text"] == "0"
+    assert pages[0]["decoded_text"] == "0"
+    assert THAI_NUMERAL_ASCII_RULE_ID not in pages[0]["warnings"]
+    assert summary["recovery_provenance"]["recovered_runs"] == 0

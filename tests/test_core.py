@@ -33,14 +33,20 @@ from thaipdftotext.normalize import find_intracluster_spaces, normalize_thai_tex
 from thaipdftotext.recovery import (
     LEAKED_GLYPH_NAME_RULE_ID,
     MACTHAI_SYMBOL_MAPPED_RULE_ID,
+    THAI_NUMERAL_ASCII_RULE_ID,
     TYPE0_NIKHAHIT_RULE_ID,
     TYPE0_OUTLINE_MAP_RULE_ID,
+    TYPE0_OUTLINE_MODEL_RULE_ID,
     TYPE1_FFFD_DIFFERENCES_RULE_ID,
+    TYPE1_MACTHAI_OUTLINE_RULE_ID,
     recover_leaked_glyph_names,
     recover_macthai_symbol_mapped,
+    recover_thai_numeral_ascii,
     recover_type0_nikhahit,
     recover_type0_outline_map,
+    recover_type0_outline_model,
     recover_type1_fffd_differences,
+    recover_type1_macthai_outline,
 )
 
 
@@ -1655,12 +1661,18 @@ def test_default_recovery_rules_order_contract() -> None:
         recover_macthai_symbol_mapped,
         recover_type0_nikhahit,
         recover_type0_outline_map,
+        recover_type1_macthai_outline,
+        recover_type0_outline_model,
+        recover_thai_numeral_ascii,
     )
     assert LEAKED_GLYPH_NAME_RULE_ID == "leaked_glyph_name_differences"
     assert TYPE1_FFFD_DIFFERENCES_RULE_ID == "type1_fffd_differences"
     assert MACTHAI_SYMBOL_MAPPED_RULE_ID == "macthai_symbol_mapped_tounicode"
     assert TYPE0_NIKHAHIT_RULE_ID == "type0_nikhahit_outline"
     assert TYPE0_OUTLINE_MAP_RULE_ID == "type0_outline_cmap_recovery"
+    assert TYPE1_MACTHAI_OUTLINE_RULE_ID == "type1_macthai_outline_verification"
+    assert THAI_NUMERAL_ASCII_RULE_ID == "thai_numeral_in_ascii_converted"
+    assert TYPE0_OUTLINE_MODEL_RULE_ID == "type0_outline_model_recovery"
 
 
 def test_type1_differences_rule_wins_over_macthai_when_both_match(tmp_path: Path) -> None:

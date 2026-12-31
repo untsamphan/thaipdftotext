@@ -23,14 +23,21 @@ from thaipdftotext.decode import count_codepoints, decode_glyphs, is_pua
 from thaipdftotext.normalize import find_intracluster_spaces
 from thaipdftotext.recovery import (
     DEFAULT_RECOVERY_RULES,
+    THAI_NUMERAL_ASCII_RULE_ID,
     VERIFIED_NON_THAI_GLYPH_NAMES,
     FontContext,
+    OutlineDiagnosticsSink,
     RawTextRun,
     RecoveryAction,
     RecoveryRule,
     make_macthai_symbol_recovery_rule,
+    make_thai_numeral_ascii_recovery_rule,
     make_type0_nikhahit_recovery_rule,
+    make_type0_outline_model_recovery_rule,
     make_type0_outline_recovery_rule,
+    make_type1_macthai_outline_recovery_rule,
+    reset_active_outline_diagnostics,
+    set_active_outline_diagnostics,
 )
 from thaipdftotext.ttf import _extract_type0_fontfile2_bytes, _resolve_dict
 
@@ -52,8 +59,11 @@ __all__ = [
     "extract_page",
     "extract_pdf",
     "make_macthai_symbol_recovery_rule",
+    "make_thai_numeral_ascii_recovery_rule",
     "make_type0_nikhahit_recovery_rule",
+    "make_type0_outline_model_recovery_rule",
     "make_type0_outline_recovery_rule",
+    "make_type1_macthai_outline_recovery_rule",
     "parse_cmap_source_ranges",
 ]
 
@@ -297,6 +307,36 @@ def _extract_with_recovered_runs(page: Any, overrides: dict[tuple[int, int], str
             _pypdf_text_extractor.get_text_operands = orig_get_text_operands
 
 
+def _merge_outline_diagnostics(inventory: dict[str, Any], sink: OutlineDiagnosticsSink) -> None:
+    """Attach abstained/tofu outline diagnostics to matching inventory entries in fonts.json."""
+    if not sink:
+        return
+    by_font: dict[tuple[str, str | None], dict[str, Any]] = {}
+    for entry in inventory.values():
+        by_font[(str(entry.get("base_font", "")), entry.get("to_unicode_sha256"))] = entry
+    for font_id, diag in sink.items():
+        target = by_font.get(font_id)
+        if target is None:
+            continue
+        existing = target.setdefault(
+            "outline_diagnostics",
+            {
+                "rule_id": diag["rule_id"],
+                "tofu_box_count": 0,
+                "abstained_count": 0,
+                "glyphs": {},
+            },
+        )
+        glyphs: dict[str, dict[str, Any]] = existing["glyphs"]
+        for code_key, g_diag in diag["glyphs"].items():
+            if code_key not in glyphs:
+                glyphs[code_key] = g_diag
+                if g_diag["status"] == "tofu_box":
+                    existing["tofu_box_count"] += 1
+                else:
+                    existing["abstained_count"] += 1
+
+
 def extract_page(
     page: Any,
     pdf_page: int,
@@ -443,7 +483,13 @@ def extract_page(
             if not standard_ascii:
                 used_fonts_needing_map_review.add(name or "unknown")
 
-    raw = page.extract_text(visitor_text=visitor, visitor_operand_before=before, visitor_operand_after=after) or ""
+    outline_diag_sink: OutlineDiagnosticsSink = {}
+    diag_token = set_active_outline_diagnostics(outline_diag_sink)
+    try:
+        raw = page.extract_text(visitor_text=visitor, visitor_operand_before=before, visitor_operand_after=after) or ""
+    finally:
+        reset_active_outline_diagnostics(diag_token)
+    _merge_outline_diagnostics(inventory, outline_diag_sink)
     decoded_source = _extract_with_recovered_runs(page, recovered_overrides) if recovered_runs > 0 else raw
     decoded = decode_glyphs(decoded_source)
     unknown_pua = count_codepoints("".join(char for char in decoded if is_pua(char)))
@@ -487,6 +533,8 @@ def extract_page(
     ]
     if upward_jumps:
         warnings.append("content_stream_upward_jump")
+    if THAI_NUMERAL_ASCII_RULE_ID in rules_applied:
+        warnings.append(THAI_NUMERAL_ASCII_RULE_ID)
 
     for key in font_keys:
         inventory[key]["pdf_pages"].append(pdf_page)
@@ -578,6 +626,22 @@ def extract_pdf(
             "pages_with_recovery": pages_with_recovery,
         },
     }
+
+    outline_tofu_total = 0
+    outline_abstained_total = 0
+    outline_diag_fonts = 0
+    for entry in inventory.values():
+        odiag = entry.get("outline_diagnostics")
+        if isinstance(odiag, dict):
+            outline_diag_fonts += 1
+            outline_tofu_total += int(odiag.get("tofu_box_count", 0))
+            outline_abstained_total += int(odiag.get("abstained_count", 0))
+    if outline_diag_fonts > 0:
+        summary["outline_diagnostics"] = {
+            "fonts_with_diagnostics": outline_diag_fonts,
+            "tofu_box_count": outline_tofu_total,
+            "abstained_count": outline_abstained_total,
+        }
 
     if diagnostics_dir is not None:
         diagnostics_dir.mkdir(parents=True, exist_ok=True)

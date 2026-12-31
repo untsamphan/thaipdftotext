@@ -11,6 +11,15 @@ TYPE1_FFFD_DIFFERENCES_RULE_ID = "type1_fffd_differences"
 MACTHAI_SYMBOL_MAPPED_RULE_ID = "macthai_symbol_mapped_tounicode"
 TYPE0_NIKHAHIT_RULE_ID = "type0_nikhahit_outline"
 TYPE0_OUTLINE_MAP_RULE_ID = "type0_outline_cmap_recovery"
+TYPE1_MACTHAI_OUTLINE_RULE_ID = "type1_macthai_outline_verification"
+TYPE0_OUTLINE_MODEL_RULE_ID = "type0_outline_model_recovery"
+THAI_NUMERAL_ASCII_RULE_ID = "thai_numeral_in_ascii_converted"
+
+DEFAULT_OUTLINE_MIN_SIM = 0.76
+DEFAULT_OUTLINE_MIN_PROB = 0.55
+DEFAULT_OUTLINE_MIN_MARGIN = 0.15
+DEFAULT_THAI_NUMERAL_MIN_DIGITS = 3
+DEFAULT_THAI_NUMERAL_MIN_CONSENSUS = 0.80
 
 _PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 _NIKHAHIT_FINGERPRINTS_PATH = _PACKAGE_ROOT / "nikhahit_fingerprints.json"

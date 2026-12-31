@@ -27,7 +27,7 @@
       }
     },
     "Book_Dhama in1hand_web.pdf": {
-      "decoded_text_sha256": "934f2fbd1eee0dc0795a249548b5a2141d9c87e0d8121613071c057f6e0651fd",
+      "decoded_text_sha256": "d465b8a459e328a5524ec9e38cde6ddc5196b70fee891e8bcd7f30c7f75e2905",
       "fffd_count": 0,
       "fonts": 45,
       "input_bytes": 13691131,
@@ -36,10 +36,11 @@
       "pages": 290,
       "raw_text_sha256": "1dacb44bfb66ff5ddb13dcbc361f22bc3240c24466d0e92fa0267173beb9d069",
       "recovery_provenance": {
-        "pages_with_recovery": 242,
-        "recovered_chars": 23753,
-        "recovered_runs": 19685,
+        "pages_with_recovery": 269,
+        "recovered_chars": 24396,
+        "recovered_runs": 19927,
         "rules_applied": {
+          "thai_numeral_in_ascii_converted": 643,
           "type0_outline_cmap_recovery": 246,
           "type1_fffd_differences": 20999
         }
@@ -50,11 +51,12 @@
         "blank_extracted_page": 17,
         "blank_page_with_xobject": 17,
         "content_stream_upward_jump": 253,
-        "intracluster_space_detected": 113
+        "intracluster_space_detected": 113,
+        "thai_numeral_in_ascii_converted": 239
       }
     },
     "Book_KaeFaoDoo_Web.pdf": {
-      "decoded_text_sha256": "26b62f9179281dcb7e31beeb4e7efe9246083843cb44d1558e12af0cd9a9f6a4",
+      "decoded_text_sha256": "82ca24dd21942a921a7d9bd1c0d0f8627c902a84a681a5680c1ca41ba8a460e2",
       "fffd_count": 0,
       "fonts": 21,
       "input_bytes": 9343372,
@@ -63,10 +65,11 @@
       "pages": 218,
       "raw_text_sha256": "5529871c1791a5ba00a62dc1e1e4182c0a621514037d766b52f3164461db351d",
       "recovery_provenance": {
-        "pages_with_recovery": 180,
-        "recovered_chars": 1910,
-        "recovered_runs": 820,
+        "pages_with_recovery": 192,
+        "recovered_chars": 2366,
+        "recovered_runs": 1003,
         "rules_applied": {
+          "thai_numeral_in_ascii_converted": 456,
           "type0_nikhahit_outline": 820
         }
       },
@@ -76,7 +79,8 @@
         "blank_extracted_page": 14,
         "blank_page_with_xobject": 14,
         "content_stream_upward_jump": 187,
-        "intracluster_space_detected": 20
+        "intracluster_space_detected": 20,
+        "thai_numeral_in_ascii_converted": 183
       }
     },
     "Book_Vimutidham.pdf": {
@@ -124,7 +128,7 @@
       }
     },
     "KarnRooTham.pdf": {
-      "decoded_text_sha256": "963f271d578674657f4a2503a032e56e3ed7ff56fed330500222ec9fd3eb8162",
+      "decoded_text_sha256": "b5b62c874de8d4172e2df692a911df944fb1fd237657bb839c4d0381ccb036fb",
       "fffd_count": 0,
       "fonts": 28,
       "input_bytes": 18596041,
@@ -133,10 +137,11 @@
       "pages": 194,
       "raw_text_sha256": "8c6757933bcd98f1eab94241327e56c65d8652cee91bc839401b0f98da5a0c14",
       "recovery_provenance": {
-        "pages_with_recovery": 175,
-        "recovered_chars": 3448,
-        "recovered_runs": 1036,
+        "pages_with_recovery": 180,
+        "recovered_chars": 3871,
+        "recovered_runs": 1209,
         "rules_applied": {
+          "thai_numeral_in_ascii_converted": 423,
           "type0_nikhahit_outline": 1036
         }
       },
@@ -146,7 +151,8 @@
         "blank_extracted_page": 3,
         "blank_page_with_xobject": 3,
         "content_stream_upward_jump": 178,
-        "intracluster_space_detected": 139
+        "intracluster_space_detected": 139,
+        "thai_numeral_in_ascii_converted": 173
       }
     },
     "LuangTaHotline.pdf": {
@@ -173,7 +179,7 @@
       }
     },
     "MindfulnessHandbook.pdf": {
-      "decoded_text_sha256": "b595a72d5a3dfbdd10fee421c7680ea2f097dac43c3f71330be66f3fb2d3269d",
+      "decoded_text_sha256": "d8f90cc70ff52eaf312934be01f983e641c885ec481b3dae900383bb30f48599",
       "fffd_count": 0,
       "fonts": 7,
       "input_bytes": 1129455,
@@ -183,16 +189,18 @@
       "raw_text_sha256": "d07918a5e3fda62a55a4407cec521fad20d2749d8d8a220fe218d09dbc9a3469",
       "recovery_provenance": {
         "pages_with_recovery": 56,
-        "recovered_chars": 34931,
-        "recovered_runs": 5323,
+        "recovered_chars": 35034,
+        "recovered_runs": 5379,
         "rules_applied": {
-          "macthai_symbol_mapped_tounicode": 32113
+          "macthai_symbol_mapped_tounicode": 32113,
+          "thai_numeral_in_ascii_converted": 103
         }
       },
       "symbol_mapped_char_count": 0,
       "unknown_pua_counts": {},
       "warning_counts": {
-        "content_stream_upward_jump": 5
+        "content_stream_upward_jump": 5,
+        "thai_numeral_in_ascii_converted": 56
       }
     },
     "Satipattan.pdf": {
@@ -245,7 +253,7 @@
       }
     },
     "book_Saitrong_Luangta_web.pdf": {
-      "decoded_text_sha256": "0bac0594f372008afad167ac613cdd893920ffc9e8ccd06f95ed9492955b889c",
+      "decoded_text_sha256": "d9af4cd2eeee7684b13c131230f93cd7c7bd234f01435ace05bd0a1c4313a9d3",
       "fffd_count": 0,
       "fonts": 54,
       "input_bytes": 19754816,
@@ -255,9 +263,10 @@
       "raw_text_sha256": "4f6efbae95874ed327e870420a25b89233ade3389aa7984a9f59cbeb432ba11f",
       "recovery_provenance": {
         "pages_with_recovery": 321,
-        "recovered_chars": 30466,
-        "recovered_runs": 22787,
+        "recovered_chars": 31289,
+        "recovered_runs": 23094,
         "rules_applied": {
+          "thai_numeral_in_ascii_converted": 823,
           "type0_outline_cmap_recovery": 26903
         }
       },
@@ -267,7 +276,8 @@
         "blank_extracted_page": 8,
         "blank_page_with_xobject": 8,
         "content_stream_upward_jump": 313,
-        "intracluster_space_detected": 9
+        "intracluster_space_detected": 9,
+        "thai_numeral_in_ascii_converted": 307
       }
     },
     "manualOfSelfAwareness.pdf": {
@@ -295,7 +305,7 @@
       }
     },
     "mindfulness-the-secret-to-introspection.pdf": {
-      "decoded_text_sha256": "23aa54d4b8e6ff51b48b4ac30b6f3dbbde0aa8f9ba7c93825ca50d30cebec7e3",
+      "decoded_text_sha256": "8e34f36c4cb18b87a09d333f35937fa08bf350cff8a06b75b99a1fe045b7a2ab",
       "fffd_count": 0,
       "fonts": 22,
       "input_bytes": 2670869,
@@ -304,10 +314,11 @@
       "pages": 170,
       "raw_text_sha256": "c1e758609427f8637f11cbb94ff641bc003f284fbf33ba9615bb303a99cddd66",
       "recovery_provenance": {
-        "pages_with_recovery": 144,
-        "recovered_chars": 3576,
-        "recovered_runs": 1088,
+        "pages_with_recovery": 153,
+        "recovered_chars": 3909,
+        "recovered_runs": 1421,
         "rules_applied": {
+          "thai_numeral_in_ascii_converted": 333,
           "type0_nikhahit_outline": 1088
         }
       },
@@ -317,7 +328,8 @@
         "blank_extracted_page": 11,
         "blank_page_with_xobject": 11,
         "content_stream_upward_jump": 151,
-        "intracluster_space_detected": 115
+        "intracluster_space_detected": 115,
+        "thai_numeral_in_ascii_converted": 136
       }
     }
   },

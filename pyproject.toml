@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "pypdf>=6.10,<7",
+    "fonttools>=4.50",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +28,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 thaipdftotext = ["nikhahit_fingerprints.json", "type0_outline_map.json"]
+"thaipdftotext.outline" = ["model_tier12_k3_int8.bin", "MODEL_CARD.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
