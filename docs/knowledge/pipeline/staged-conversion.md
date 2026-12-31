@@ -34,3 +34,8 @@ Passing `--diagnostics-dir` writes five deterministic files:
 | `pages.jsonl` | Per-page hashes, warnings, `recovery_provenance`, unknown PUA counts, `leaked_glyph_name_count`, `symbol_mapped_char_count`, intracluster space matches, and upward-jump suspects. |
 | `fonts.json` | Deduplicated font inventory (including Form XObject fonts) with raw `ToUnicode` CMaps and parsed `bfchar`/`bfrange` summaries (including `fffd_source_codes`). |
 | `summary.json` | Input PDF SHA-256, extractor version, page/font counts, aggregated warning totals, `recovery_provenance`, `leaked_glyph_name_count`, and `symbol_mapped_char_count`. |
+
+## Related Concepts
+
+- [Flexible Outline Verification](./outline-verification.md) - Planned Phase A/B `int8` outline verification pipeline, tofu-box gate, and font-consensus Thai-numeral conversion.
+- [Fonts and ToUnicode CMaps](../pitfalls/cmap-and-fonts.md) - Empirical pitfalls in embedded TTF/CFF outlines, `ToUnicode` CMaps, and recovery replay.

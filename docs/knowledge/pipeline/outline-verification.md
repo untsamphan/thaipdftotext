@@ -1,7 +1,7 @@
 ---
 type: Architecture Decision
 title: Flexible Outline Verification
-description: Zero-dependency hybrid vector/raster glyph recognition, per-font calibration, multi-script OOD gating, and 0-KB orthographic tie-breaking.
+description: Zero-ML-dependency hybrid vector/raster glyph recognition (fontTools + pure-Python int8), per-font calibration, multi-script OOD gating, and 0-KB orthographic tie-breaking.
 tags: [architecture, outline-verification, fonts, thai, pdf, ttf, cff]
 status: draft
 generated: { by: agent/gemini-neon, at: "2026-12-31T12:30:00Z" }
@@ -35,9 +35,9 @@ Hardcoded `glyf` SHA-256 maps (`nikhahit_fingerprints.json`, `type0_outline_map.
 
 ## 2. Unified Polyline IR (TTF + CFF)
 
-Flattening TrueType `glyf` quadratic contours (both simple glyphs and recursive composite `numberOfContours < 0` glyphs) and CFF `/FontFile3` Type 2 cubic charstrings into one format-agnostic polyline intermediate representation (IR) lets a single verification engine cover both `/Type0` `/CIDFontType2` subsets and `/Type1` CFF fonts (enabling replacement of the 38 hardcoded MacThai `/ToUnicode` SHA-256 hashes in `recovery/data.py`).[^src-ttf][^src-recovery-data]
+Flattening TrueType `glyf` quadratic contours (both simple glyphs and recursive composite `numberOfContours < 0` glyphs) and CFF `/FontFile3` Type 2 cubic charstrings via `fontTools` (paired with defensive wrappers for truncated PDF-subset `hmtx` tables, `(1,0)`/`(3,0)` TrueType CMaps, and post-draw CFF `T2CharString.width` reads) into one format-agnostic polyline intermediate representation (IR) lets a single verification engine cover `/Type0` `/CIDFontType2` subsets, `/TrueType`, and `/Type1` CFF fonts (generalizing beyond the 38 hardcoded MacThai `/ToUnicode` SHA-256 hashes in `recovery/data.py`).[^src-ttf][^src-recovery-data]
 
-Note that [ttf.py](../../../src/thaipdftotext/ttf.py) already accepts omitted `/CIDToGIDMap` as `/Identity` per PDF 1.7 §9.7.4.2; only stream-based `/CIDToGIDMap` tables and composite/CFF contour decoding remain to be added for full runtime coverage.[^src-ttf]
+Note that [ttf.py](../../../src/thaipdftotext/ttf.py) already accepts omitted `/CIDToGIDMap` as `/Identity` per PDF 1.7 §9.7.4.2; stream-based `/CIDToGIDMap` table decoding will be added alongside the `thaipdftotext.outline` module.[^src-ttf]
 
 ## 3. Verified Zero-Shot Benchmark Summary
 
@@ -78,18 +78,18 @@ Key Step 1 takeaways:
 - **`K=3` is optimal**: `K=5` Thai prototypes add `95.3 KB` (`508.6 → 603.9 KB`) for `<= +0.10 pp` gain.
 - **`T5` (32 intra-font above-mark variants)** hits `100.0%` on both `Tier1_OFL_142f` and `Tier1+2_All_203f` (vs `84.38%` on `Baseline_macOS_27f`), and `T6_ThaiNum (30/30)` + `UPCMNumeric (10/10)` reach `100.0%` exact Thai-digit `๐–๙` recognition on all three models.
 
-## 4. Target 5-Stage Zero-Dependency Architecture
+## 4. Target 5-Stage Zero-ML-Dependency Architecture
 
 To preserve `raw_text` and obey the non-guessing invariant in `AGENTS.md`, deploy flexible outline verification in five stages:[^pipeline-staged]
 
 1. **Stage 0 — Deterministic Fast-Paths & Tofu Gate**: Keep exact `/Encoding` `/Differences`, existing SHA-256 fast-path caches, and a deterministic `is_tofu_box` filter (`nc == 1`, `solidity >= 0.96`, `h/base_h >= 0.75`, `w/base_h >= 0.25`) that catches `4/4 (100%)` `U+F71B` rectangles and `19/19 (100%)` `.notdef` boxes with `0/2,813 (0.00%)` false positives, preserving them as unrecoverable.[^pitfalls-pua]
-2. **Stage 1 — Per-Font Unsupervised Geometric Calibration**: Estimate italic slant and vertical cap-height (`base_h`) directly from each PDF font's own outlines (identifying combining marks via `is_geom_combining` alongside `adv == 0 or adv > 32767`). This resolves `0.35–0.41` vs `0.47–0.58` UPM scale skew (`JasmineUPC`: `58.3% → 91.7%`) and italic shear (`CordiaNew-Italic`: `70% → 90–100%`).
-3. **Stage 2 — Unified Multi-Script `int8` Hybrid Classifier (`~473 KB`, `~3.3 ms/glyph`)**: Combine analytical Vector-HOG + `16×16` blurred even-odd scanline raster into an `int8`-quantized `K=3` RBF + MLP ensemble trained offline on **100+ open Thai fonts** (TLWG + Google Fonts) + **all `GSUB` positional alternates** + **ASCII/punctuation** (with Latin reference fonts), gated by `max_sim >= 0.76`.
+2. **Stage 1 — Per-Font Unsupervised Geometric Calibration**: Estimate italic slant and vertical cap-height (`base_h`) directly from each PDF font's own outlines (identifying combining marks via `is_geom_combining` alongside `adv == 0 or adv > 32767`, reading CFF `T2CharString.width` post-draw). This resolves `0.35–0.41` vs `0.47–0.58` UPM scale skew (`JasmineUPC`: `58.3% → 91.7%`) and italic shear (`CordiaNew-Italic`: `70% → 90–100%`).
+3. **Stage 2 — Unified Multi-Script `int8` Hybrid Classifier (`508.6 KB`, `2.7 ms/glyph`)**: Combine analytical Vector-HOG + `16×16` blurred even-odd scanline raster into an `int8`-quantized `K=3` RBF + `256`-hidden MLP ensemble trained offline on `Tier 1 + Tier 2` (`203` training faces, `37,109` glyphs with swap-safe `GSUB` positional alternates + ASCII/punctuation, `SIPA` deduplicated vs. `Sarabun` at `cos > 0.995`), gated by `max_sim >= 0.76`.
    - **Critical OOD guardrail**: Never apply an unconditional `nonthai_top5` cutoff — symmetric evaluation proved it silently drops `4.5–6.3 pp` of valid Thai glyphs (`T1` `91.3% → 86.8%`, `T3` `93.8% → 87.5%`). Any run-level script gate for visual twins (`'0'`/`'๐'`, `'.'`/`'ฺ'`, `'n'`/`'ท'`) must be strictly conditioned on verified surrounding Latin/digit runs.
 4. **Stage 3 — Within-Font Adaptation & Global Assignment**:
-   - **Intra-font matching (`cos >= 0.96`)** against clean peer glyphs in the same font for positional variants.
+   - **Intra-font matching (`cos >= 0.97`)** against clean peer glyphs in the same font for positional variants.
    - **Nearest-`K=3`-prototype MLLR mean-shift + single base-consonant uniqueness prior** (applied once, excluding `ญ`/`ฐ` alternates and combining marks) for `/Type0` subsets.
-   - **Geometric-partitioned Hungarian assignment** for whole-font `/Type1` CFF verification (`96.5%` Top-1, `98.5%` median font Top-1, `100.0%` median Top-3).
+   - **Geometric-partitioned Hungarian assignment** for whole-font `/Type1` CFF verification (`98.09%` Top-1, `97.93%` median font Top-1, `100.0%` median Top-3 on `Tier 1 + Tier 2`).
 5. **Stage 4 — 0-KB Deterministic Thai Orthographic Tie-Breaking + Abstention**: Strip intracluster `TJ` spaces before applying hard Thai invariants (`ๅ` only after `ฤ`/`ฦ`, decomposed `ํ+[tone?]+า` → `[tone?]+ำ`, combining-mark cluster legality) strictly to break low-margin Top-3 outline ties. Drop any character trigram LM (unnecessary `250 KB` overhead that destroys Pali *phinthu* `ฺ`). Any glyph below strict `(p1, margin)` thresholds stays visibly preserved with Top-3 diagnostic candidates.
 
 ## 5. Training Font Bank & Provenance Hygiene

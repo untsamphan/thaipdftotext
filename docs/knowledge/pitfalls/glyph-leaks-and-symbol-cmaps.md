@@ -46,7 +46,7 @@ Observed across the 13-PDF `watsomphanas.com/books/` corpus while preserving `ra
     - `/mu` emits Greek `U+03BC` instead of `U+00B5`; alias it to MacRoman `0xB5` (`ต`).
     - Extended/positional MacThai slots `0x82` (`U+2026` `…`), `0x83..0x9F`, `0xDD` (`U+2013` `–`), and `0xFE` (`U+0E3A` `ฺ`) carry shifted tone marks, vowels, descless `ญ`/`ฐ`, *phinthu*, and typographic punctuation (confirmed by `fontTools` CFF `/FontFile3` outline inspection in Ticket `04`, including `0x82` on `Satipattan.pdf` p.72 as 3 baseline dots, `0x8D`/`0x8E` as `“`/`”`, and `0xDD` as en-dash `–`).
     - `/Omega` in these CMaps emits Greek capital Omega `U+03A9` (which encodes cleanly via `mac_roman` to `0xBD` → `ฝ`), **not** Ohm sign `U+2126`.
-  - Non-MacThai fonts in the same books (`/Type3` `/circle` bullets emitting `U+25CB` `○` and `/WinAnsiEncoding` `UPCMNumeric`) must be left untouched; Ticket `05` scopes recovery strictly to the 38 verified `/Type1` `ToUnicode` CMap SHA-256 hashes.
+  - Non-MacThai fonts in the same books (`/Type3` `/circle` bullets emitting `U+25CB` `○` and `/WinAnsiEncoding` `UPCMNumeric`) must be left untouched; Ticket `05` scopes recovery strictly to the 38 verified `/Type1` `ToUnicode` CMap SHA-256 hashes. See [Flexible Outline Verification](../pipeline/outline-verification.md) for the planned Phase B generalization of `/Type1` MacThai verification via geometric-partitioned Hungarian assignment (`98.09%` Top-1) and font-consensus visual `๐–๙` digit conversion (`UPCMNumeric`, etc.) while keeping `raw_text` unmodified.
 
 [^extract-py]: `src/thaipdftotext/extract.py`
 [^watsom-spec]: `.scratch/watsom-encoding-diagnostics/spec.md`
