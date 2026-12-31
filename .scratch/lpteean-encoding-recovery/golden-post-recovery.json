@@ -65,6 +65,7 @@
       "symbol_mapped_char_count": 0,
       "unknown_pua_counts": {},
       "warning_counts": {
+        "ocr_garbage_suspected": 3,
         "used_font_without_to_unicode": 3
       }
     },
@@ -312,6 +313,7 @@
         "blank_extracted_page": 12,
         "blank_page_with_xobject": 12,
         "content_stream_upward_jump": 4,
+        "ocr_garbage_suspected": 28,
         "used_font_without_to_unicode": 26
       }
     },
@@ -336,6 +338,7 @@
         "blank_extracted_page": 2,
         "blank_page_with_xobject": 2,
         "content_stream_upward_jump": 10,
+        "ocr_garbage_suspected": 28,
         "used_font_without_to_unicode": 19
       }
     }

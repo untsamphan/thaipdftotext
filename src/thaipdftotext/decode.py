@@ -90,6 +90,12 @@ def is_c1_control(char: str) -> bool:
     return 0x0080 <= code <= 0x009F
 
 
+def is_reserved_thai_codepoint(char: str) -> bool:
+    """Return True if char is in an unassigned/reserved Thai Unicode range."""
+    code = ord(char)
+    return 0x0E3B <= code <= 0x0E3E or 0x0E5C <= code <= 0x0E7F
+
+
 def count_codepoints(text: str) -> dict[str, int]:
     """Return sorted Unicode code point counts (U+XXXX -> count)."""
     return {f"U+{ord(char):04X}": count for char, count in sorted(Counter(text).items())}

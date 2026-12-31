@@ -9,7 +9,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from thaipdftotext.cmap import _parse_single_byte_tounicode, _parse_tounicode_maps
-from thaipdftotext.decode import PUA_TO_THAI, decode_glyphs, is_pua
+from thaipdftotext.decode import (
+    PUA_TO_THAI,
+    decode_glyphs,
+    is_c1_control,
+    is_pua,
+    is_reserved_thai_codepoint,
+)
 from thaipdftotext.outline.extract import extract_font_glyphs, extract_type0_glyphs, extract_type1_cff_glyphs_and_empty
 from thaipdftotext.outline.features import (
     estimate_font_slant,
@@ -45,6 +51,7 @@ from thaipdftotext.recovery.data import (
     MACTHAI_SYMBOL_MAPPED_RULE_ID,
     NIKHAHIT_GEOMETRIC_CRITERIA,
     THAI_NUMERAL_ASCII_RULE_ID,
+    TRUETYPE_POST_UNI_RULE_ID,
     TYPE0_NIKHAHIT_RULE_ID,
     TYPE0_OUTLINE_MAP_RULE_ID,
     TYPE0_OUTLINE_MODEL_RULE_ID,
@@ -585,20 +592,48 @@ def _tokenize_type0_run(
     return tokens
 
 
+def _has_reserved_thai_char(text: str) -> bool:
+    return any(is_reserved_thai_codepoint(ch) for ch in text)
+
+
 def _is_suspect_type0_cmap(
     two_byte_map: dict[int, str],
     single_map: dict[int, str],
     raw_bytes: bytes,
 ) -> bool:
-    """Return True if a /Type0 font shows U+FFFD, unmapped PUA, leaked syllables, or unmapped codes."""
+    """Return True if a /Type0 font shows U+FFFD, unmapped PUA, reserved Thai, leaked syllables, suspicious U+0E33 without U+0E4D, or unmapped codes."""
+    has_sara_am = False
+    has_nikhahit = False
     for val in two_byte_map.values():
         if val == "\ufffd":
             return True
+        if val == "\u0e33":
+            has_sara_am = True
+        elif val == "\u0e4d":
+            has_nikhahit = True
         if _has_unmapped_pua_char(val):
+            return True
+        if _has_reserved_thai_char(val):
             return True
         if len(val) > 1 and any(_is_thai_unicode_char(ch) for ch in val):
             return True
-    return any(code is not None and val is None for code, val in _tokenize_type0_run(raw_bytes, two_byte_map, single_map))
+    if has_sara_am and not has_nikhahit:
+        return True
+    tokens = _tokenize_type0_run(raw_bytes, two_byte_map, single_map)
+    for idx, (code, val) in enumerate(tokens):
+        if code is not None and val is None:
+            return True
+        if val == " " and idx + 1 < len(tokens):
+            nxt = tokens[idx + 1][1]
+            if nxt == "\u0e32" or (
+                nxt is not None
+                and len(nxt) == 1
+                and 0x0E48 <= ord(nxt) <= 0x0E4B
+                and idx + 2 < len(tokens)
+                and tokens[idx + 2][1] == "\u0e32"
+            ):
+                return True
+    return False
 
 
 def _is_macthai_candidate_cmap(one_byte_map: dict[int, str]) -> bool:
@@ -1038,6 +1073,7 @@ def make_type0_outline_model_recovery_rule(
 
         # Pre-tokenize run into (code, declared_val) pairs so Stage 4 has left/right context.
         tokens = _tokenize_type0_run(raw_bytes, two_byte_map, single_map)
+        cmap_has_reserved_thai = any(_has_reserved_thai_char(v) for v in two_byte_map.values())
 
         parts: list[str] = []
         recovered_count = 0
@@ -1087,13 +1123,31 @@ def make_type0_outline_model_recovery_rule(
             # Bucket C single-glyph sara-am mismaps) so clean glyphs in stylized/loopless
             # fonts are never corrupted.
             if not force_verify:
+                is_space_before_sara_am = False
+                if val == " " and pos + 1 < len(tokens):
+                    nxt = tokens[pos + 1][1]
+                    if nxt == "\u0e32" or (
+                        nxt is not None
+                        and len(nxt) == 1
+                        and 0x0E48 <= ord(nxt) <= 0x0E4B
+                        and pos + 2 < len(tokens)
+                        and tokens[pos + 2][1] == "\u0e32"
+                    ):
+                        is_space_before_sara_am = True
                 is_suspect_token = (
                     val is None
                     or val == "\ufffd"
                     or _has_unmapped_pua_char(val)
+                    or _has_reserved_thai_char(val)
+                    or is_space_before_sara_am
                     or any(0x2300 <= ord(ch) <= 0x23FF for ch in val)
                     or (len(val) > 1 and any(_is_thai_unicode_char(ch) for ch in val))
                     or (val == "\u0e33" and pred_char in ("\u0e32", "\u0e4d"))
+                    or (
+                        cmap_has_reserved_thai
+                        and len(val) == 1
+                        and 0x0E30 <= ord(val) <= 0x0E4E
+                    )
                 )
                 if not is_suspect_token:
                     parts.append(fallback)
@@ -1116,22 +1170,43 @@ def make_type0_outline_model_recovery_rule(
 
             # Stage 4: deterministic 0-KB Thai orthographic tie-breaking on low-margin Top-3 ties.
             chosen = pred_char
+            gate_top3 = top3
             margin = float(top3[0][1] - top3[1][1]) if len(top3) > 1 else float(top3[0][1])
-            if margin < ortho_margin_gate and len(top3) > 1:
-                left_ctx = "".join(parts)[-4:]
-                right_ctx = "".join(
-                    (tok_val if tok_val is not None else "") for _, tok_val in tokens[pos + 1 : pos + 5]
+            left_ctx = "".join(parts)[-4:]
+            right_ctx = "".join(
+                (tok_val if tok_val is not None else "") for _, tok_val in tokens[pos + 1 : pos + 5]
+            )
+            if margin < ortho_margin_gate and len(top3) > 1 and (left_ctx or right_ctx):
+                chosen_ortho = choose_orthographic_candidate(
+                    top3,
+                    [(left_ctx, right_ctx)],
+                    margin_gate=ortho_margin_gate,
+                    top_k=3,
+                    weight=0.75,
                 )
-                if left_ctx or right_ctx:
-                    chosen_ortho = choose_orthographic_candidate(
-                        top3,
-                        [(left_ctx, right_ctx)],
-                        margin_gate=ortho_margin_gate,
-                        top_k=3,
-                        weight=0.75,
-                    )
-                    if chosen_ortho != dec_val and (chosen_ortho != pred_char or max_sim >= tau_sim):
-                        chosen = chosen_ortho
+                if chosen_ortho != dec_val and (chosen_ortho != pred_char or max_sim >= tau_sim):
+                    chosen = chosen_ortho
+
+            # Script-context disambiguation: when surrounded strictly by Thai chars (no ASCII letters)
+            # and Top-3 includes non-Thai lookalikes (e.g. loopless Prompt บ vs U/u), renormalize over
+            # Thai candidates so Latin lookalikes do not dilute probability/margin.
+            ctx_combined = left_ctx + right_ctx
+            if (
+                max_sim >= tau_sim
+                and len(top3) > 1
+                and any(_is_thai_unicode_char(ch) for ch in ctx_combined)
+                and not any(ch.isascii() and ch.isalpha() for ch in ctx_combined)
+            ):
+                thai_cands = [(c, p) for c, p in top3 if _is_thai_unicode_char(c)]
+                non_thai_present = len(thai_cands) < len(top3)
+                if thai_cands and non_thai_present:
+                    total_p = sum(p for _, p in thai_cands)
+                    if total_p > 0.0:
+                        renorm = [(c, p / total_p) for c, p in thai_cands]
+                        if len(renorm) == 1:
+                            renorm.append(("", 0.0))
+                        gate_top3 = renorm
+                        chosen = renorm[0][0]
 
             # Re-verify after Stage 4 if it selected the existing value.
             if dec_val is not None and len(dec_val) == 1 and chosen == dec_val:
@@ -1140,7 +1215,7 @@ def make_type0_outline_model_recovery_rule(
 
             accepted, reason, prob, eff_margin = _passes_outline_gate(
                 max_sim,
-                top3,
+                gate_top3,
                 tau_sim=tau_sim,
                 min_prob=min_prob,
                 min_margin=min_margin,
@@ -1494,6 +1569,85 @@ def make_type0_wingdings_recovery_rule(
     return recover
 
 
+def make_truetype_post_uni_recovery_rule() -> RecoveryRule:
+    """Recover unmapped PUA / C1 control bytes in /TrueType fonts via embedded cmap uniXXXX(.altN) names."""
+    cache: dict[tuple[str, str | None], dict[int, str]] = {}
+
+    def _font_mac_uni_map(font: FontContext) -> dict[int, str]:
+        cache_key = (font.base_font, font.to_unicode_sha256)
+        if cache_key in cache:
+            return cache[cache_key]
+        mapping: dict[int, str] = {}
+        try:
+            import io
+
+            from fontTools.ttLib import TTFont
+
+            fdesc = font.font_dict.get("/FontDescriptor")
+            fdesc_obj = fdesc.get_object() if fdesc is not None and hasattr(fdesc, "get_object") else fdesc
+            ff2 = fdesc_obj.get("/FontFile2") if isinstance(fdesc_obj, dict) else None
+            ff2_obj = ff2.get_object() if ff2 is not None and hasattr(ff2, "get_object") else ff2
+            if ff2_obj is not None:
+                tt = TTFont(io.BytesIO(ff2_obj.get_data()))
+                for table in tt["cmap"].tables:
+                    if table.platformID == 1 and table.platEncID == 0:
+                        for byte_val, gname in table.cmap.items():
+                            if isinstance(gname, str):
+                                resolved = _resolve_uni_glyph_name(gname)
+                                if resolved is not None:
+                                    mapping[int(byte_val)] = resolved
+                tt.close()
+        except Exception:  # noqa: BLE001
+            mapping = {}
+        cache[cache_key] = mapping
+        return mapping
+
+    def recover(run: RawTextRun) -> RecoveryAction | None:
+        font = run.font
+        if font is None or font.subtype != "/TrueType" or font.to_unicode_cmap is None:
+            return None
+        tu_map = _parse_single_byte_tounicode(font.to_unicode_cmap, font.to_unicode_sha256)
+        if not tu_map:
+            return None
+        needs_fix = False
+        for byte_val in run.raw_bytes:
+            val = tu_map.get(byte_val)
+            cand = val if val is not None else chr(byte_val)
+            if len(cand) == 1 and ((is_pua(cand) and cand not in PUA_TO_THAI) or is_c1_control(cand)):
+                needs_fix = True
+                break
+        if not needs_fix:
+            return None
+        uni_map = _font_mac_uni_map(font)
+        if not uni_map:
+            return None
+        parts: list[str] = []
+        recovered_count = 0
+        for byte_val in run.raw_bytes:
+            val = tu_map.get(byte_val)
+            cand = val if val is not None else chr(byte_val)
+            if (
+                len(cand) == 1
+                and ((is_pua(cand) and cand not in PUA_TO_THAI) or is_c1_control(cand))
+                and byte_val in uni_map
+            ):
+                parts.append(uni_map[byte_val])
+                recovered_count += 1
+            else:
+                parts.append(cand)
+        if recovered_count == 0:
+            return None
+        return RecoveryAction(
+            rule_id=TRUETYPE_POST_UNI_RULE_ID,
+            recovered_text="".join(parts),
+            count=recovered_count,
+            font_base_font=font.base_font,
+        )
+
+    return recover
+
+
+recover_truetype_post_uni: RecoveryRule = make_truetype_post_uni_recovery_rule()
 recover_type0_wingdings: RecoveryRule = make_type0_wingdings_recovery_rule()
 
 DEFAULT_RECOVERY_RULES: tuple[RecoveryRule, ...] = (
@@ -1506,5 +1660,6 @@ DEFAULT_RECOVERY_RULES: tuple[RecoveryRule, ...] = (
     recover_type0_outline_model,
     recover_thai_numeral_ascii,
     recover_zapfdingbats_unassigned,
+    recover_truetype_post_uni,
     recover_type0_wingdings,
 )

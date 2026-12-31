@@ -19,7 +19,13 @@ from pypdf import PdfReader
 from pypdf.generic import IndirectObject, NameObject
 
 from thaipdftotext.cmap import _parse_tounicode_maps, parse_cmap_source_ranges
-from thaipdftotext.decode import count_codepoints, decode_glyphs, is_c1_control, is_pua
+from thaipdftotext.decode import (
+    count_codepoints,
+    decode_glyphs,
+    is_c1_control,
+    is_pua,
+    is_reserved_thai_codepoint,
+)
 from thaipdftotext.normalize import find_intracluster_spaces
 from thaipdftotext.recovery import (
     DEFAULT_RECOVERY_RULES,
@@ -74,6 +80,8 @@ STANDARD_TYPOGRAPHIC_PUNCTUATION = frozenset("\u2018\u2019\u201c\u201d\u2013\u20
 SYMBOL_MAPPED_MIN_CHARS = 20
 SYMBOL_MAPPED_MAX_THAI_RATIO = 0.05
 SYMBOL_MAPPED_MIN_RATIO = 0.30
+OCR_GARBAGE_MIN_CHARS = 10
+OCR_GARBAGE_MIN_PUNCT_RATIO = 0.35
 UPWARD_JUMP_FONT_SIZE_FACTOR = 1.5
 
 
@@ -95,19 +103,24 @@ def _encoding_anomaly_counts(decoded: str) -> dict[str, int]:
     non_ws_count = 0
     thai_count = 0
     symbol_mapped_char_count = 0
+    punct_sym_count = 0
     for char in decoded:
         if char.isspace():
             continue
         non_ws_count += 1
         if _is_thai_char(char):
             thai_count += 1
-        elif _is_symbol_mapped_char(char):
-            symbol_mapped_char_count += 1
+        else:
+            if not char.isalnum():
+                punct_sym_count += 1
+            if _is_symbol_mapped_char(char):
+                symbol_mapped_char_count += 1
     return {
         "leaked_glyph_name_count": leaked_glyph_name_count,
         "non_ws_count": non_ws_count,
         "thai_count": thai_count,
         "symbol_mapped_char_count": symbol_mapped_char_count,
+        "punct_sym_count": punct_sym_count,
     }
 
 
@@ -497,6 +510,7 @@ def extract_page(
     decoded = decode_glyphs(decoded_source)
     unknown_pua = count_codepoints("".join(char for char in decoded if is_pua(char)))
     c1_controls = count_codepoints("".join(char for char in decoded if is_c1_control(char)))
+    reserved_thai = count_codepoints("".join(char for char in decoded if is_reserved_thai_codepoint(char)))
     replacement_character_count = decoded.count("\ufffd")
     outline_abstained_glyphs: list[dict[str, str]] = []
     for (font_base_font, _sha), diag in outline_diag_sink.items():
@@ -517,12 +531,15 @@ def extract_page(
     non_ws_count = anomaly["non_ws_count"]
     thai_count = anomaly["thai_count"]
     symbol_mapped_char_count = anomaly["symbol_mapped_char_count"]
+    punct_sym_count = anomaly["punct_sym_count"]
 
     warnings: list[str] = []
     if unknown_pua:
         warnings.append("unknown_private_use_characters")
     if c1_controls:
         warnings.append("c1_control_character")
+    if reserved_thai:
+        warnings.append("reserved_thai_codepoint")
     if replacement_character_count:
         warnings.append("replacement_character")
     if outline_abstained_glyphs:
@@ -545,6 +562,12 @@ def extract_page(
         and (symbol_mapped_char_count / non_ws_count) >= SYMBOL_MAPPED_MIN_RATIO
     ):
         warnings.append("symbol_mapped_text_suspected")
+    if (
+        non_ws_count >= OCR_GARBAGE_MIN_CHARS
+        and thai_count == 0
+        and (punct_sym_count / non_ws_count) >= OCR_GARBAGE_MIN_PUNCT_RATIO
+    ):
+        warnings.append("ocr_garbage_suspected")
 
     positions = [run for run in runs if run["raw_text"].strip()]
     upward_jumps = [
@@ -570,6 +593,7 @@ def extract_page(
         "font_keys": font_keys,
         "unknown_pua_counts": unknown_pua,
         "c1_control_counts": c1_controls,
+        "reserved_thai_counts": reserved_thai,
         "replacement_character_count": replacement_character_count,
         "outline_abstained_glyphs": outline_abstained_glyphs,
         "intracluster_spaces": spacing_issues,
@@ -604,6 +628,7 @@ def extract_pdf(
     warning_counts: Counter[str] = Counter()
     unknown_pua_totals: Counter[str] = Counter()
     c1_control_totals: Counter[str] = Counter()
+    reserved_thai_totals: Counter[str] = Counter()
     leaked_glyph_name_total = 0
     symbol_mapped_char_total = 0
     recovery_rules_total: Counter[str] = Counter()
@@ -623,6 +648,7 @@ def extract_pdf(
         warning_counts.update(data["warnings"])
         unknown_pua_totals.update(data["unknown_pua_counts"])
         c1_control_totals.update(data["c1_control_counts"])
+        reserved_thai_totals.update(data["reserved_thai_counts"])
         leaked_glyph_name_total += data["leaked_glyph_name_count"]
         symbol_mapped_char_total += data["symbol_mapped_char_count"]
         prov = data["recovery_provenance"]
@@ -645,6 +671,7 @@ def extract_pdf(
         "warning_counts": dict(sorted(warning_counts.items())),
         "unknown_pua_counts": dict(sorted(unknown_pua_totals.items())),
         "c1_control_counts": dict(sorted(c1_control_totals.items())),
+        "reserved_thai_counts": dict(sorted(reserved_thai_totals.items())),
         "leaked_glyph_name_count": leaked_glyph_name_total,
         "symbol_mapped_char_count": symbol_mapped_char_total,
         "recovery_provenance": {

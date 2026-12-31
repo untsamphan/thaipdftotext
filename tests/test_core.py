@@ -1656,8 +1656,10 @@ def test_recovery_rule_first_match_wins_and_records_only_winner(tmp_path: Path) 
 
 def test_default_recovery_rules_order_contract() -> None:
     from thaipdftotext.recovery import (
+        TRUETYPE_POST_UNI_RULE_ID,
         TYPE0_WINGDINGS_GLYF_RULE_ID,
         ZAPFDINGBATS_UNASSIGNED_RULE_ID,
+        recover_truetype_post_uni,
         recover_type0_wingdings,
         recover_zapfdingbats_unassigned,
     )
@@ -1672,8 +1674,10 @@ def test_default_recovery_rules_order_contract() -> None:
         recover_type0_outline_model,
         recover_thai_numeral_ascii,
         recover_zapfdingbats_unassigned,
+        recover_truetype_post_uni,
         recover_type0_wingdings,
     )
+    assert TRUETYPE_POST_UNI_RULE_ID == "truetype_post_uni_glyph_name"
     assert ZAPFDINGBATS_UNASSIGNED_RULE_ID == "zapfdingbats_unassigned_c1_dropped"
     assert TYPE0_WINGDINGS_GLYF_RULE_ID == "type0_wingdings_glyf_fingerprint"
     assert LEAKED_GLYPH_NAME_RULE_ID == "leaked_glyph_name_differences"
@@ -1837,3 +1841,92 @@ def test_extract_type0_fontfile2_cidtogidmap_default_and_guards() -> None:
         _extract_type0_fontfile2_bytes(_build_type0_dict(include_cid_to_gid=True, cid_to_gid_map=map_stream)) is None
     )
     assert _extract_type0_fontfile2_bytes(_build_type0_dict(subtype="/CIDFontType0", include_cid_to_gid=False)) is None
+
+
+def test_is_reserved_thai_codepoint() -> None:
+    from thaipdftotext.decode import is_reserved_thai_codepoint
+
+    for cp in (0x0E3B, 0x0E3C, 0x0E3D, 0x0E3E, 0x0E5C, 0x0E7F):
+        assert is_reserved_thai_codepoint(chr(cp)) is True
+    for cp in (0x0E01, 0x0E38, 0x0E3A, 0x0E3F, 0x0E48, 0x0E5B, 0x0041):
+        assert is_reserved_thai_codepoint(chr(cp)) is False
+
+
+def test_reserved_thai_codepoint_warning(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+    cmap_text = (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "2 beginbfchar\n<01> <0E3D>\n<02> <0E3E>\nendbfchar\nendcmap\n"
+    )
+    font_ref = writer._add_object(
+        _make_type1_differences_cmap_font(writer, "/TEST+ReservedThai", [0x01, "/a", "/b"], cmap_text)
+    )
+    content = DecodedStreamObject()
+    content.set_data(b"BT /F1 12 Tf 72 350 Td <0102> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(content)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "reserved_thai.pdf"
+    with pdf_path.open("wb") as fh:
+        writer.write(fh)
+
+    pages, summary = extract_pdf(pdf_path)
+    assert "reserved_thai_codepoint" in pages[0]["warnings"]
+    assert pages[0]["reserved_thai_counts"] == {"U+0E3D": 1, "U+0E3E": 1}
+    assert summary["reserved_thai_counts"] == {"U+0E3D": 1, "U+0E3E": 1}
+
+
+def test_ocr_garbage_suspected_warning(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=400, height=400)
+    font = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/Courier"),
+            NameObject("/Encoding"): NameObject("/WinAnsiEncoding"),
+        }
+    )
+    font_ref = writer._add_object(font)
+    content = DecodedStreamObject()
+    content.set_data(b"BT /F1 12 Tf 72 350 Td (1*5 * . 9 .0 . ; ,, ?? /^ ^^) Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(content)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
+    )
+
+    pdf_path = tmp_path / "ocr_garbage.pdf"
+    with pdf_path.open("wb") as fh:
+        writer.write(fh)
+
+    pages, summary = extract_pdf(pdf_path)
+    assert "ocr_garbage_suspected" in pages[0]["warnings"]
+    assert summary["warning_counts"]["ocr_garbage_suspected"] == 1
+
+
+def test_is_suspect_type0_cmap_triggers_for_reserved_sara_am_and_space_aa() -> None:
+    from thaipdftotext.recovery.rules import _is_suspect_type0_cmap
+
+    # Reserved Thai codepoint triggers outline verification.
+    assert _is_suspect_type0_cmap({0x0160: "\u0e3d"}, {}, b"\x01\x60") is True
+    # U+0E33 without U+0E4D triggers outline verification even without U+FFFD.
+    assert _is_suspect_type0_cmap({0x00B7: "\u0e33"}, {}, b"\x00\xb7") is True
+    # Clean font with both U+0E33 and U+0E4D stays fast/unsuspect.
+    assert _is_suspect_type0_cmap({0x00B7: "\u0e33", 0x00B8: "\u0e4d"}, {}, b"\x00\xb7") is False
+    # Space immediately before Sara Aa (e.g., Word 2010 0x011E -> U+0020) triggers verification.
+    assert _is_suspect_type0_cmap({0x011E: " ", 0x0107: "\u0e32"}, {}, b"\x01\x1e\x01\x07") is True
+    # Clean Thai text without anomalies stays fast/unsuspect.
+    assert _is_suspect_type0_cmap({0x00D6: "\u0e01", 0x0107: "\u0e32"}, {}, b"\x00\xd6\x01\x07") is False
+
+
+def test_resolve_uni_glyph_name_alt_suffix() -> None:
+    from thaipdftotext.recovery.rules import _resolve_uni_glyph_name
+
+    assert _resolve_uni_glyph_name("uni0E0E.alt1") == "\u0e0e"
+    assert _resolve_uni_glyph_name("uni0E0F.alt1") == "\u0e0f"
+    assert _resolve_uni_glyph_name("uni0E2C.alt1") == "\u0e2c"
+    assert _resolve_uni_glyph_name("uni0E3A.alt1") == "\u0e3a"
