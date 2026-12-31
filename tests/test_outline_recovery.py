@@ -513,3 +513,92 @@ def test_thai_numeral_ascii_skips_sparse_single_digit_font(tmp_path: Path) -> No
     assert pages[0]["decoded_text"] == "0"
     assert THAI_NUMERAL_ASCII_RULE_ID not in pages[0]["warnings"]
     assert summary["recovery_provenance"]["recovered_runs"] == 0
+
+
+def test_thai_numeral_ascii_abstains_on_unmapped_type0_and_type1_tokens(tmp_path: Path) -> None:
+    ttf_bytes = _build_synth_digit_type0_ttf(["g_0", "g_1", "g_2", "g_3"])
+    cmap = {1: "0", 2: "1", 3: "2", 4: "3"}
+    font_dict = _make_type0_font(ttf_bytes, cmap, "/SYNTH+ThaiNumAsciiUnmapped")
+    recs = extract_type0_glyphs(font_dict)
+    true_thai = {1: "\u0e50", 2: "\u0e51", 3: "\u0e52", 4: "\u0e53"}
+    feats = {
+        true_thai[r["cid"]]: extract_calibrated_hybrid(r, slant_k=0.0, y_base=0.0, y_cap=0.52)
+        for r in recs
+        if r["cid"] in true_thai
+    }
+    model = _build_proto_model(feats)
+
+    # Type0 run contains unmapped CID 0x0099 alongside mapped digits; rule must abstain
+    # instead of emitting U+FFFD.
+    pdf_path = tmp_path / "thai_num_ascii_unmapped.pdf"
+    _write_single_page_pdf(pdf_path, font_dict, b"BT /F1 12 Tf 72 350 Td <0001009900020003> Tj ET")
+    rule = make_thai_numeral_ascii_recovery_rule(model=model)
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[rule])
+    assert pages[0]["decoded_text"] == pages[0]["raw_text"]
+    assert THAI_NUMERAL_ASCII_RULE_ID not in pages[0]["warnings"]
+    assert summary["recovery_provenance"]["recovered_runs"] == 0
+
+    # _ascii_digit_for_glyph_record must not guess raw bytes 0x30-0x39 when ToUnicode lacks an entry.
+    from thaipdftotext.recovery.rules import _ascii_digit_for_glyph_record
+
+    assert _ascii_digit_for_glyph_record({"byte_val": 0x30}, "/Type1", {}, {}) is None
+    assert _ascii_digit_for_glyph_record({"byte_val": 0x30, "gname": "custom_g0"}, "/Type1", {}, {}) is None
+    assert _ascii_digit_for_glyph_record({"byte_val": 0x30}, "/Type1", {0x30: "0"}, {}) == "0"
+
+
+def test_default_packaged_model_recovers_unseen_font_pdf_end_to_end(tmp_path: Path) -> None:
+    font_path = Path("/System/Library/Fonts/Supplemental/Ayuthaya.ttf")
+    if not font_path.exists():
+        import pytest
+
+        pytest.skip("macOS Ayuthaya.ttf not available in this environment")
+
+    from fontTools.ttLib import TTFont
+
+    tt = TTFont(str(font_path))
+    try:
+        cmap = tt.getBestCmap() or {}
+        gs = tt.getGlyphSet()
+        target_cps = [0x0E01, 0x0E02, 0x0E04, 0x0E07, 0x0E19, 0x0E21, 0x0E23, 0x0E25]
+        selected = [(cp, cmap[cp]) for cp in target_cps if cp in cmap]
+        assert len(selected) >= 6
+
+        fb = FontBuilder(int(tt["head"].unitsPerEm), isTTF=True)
+        glyph_names = [".notdef"] + [gn for _, gn in selected]
+        fb.setupGlyphOrder(glyph_names)
+        fb.setupCharacterMap({})
+        from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+        glyf = {}
+        metrics = {}
+        for gn in glyph_names:
+            pen = TTGlyphPen(None)
+            gs[gn].draw(pen)
+            glyf[gn] = pen.glyph()
+            metrics[gn] = tt["hmtx"].metrics[gn]
+        fb.setupGlyf(glyf)
+        fb.setupHorizontalMetrics(metrics)
+        fb.setupHorizontalHeader(ascent=tt["hhea"].ascent, descent=tt["hhea"].descent)
+        fb.setupNameTable({"familyName": "UnseenAyuthayaSubset", "styleName": "Regular"})
+        fb.setupOS2()
+        fb.setupPost()
+        buf = io.BytesIO()
+        fb.font.save(buf)
+        subset_ttf = buf.getvalue()
+    finally:
+        tt.close()
+
+    # Corrupt CID 1 (ก) to U+FFFD while keeping remaining consonants mapped properly.
+    tu_map = {idx + 1: chr(cp) for idx, (cp, _) in enumerate(selected)}
+    tu_map[1] = "\ufffd"
+    font_dict = _make_type0_font(subset_ttf, tu_map, "/UNSEEN+AyuthayaSubset")
+    hex_codes = "".join(f"{cid:04X}" for cid in sorted(tu_map))
+    pdf_path = tmp_path / "unseen_ayuthaya_default_model.pdf"
+    _write_single_page_pdf(pdf_path, font_dict, f"BT /F1 12 Tf 72 350 Td <{hex_codes}> Tj ET".encode())
+
+    rule = make_type0_outline_model_recovery_rule()
+    pages, summary = extract_pdf(pdf_path, recovery_rules=[rule])
+    expected = "".join(chr(cp) for cp, _ in selected)
+    assert "\ufffd" in pages[0]["raw_text"]
+    assert pages[0]["decoded_text"] == expected
+    assert summary["recovery_provenance"]["rules_applied"].get(TYPE0_OUTLINE_MODEL_RULE_ID) == 1

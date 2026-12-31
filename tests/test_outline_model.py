@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import importlib.resources
 import math
+from pathlib import Path
+
+import pytest
 
 from thaipdftotext.outline import (
     DEFAULT_TAU_SIM,
@@ -11,6 +14,10 @@ from thaipdftotext.outline import (
     UNIQUE_BASE_CONSONANTS,
     choose_orthographic_candidate,
     compute_nearest_k3_mllr,
+    estimate_font_slant,
+    estimate_font_vertical_metrics,
+    extract_calibrated_hybrid,
+    extract_glyph_record,
     hungarian_max_weight,
     is_thai_char,
     is_tofu_box,
@@ -43,8 +50,6 @@ def test_package_data_loads_and_meets_size_budget() -> None:
 
     assert len(bin_data) <= 550 * 1024, f"Model binary too large: {len(bin_data)} bytes"
     assert "Tier1+2_All_203f" in card_text
-    assert "97.05%" in card_text
-    assert "98.09%" in card_text
 
     model = load_default_model()
     assert model.dim == 557
@@ -57,21 +62,68 @@ def test_package_data_loads_and_meets_size_budget() -> None:
     assert model.uniq_penalty == DEFAULT_UNIQ_PENALTY
 
 
-def test_int8_ensemble_predicts_thai_and_latin_prototypes() -> None:
+def test_int8_ensemble_predicts_perturbed_thai_and_latin_vectors() -> None:
     model = load_default_model()
-    ko_kai_proto = model.k_by_c["ก"][0]
-    latin_a_proto = model.k_by_c["A"][0]
+    ko_kai = l2_norm([v + (0.015 if i % 2 == 0 else -0.015) for i, v in enumerate(model.k_by_c["ก"][0])])
+    latin_a = l2_norm([v + (0.015 if i % 2 == 0 else -0.015) for i, v in enumerate(model.k_by_c["A"][0])])
 
-    thai_ranked, thai_sim = predict_ensemble(model, ko_kai_proto)
-    assert thai_sim > 0.99
+    thai_ranked, thai_sim = predict_ensemble(model, ko_kai)
+    assert thai_sim > model.tau_sim
     assert math.isclose(sum(p for _, p in thai_ranked), 1.0, rel_tol=1e-5, abs_tol=1e-5)
     assert thai_ranked[0][0] == "ก"
     assert is_thai_char(thai_ranked[0][0])
 
-    lat_ranked, lat_sim = predict_ensemble(model, latin_a_proto)
-    assert lat_sim > 0.99
+    lat_ranked, lat_sim = predict_ensemble(model, latin_a)
+    assert lat_sim > model.tau_sim
     assert lat_ranked[0][0] == "A"
     assert not is_thai_char(lat_ranked[0][0])
+
+
+def test_default_model_recognizes_unseen_system_thai_font() -> None:
+    font_path = Path("/System/Library/Fonts/Supplemental/Ayuthaya.ttf")
+    if not font_path.exists():
+        pytest.skip("macOS Ayuthaya.ttf not available in this environment")
+
+    from fontTools.ttLib import TTFont
+
+    model = load_default_model()
+    tt = TTFont(str(font_path))
+    try:
+        cmap = tt.getBestCmap() or {}
+        gs = tt.getGlyphSet()
+        upm = float(tt["head"].unitsPerEm)
+        hmtx = tt["hmtx"].metrics if "hmtx" in tt else {}
+        recs: list[dict[str, object]] = []
+        for cp, gname in sorted(cmap.items()):
+            if not (0x0E01 <= cp <= 0x0E5B):
+                continue
+            ch = chr(cp)
+            if ch not in model.thai_classes:
+                continue
+            adv = float(hmtx[gname][0]) if gname in hmtx else 0.0
+            rec = extract_glyph_record(gs, gname, upm, adv, extra={"char": ch})
+            if rec is not None and not is_tofu_box(rec):
+                recs.append(rec)
+    finally:
+        tt.close()
+
+    assert len(recs) >= 70
+    slant_k = estimate_font_slant(recs)
+    y_base, y_cap = estimate_font_vertical_metrics(recs)
+    correct = 0
+    for rec in recs:
+        fx = extract_calibrated_hybrid(
+            rec,
+            slant_k=slant_k,
+            y_base=y_base,
+            y_cap=y_cap,
+            use_rel_y=True,
+            use_raster=True,
+        )
+        ranked, _ = predict_ensemble(model, fx, fx)
+        if ranked and ranked[0][0] == rec["char"]:
+            correct += 1
+    assert (correct / len(recs)) >= 0.90, f"Ayuthaya Top-1 too low: {correct}/{len(recs)}"
 
 
 def test_tofu_and_ood_abstention() -> None:

@@ -2,7 +2,7 @@
 
 ## Overview
 
-- **Artifact**: `src/thaipdftotext/outline/model_tier12_k3_int8.bin` (format `THOL1`, per-row symmetric `int8` weights + `float32` row scales)
+- **Artifact**: `src/thaipdftotext/outline/model_tier12_k3_int8.bin` (`523,063` bytes / `510.8 KiB`; format `THOL1`, per-row symmetric `int8` weights + `float32` row scales)
 - **Architecture**: `557`-dim CCW-invariant calibrated Hybrid (`301`-dim Vector-HOG + `256`-dim blurred `16×16` even-odd scanline raster) → `0.50 × K=3 RBF` (`570` prototypes, `γ=18.0`) + `0.50 × MLP (557→256→190, ReLU)`
 - **Classes**: `190` Unicode characters (Thai `U+0E01–U+0E5B` + ASCII printable + punctuation)
 - **Runtime dependencies**: Pure Python stdlib (`math.sumprod` with fallback, `struct`, `json`, `importlib.resources`) — zero ML runtime dependencies
@@ -22,6 +22,8 @@
 - **Hard blocklist (`0` violations)**: `Angsana*`, `Cordia*`, `Browallia*`, `*UPC`, `Leelawadee*`, `Tahoma*`, `DB*`, `PSL*`, `JSJindara*`, `Chulabhorn*`, `TEPC*`, `UPCM*`.
 
 ## Verified Zero-Shot Benchmarks
+
+> **Reproducibility & Licensing Note**: The benchmark table below is recorded from the local offline evaluation run in `.tmp/outline_research/step1_report.md` (gitignored). The trainer (`scripts/train_outline_model.py`, `scripts/trainer.py`, `scripts/trainer.c`) is committed; rebuilding the weights requires downloading the Tier 1 + Tier 2 font bank into `.tmp/font_bank/`. No font binaries are redistributed in this package; the shipped `int8` classifier weights trained on Tier 1 (`SIL OFL 1.1` / `Apache-2.0`) and Tier 2 (`fonts-tlwg` `GPLv2+` with Font Exception, SIPA National Fonts, and JS Fonts) are not treated as covered by the source fonts' GPL license.
 
 From `.tmp/outline_research/step1_report.md` (`Tier1+2_All_203f`, `K=3`, `int8`, `2.7 ms/glyph`, `f64→int8` drift `+0.10 pp`):
 

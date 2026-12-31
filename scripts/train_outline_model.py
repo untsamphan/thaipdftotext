@@ -4,7 +4,7 @@
 Reads .tmp/font_bank/manifest.json, enforces the hard blocklist assertion, uses
 swap-safe GSUB harvesting (keeping PUA U+E000-U+F8FF targets allowed), deduplicates
 SIPA against Sarabun at cos > 0.995, trains K=3 prototypes + 557->256->190 MLP
-(reusing .tmp/outline_research/trainer.py when available), and exports a packed
+(reusing scripts/trainer.py by default), and exports a packed
 per-row symmetric int8 binary artifact.
 """
 
@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import pickle
 import re
 import struct
 import sys
@@ -437,7 +436,7 @@ def _load_c_trainer(trainer_dir: Path) -> Any:
     if not (trainer_dir / "trainer.py").exists():
         raise RuntimeError(
             f"Offline C trainer not found at {trainer_dir / 'trainer.py'}. "
-            "Ensure .tmp/outline_research/trainer.c and trainer.py are present."
+            "Ensure scripts/trainer.c and scripts/trainer.py are present."
         )
     sys.path.insert(0, str(trainer_dir))
     import trainer  # type: ignore[import-not-found]
@@ -456,8 +455,8 @@ def main() -> int:
     parser.add_argument(
         "--cache",
         type=Path,
-        default=REPO_ROOT / ".tmp" / "outline_research" / "font_bank_features.pkl",
-        help="Optional pre-extracted feature cache pickle path",
+        default=None,
+        help="Optional pre-extracted JSON feature cache path (avoids unsafe pickle loading)",
     )
     parser.add_argument(
         "--no-cache",
@@ -467,7 +466,7 @@ def main() -> int:
     parser.add_argument(
         "--trainer-dir",
         type=Path,
-        default=REPO_ROOT / ".tmp" / "outline_research",
+        default=REPO_ROOT / "scripts",
         help="Directory containing trainer.py / trainer.c",
     )
     parser.add_argument(
@@ -488,9 +487,9 @@ def main() -> int:
     bank_root = args.manifest.parent
     print(f"Manifest OK ({len(manifest['accepted'])} accepted faces, 0 blocklist violations)")
 
-    if not args.no_cache and args.cache.exists():
-        print(f"Loading cached features from {args.cache}")
-        bank = pickle.load(args.cache.open("rb"))
+    if not args.no_cache and args.cache is not None and args.cache.exists():
+        print(f"Loading cached JSON features from {args.cache}")
+        bank = json.loads(args.cache.read_text(encoding="utf-8"))
     else:
         print(f"Extracting features from {bank_root} ...")
         bank = extract_font_bank_features(manifest, bank_root)

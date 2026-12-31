@@ -8,7 +8,7 @@ generated: { by: agent/gemini-helium, at: "2026-12-31T13:48:00Z" }
 sources:
   - id: src-ttf
     resource: src/thaipdftotext/ttf.py
-    title: Stdlib TrueType glyf slicing and outline helpers
+    title: TrueType glyf slicing and outline helpers (core runtime also uses fontTools>=4.50)
   - id: src-recovery-rules
     resource: src/thaipdftotext/recovery/rules.py
     title: Font-aware raw-byte recovery rules

@@ -520,7 +520,6 @@ def _passes_outline_gate(
     tau_sim: float,
     min_prob: float,
     min_margin: float,
-    ortho_resolved: bool = False,
 ) -> tuple[bool, str, float, float]:
     """Apply strict (max_sim, prob, margin) abstention gates for runtime recovery."""
     if not ranked:
@@ -529,8 +528,6 @@ def _passes_outline_gate(
     margin = float(ranked[0][1] - ranked[1][1]) if len(ranked) > 1 else prob
     if max_sim < tau_sim:
         return False, "ood_low_sim", prob, margin
-    if ortho_resolved and prob >= 0.25:
-        return True, "accepted_ortho_tiebreak", prob, margin
     if prob < min_prob:
         return False, "low_prob", prob, margin
     if margin < min_margin:
@@ -984,7 +981,6 @@ def make_type0_outline_model_recovery_rule(
 
             # Stage 4: deterministic 0-KB Thai orthographic tie-breaking on low-margin Top-3 ties.
             chosen = pred_char
-            ortho_resolved = False
             margin = float(top3[0][1] - top3[1][1]) if len(top3) > 1 else float(top3[0][1])
             if margin < ortho_margin_gate and len(top3) > 1:
                 left_ctx = "".join(parts)[-4:]
@@ -1001,7 +997,6 @@ def make_type0_outline_model_recovery_rule(
                     )
                     if chosen_ortho != dec_val and (chosen_ortho != pred_char or max_sim >= tau_sim):
                         chosen = chosen_ortho
-                        ortho_resolved = chosen_ortho != pred_char
 
             # Re-verify after Stage 4 if it selected the existing value.
             if dec_val is not None and len(dec_val) == 1 and chosen == dec_val:
@@ -1014,7 +1009,6 @@ def make_type0_outline_model_recovery_rule(
                 tau_sim=tau_sim,
                 min_prob=min_prob,
                 min_margin=min_margin,
-                ortho_resolved=ortho_resolved,
             )
             if accepted:
                 parts.append(chosen)
@@ -1062,8 +1056,6 @@ def _ascii_digit_for_glyph_record(
         val = one_byte_map.get(byte_val)
         if val is not None:
             return val if len(val) == 1 and val in _ASCII_DIGITS else None
-        if 0x30 <= byte_val <= 0x39:
-            return chr(byte_val)
     codepoint = rec.get("codepoint")
     if isinstance(codepoint, int) and 0x30 <= codepoint <= 0x39:
         return chr(codepoint)
@@ -1183,25 +1175,43 @@ def make_thai_numeral_ascii_recovery_rule(
                         has_digit = True
                     idx += 1
                 else:
-                    tokens.append("\ufffd")
-                    idx += 2
+                    return None
             if idx < len(raw_bytes):
-                val = single_map.get(raw_bytes[idx], "\ufffd")
-                tokens.append(val)
-                if len(val) == 1 and val in _ASCII_DIGITS:
+                tail_val = single_map.get(raw_bytes[idx])
+                if tail_val is None:
+                    return None
+                tokens.append(tail_val)
+                if len(tail_val) == 1 and tail_val in _ASCII_DIGITS:
                     has_digit = True
         else:
             one_byte_map = _parse_single_byte_tounicode(font.to_unicode_cmap, font.to_unicode_sha256)
             tokens = []
             has_digit = False
-            for byte_val in run.raw_bytes:
-                if byte_val in one_byte_map:
+            if one_byte_map:
+                for byte_val in run.raw_bytes:
+                    if byte_val not in one_byte_map:
+                        return None
                     val = one_byte_map[byte_val]
-                else:
-                    val = chr(byte_val)
-                tokens.append(val)
-                if len(val) == 1 and val in _ASCII_DIGITS:
-                    has_digit = True
+                    tokens.append(val)
+                    if len(val) == 1 and val in _ASCII_DIGITS:
+                        has_digit = True
+            else:
+                enc_obj = font.font_dict.get("/Encoding")
+                enc_name = str(enc_obj) if isinstance(enc_obj, str) or hasattr(enc_obj, "name") else str(enc_obj or "")
+                codec = {
+                    "/WinAnsiEncoding": "cp1252",
+                    "/MacRomanEncoding": "mac_roman",
+                }.get(enc_name)
+                if codec is None:
+                    return None
+                try:
+                    decoded = run.raw_bytes.decode(codec)
+                except UnicodeDecodeError:
+                    return None
+                for val in decoded:
+                    tokens.append(val)
+                    if val in _ASCII_DIGITS:
+                        has_digit = True
 
         if not has_digit:
             return None

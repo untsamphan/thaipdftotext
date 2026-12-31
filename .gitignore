@@ -10,3 +10,4 @@ build/
 .tmp/
 logs/
 .DS_Store
+scripts/_trainer.so

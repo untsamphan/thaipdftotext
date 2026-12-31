@@ -16,11 +16,20 @@ import pytest
 from thaipdftotext.extract import extract_pdf
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CORPUS_DIR = Path("/Volumes/Elements/watsom/book")
+LOCAL_CORPUS_DIR = REPO_ROOT / ".tmp" / "watsom" / "book"
+EXTERNAL_CORPUS_DIR = Path("/Volumes/Elements/watsom/book")
+CORPUS_DIR = (
+    Path(os.environ["THAIPDFTOTEXT_CORPUS_DIR"])
+    if os.environ.get("THAIPDFTOTEXT_CORPUS_DIR")
+    else (LOCAL_CORPUS_DIR if LOCAL_CORPUS_DIR.is_dir() else EXTERNAL_CORPUS_DIR)
+)
 BASELINE_GOLDEN_PATH = REPO_ROOT / ".scratch" / "watsom-encoding-recovery" / "golden-baseline.json"
 POST_RECOVERY_GOLDEN_PATH = REPO_ROOT / ".scratch" / "watsom-encoding-recovery" / "golden-post-recovery.json"
 
-_CORPUS_SKIP_REASON = "Set THAIPDFTOTEXT_RUN_CORPUS=1 and mount /Volumes/Elements/watsom/book to run corpus tests."
+_CORPUS_SKIP_REASON = (
+    "Set THAIPDFTOTEXT_RUN_CORPUS=1 with PDFs in .tmp/watsom/book/ "
+    "(or mounted /Volumes/Elements/watsom/book) to run corpus tests."
+)
 
 
 def _corpus_enabled() -> bool:
