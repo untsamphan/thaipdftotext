@@ -37,13 +37,12 @@ from thaipdftotext.outline.model import (
     predict_ensemble,
     solve_type1_cff_hungarian,
 )
+from thaipdftotext.recovery.data import ASCII_TO_THAI_DIGIT
+from thaipdftotext.recovery.data import DEFAULT_THAI_NUMERAL_MIN_CONSENSUS as THAI_NUMERAL_MIN_RATIO
+from thaipdftotext.recovery.data import DEFAULT_THAI_NUMERAL_MIN_DIGITS as THAI_NUMERAL_MIN_DIGITS
 from thaipdftotext.ttf import _resolve_dict
 
 AUDIT_SCHEMA_VERSION = 1
-
-ASCII_TO_THAI_DIGIT: dict[str, str] = {str(d): chr(0x0E50 + d) for d in range(10)}
-THAI_NUMERAL_MIN_DIGITS = 3
-THAI_NUMERAL_MIN_RATIO = 0.80
 
 _SIMPLE_GLYPH_NAMES: dict[str, str] = {
     "space": " ",

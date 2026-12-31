@@ -33,6 +33,7 @@ from thaipdftotext.recovery.data import (
     AFII_SARA_A_SWAPPED,
     AFII_THAI_MAX,
     AFII_THAI_MIN,
+    ASCII_TO_THAI_DIGIT,
     BUCKET_C_EXCLUDED_TO_UNICODE_SHA256,
     DEFAULT_OUTLINE_MIN_MARGIN,
     DEFAULT_OUTLINE_MIN_PROB,
@@ -66,7 +67,6 @@ _UNI_GLYPH_NAME_RE = re.compile(r"^uni((?:[0-9A-Fa-f]{4})+)(?:\.[A-Za-z0-9_]+)?$
 _STANDARD_TYPOGRAPHIC_PUNCT = frozenset("\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u2026")
 _ASCII_DIGITS = frozenset("0123456789")
 _THAI_DIGITS = frozenset(chr(cp) for cp in range(0x0E50, 0x0E5A))
-_ASCII_TO_THAI_DIGIT = {str(d): chr(0x0E50 + d) for d in range(10)}
 _DIGIT_GLYPH_NAMES: dict[str, str] = {
     "zero": "0",
     "one": "1",
@@ -341,50 +341,25 @@ def make_type0_nikhahit_recovery_rule(
         single_map, two_byte_map = _parse_tounicode_maps(font.to_unicode_cmap, font.to_unicode_sha256)
         if not two_byte_map:
             return None
+        tokens = _tokenize_type0_run(raw_bytes, two_byte_map, single_map)
         # Fast exit if this run contains no 2-byte U+FFFD mappings.
-        has_fffd_candidate = False
-        idx = 0
-        while idx + 1 < len(raw_bytes):
-            code = (raw_bytes[idx] << 8) | raw_bytes[idx + 1]
-            if code in two_byte_map:
-                if two_byte_map[code] == "\ufffd":
-                    has_fffd_candidate = True
-                    break
-                idx += 2
-            elif raw_bytes[idx] in single_map:
-                idx += 1
-            else:
-                idx += 2
-        if not has_fffd_candidate:
+        if not any(code is not None and val == "\ufffd" for code, val in tokens):
             return None
         ttf_bytes = _extract_type0_fontfile2_bytes(font.font_dict)
         if ttf_bytes is None:
             return None
         parts: list[str] = []
         recovered_count = 0
-        idx = 0
-        while idx + 1 < len(raw_bytes):
-            code = (raw_bytes[idx] << 8) | raw_bytes[idx + 1]
-            if code in two_byte_map:
-                val = two_byte_map[code]
-                if val == "\ufffd":
-                    is_ring, glyf_sha = _inspect_ttf_nikhahit_glyph(ttf_bytes, code, NIKHAHIT_GEOMETRIC_CRITERIA)
-                    if is_ring and glyf_sha is not None and glyf_sha in verified_fingerprints:
-                        parts.append("\u0e4d")
-                        recovered_count += 1
-                    else:
-                        parts.append(val)
+        for code, val in tokens:
+            if code is not None and val == "\ufffd":
+                is_ring, glyf_sha = _inspect_ttf_nikhahit_glyph(ttf_bytes, code, NIKHAHIT_GEOMETRIC_CRITERIA)
+                if is_ring and glyf_sha is not None and glyf_sha in verified_fingerprints:
+                    parts.append("\u0e4d")
+                    recovered_count += 1
                 else:
                     parts.append(val)
-                idx += 2
-            elif raw_bytes[idx] in single_map:
-                parts.append(single_map[raw_bytes[idx]])
-                idx += 1
             else:
-                parts.append("\ufffd")
-                idx += 2
-        if idx < len(raw_bytes):
-            parts.append(single_map.get(raw_bytes[idx], "\ufffd"))
+                parts.append(val if val is not None else "\ufffd")
         if recovered_count == 0:
             return None
         return RecoveryAction(
@@ -424,11 +399,8 @@ def make_type0_outline_recovery_rule(
             return None
         parts: list[str] = []
         recovered_count = 0
-        idx = 0
-        while idx + 1 < len(raw_bytes):
-            code = (raw_bytes[idx] << 8) | raw_bytes[idx + 1]
-            if code in two_byte_map:
-                val = two_byte_map[code]
+        for code, val in _tokenize_type0_run(raw_bytes, two_byte_map, single_map):
+            if code is not None and val is not None:
                 glyf_sha = _raw_ttf_glyf_sha256(ttf_bytes, code)
                 mapped = outline_map.get(glyf_sha) if glyf_sha is not None else None
                 if mapped is not None and mapped != val:
@@ -436,15 +408,8 @@ def make_type0_outline_recovery_rule(
                     recovered_count += 1
                 else:
                     parts.append(val)
-                idx += 2
-            elif raw_bytes[idx] in single_map:
-                parts.append(single_map[raw_bytes[idx]])
-                idx += 1
             else:
-                parts.append("\ufffd")
-                idx += 2
-        if idx < len(raw_bytes):
-            parts.append(single_map.get(raw_bytes[idx], "\ufffd"))
+                parts.append(val if val is not None else "\ufffd")
         if recovered_count == 0:
             return None
         return RecoveryAction(
@@ -560,6 +525,30 @@ def _passes_outline_gate(
     return True, "accepted", prob, margin
 
 
+def _tokenize_type0_run(
+    raw_bytes: bytes,
+    two_byte_map: dict[int, str],
+    single_map: dict[int, str],
+) -> list[tuple[int | None, str | None]]:
+    """Tokenize a /Type0 byte run into (two_byte_code_or_None, decoded_val_or_None) pairs."""
+    tokens: list[tuple[int | None, str | None]] = []
+    idx = 0
+    while idx + 1 < len(raw_bytes):
+        two_byte_code = (raw_bytes[idx] << 8) | raw_bytes[idx + 1]
+        if two_byte_code in two_byte_map:
+            tokens.append((two_byte_code, two_byte_map[two_byte_code]))
+            idx += 2
+        elif raw_bytes[idx] in single_map:
+            tokens.append((None, single_map[raw_bytes[idx]]))
+            idx += 1
+        else:
+            tokens.append((two_byte_code, None))
+            idx += 2
+    if idx < len(raw_bytes):
+        tokens.append((None, single_map.get(raw_bytes[idx])))
+    return tokens
+
+
 def _is_suspect_type0_cmap(
     two_byte_map: dict[int, str],
     single_map: dict[int, str],
@@ -573,16 +562,7 @@ def _is_suspect_type0_cmap(
             return True
         if len(val) > 1 and any(_is_thai_unicode_char(ch) for ch in val):
             return True
-    idx = 0
-    while idx + 1 < len(raw_bytes):
-        code = (raw_bytes[idx] << 8) | raw_bytes[idx + 1]
-        if code in two_byte_map:
-            idx += 2
-        elif raw_bytes[idx] in single_map:
-            idx += 1
-        else:
-            return True
-    return False
+    return any(code is not None and val is None for code, val in _tokenize_type0_run(raw_bytes, two_byte_map, single_map))
 
 
 def _is_macthai_candidate_cmap(one_byte_map: dict[int, str]) -> bool:
@@ -921,21 +901,7 @@ def make_type0_outline_model_recovery_rule(
             return None
 
         # Pre-tokenize run into (code, declared_val) pairs so Stage 4 has left/right context.
-        tokens: list[tuple[int | None, str | None]] = []
-        idx = 0
-        while idx + 1 < len(raw_bytes):
-            two_byte_code = (raw_bytes[idx] << 8) | raw_bytes[idx + 1]
-            if two_byte_code in two_byte_map:
-                tokens.append((two_byte_code, two_byte_map[two_byte_code]))
-                idx += 2
-            elif raw_bytes[idx] in single_map:
-                tokens.append((None, single_map[raw_bytes[idx]]))
-                idx += 1
-            else:
-                tokens.append((two_byte_code, None))
-                idx += 2
-        if idx < len(raw_bytes):
-            tokens.append((None, single_map.get(raw_bytes[idx], "\ufffd")))
+        tokens = _tokenize_type0_run(raw_bytes, two_byte_map, single_map)
 
         parts: list[str] = []
         recovered_count = 0
@@ -1146,7 +1112,7 @@ def _detect_thai_numeral_ascii_digits(
         top_char, top_prob = ranked[0]
         if ms >= tau_sim and top_char in _THAI_DIGITS and top_prob >= min_prob:
             high_conf_thai += 1
-        if ms >= tau_sim and top_char == _ASCII_TO_THAI_DIGIT[digit]:
+        if ms >= tau_sim and top_char == ASCII_TO_THAI_DIGIT[digit]:
             matched_digits.add(digit)
 
     if (high_conf_thai / len(digit_recs)) < min_consensus:
@@ -1184,30 +1150,11 @@ def make_thai_numeral_ascii_recovery_rule(
                 return None
             tokens: list[str] = []
             has_digit = False
-            idx = 0
-            raw_bytes = run.raw_bytes
-            while idx + 1 < len(raw_bytes):
-                code = (raw_bytes[idx] << 8) | raw_bytes[idx + 1]
-                if code in two_byte_map:
-                    val = two_byte_map[code]
-                    tokens.append(val)
-                    if len(val) == 1 and val in _ASCII_DIGITS:
-                        has_digit = True
-                    idx += 2
-                elif raw_bytes[idx] in single_map:
-                    val = single_map[raw_bytes[idx]]
-                    tokens.append(val)
-                    if len(val) == 1 and val in _ASCII_DIGITS:
-                        has_digit = True
-                    idx += 1
-                else:
+            for _code, tok_val in _tokenize_type0_run(run.raw_bytes, two_byte_map, single_map):
+                if tok_val is None:
                     return None
-            if idx < len(raw_bytes):
-                tail_val = single_map.get(raw_bytes[idx])
-                if tail_val is None:
-                    return None
-                tokens.append(tail_val)
-                if len(tail_val) == 1 and tail_val in _ASCII_DIGITS:
+                tokens.append(tok_val)
+                if len(tok_val) == 1 and tok_val in _ASCII_DIGITS:
                     has_digit = True
         else:
             one_byte_map = _parse_single_byte_tounicode(font.to_unicode_cmap, font.to_unicode_sha256)
@@ -1260,7 +1207,7 @@ def make_thai_numeral_ascii_recovery_rule(
         converted = 0
         for tok in tokens:
             if len(tok) == 1 and tok in convertible:
-                out.append(_ASCII_TO_THAI_DIGIT[tok])
+                out.append(ASCII_TO_THAI_DIGIT[tok])
                 converted += 1
             else:
                 out.append(tok)

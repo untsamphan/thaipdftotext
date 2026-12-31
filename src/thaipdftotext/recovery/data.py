@@ -20,6 +20,7 @@ DEFAULT_OUTLINE_MIN_PROB = 0.55
 DEFAULT_OUTLINE_MIN_MARGIN = 0.15
 DEFAULT_THAI_NUMERAL_MIN_DIGITS = 3
 DEFAULT_THAI_NUMERAL_MIN_CONSENSUS = 0.80
+ASCII_TO_THAI_DIGIT: dict[str, str] = {str(d): chr(0x0E50 + d) for d in range(10)}
 
 _PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 _NIKHAHIT_FINGERPRINTS_PATH = _PACKAGE_ROOT / "nikhahit_fingerprints.json"
