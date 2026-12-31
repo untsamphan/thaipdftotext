@@ -31,10 +31,12 @@ thaipdftotext input.pdf --diagnostics-dir .tmp/run1
 
 - `unknown_private_use_characters` — unmapped PUA code points preserved verbatim (prints codepoints/counts on `stderr`).
 - `c1_control_character` — C1 control characters (`U+0080–U+009F`) preserved verbatim (prints codepoints/counts on `stderr`).
+- `reserved_thai_codepoint` — unassigned/reserved Thai code points (`U+0E3B–U+0E3E`, `U+0E5C–U+0E7F`) recorded in `reserved_thai_counts`.
 - `replacement_character` — `U+FFFD` characters in extracted text (prints `U+FFFD` count on `stderr`).
 - `outline_glyph_abstained` — glyphs abstained during outline verification on that page (prints codepoint/code key and reason on `stderr`).
 - `leaked_glyph_name` — leaked PostScript/AGL glyph-name tokens (`/afii...;`, `/f7xx;`).
 - `symbol_mapped_text_suspected` — high density of Latin-1/symbol/math characters with near-zero Thai Unicode (common when `ToUnicode` CMaps use Mac symbol glyph names).
+- `ocr_garbage_suspected` — `>= 10` non-whitespace chars with `0` Thai chars and `>= 35%` punctuation/symbol noise (common in English-only OCR over scanned Thai images or raw control-byte streams).
 - `thai_numeral_in_ascii_converted` — font-level consensus (`>= 3` ASCII digit glyphs `'0'–'9'`, `>= 80%` matching visual Thai numerals `๐–๙`) triggered automatic conversion in `decoded.txt` (`raw.txt` stays untouched).
 - `used_font_without_to_unicode`, `intracluster_space_detected`, `content_stream_upward_jump`, `blank_extracted_page`, `text_operations_without_extracted_text`, `blank_page_with_xobject`.
 
