@@ -40,7 +40,7 @@ Use the TLWG positional glyph mappings implemented in `src/thaipdftotext/decode.
 
 - **Never delete unknown PUA characters.** Preserve them visibly and report their counts in diagnostics. In `thaipitaka`, an earlier normalizer mis-mapped `U+F70F` to `ู` (`U+0E39`), causing orthographic cleanup to delete both `ญ` characters in `อภิ<U+F70F>ฺเ<U+F70F>ยฺย`.[^thaipitaka-nyo-ying]
 - **Never apply web PUA conventions without checking the embedded font.** Community discussions assign `U+F71B` to short-tail `ฎ` and `U+F71C` to short-tail `ฏ`.[^f0nt-pua] However, in MBU PDFs, `U+F71B` (`CID0062` / `GID98`) draws a filled rectangle with zero advance width — not a recoverable Thai letter.[^thaipitaka-f71b]
-- **Do not add global maps for unrecoverable font glyphs.** Global replacement of `U+F71B → ฎ` corrupts normal words (`ไฎม่`, `ประโฎยชน์`); preserve such code points visibly for downstream review instead. The deterministic `is_tofu_box` geometric gate in [Flexible Outline Verification](../pipeline/outline-verification.md) catches `4/4` `U+F71B` boxes and `19/19` `.notdef` rectangles with `0/2,813` false positives.
+- **Do not add global maps for unrecoverable font glyphs.** Global replacement of `U+F71B → ฎ` corrupts normal words (`ไฎม่`, `ประโฎยชน์`); preserve such code points visibly for downstream review instead. The deterministic `is_tofu_box` geometric gate in [Flexible Outline Verification](../pipeline/outline-verification.md) catches `4/4` `U+F71B` boxes and `19/19` `.notdef` rectangles with `0/2,813` false positives. Track confirmed occurrences in [Unfixable PDF Artifacts](./unfixable-pdf-artifacts.md).
 
 [^tlwg-shaping]: https://linux.thai.net/~thep/th-otf/shaping.html
 [^f0nt-pua]: https://forum.f0nt.com/index.php/topic,19655.0.html

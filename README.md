@@ -83,12 +83,12 @@ Both `raw.txt` and `decoded.txt` flow through `pypdf`'s own layout engine: when 
 # Fast unit, outline verification, rule-ordering, and packaging tests
 .venv/bin/pytest -q
 
-# Opt-in 13-book Watsom corpus regression test (reads pdf/watsom/ or THAIPDFTOTEXT_CORPUS_DIR)
+# Opt-in 13-book Watsom + 14-book lpteean corpus regression tests
 THAIPDFTOTEXT_RUN_CORPUS=1 .venv/bin/pytest tests/test_corpus.py -v
 ```
 
-Pre-recovery and post-recovery corpus baselines (hashes and counts only, zero copyrighted text) live at `.scratch/watsom-encoding-recovery/golden-baseline.json` and `.scratch/watsom-encoding-recovery/golden-post-recovery.json`.
+Pre-recovery and post-recovery corpus baselines (hashes and counts only, zero copyrighted text) live at `.scratch/watsom-encoding-recovery/golden-baseline.json`, `.scratch/watsom-encoding-recovery/golden-post-recovery.json`, and `.scratch/lpteean-encoding-recovery/golden-post-recovery.json`.
 
 ## Knowledge Base (OKF v0.2)
 
-Technical know-how transferred from `thaipitaka` lives in [`docs/knowledge/`](./docs/knowledge/index.md) in Open Knowledge Format (OKF) v0.2.
+Technical know-how transferred from `thaipitaka` lives in [`docs/knowledge/`](./docs/knowledge/index.md) in Open Knowledge Format (OKF) v0.2 (including [Unfixable PDF Artifacts](./docs/knowledge/pitfalls/unfixable-pdf-artifacts.md) for verified "notice, no auto-fix" issues).
