@@ -58,6 +58,7 @@ from thaipdftotext.recovery.data import (
     TYPE0_WINGDINGS_GLYF_RULE_ID,
     TYPE1_CFF_EMPTY_SPACE_RULE_ID,
     TYPE1_FFFD_DIFFERENCES_RULE_ID,
+    TYPE1_GID_OUTLINE_RULE_ID,
     TYPE1_MACTHAI_OUTLINE_RULE_ID,
     VERIFIED_MACTHAI_TO_UNICODE_SHA256,
     VERIFIED_NIKHAHIT_GLYF_SHA256,
@@ -214,19 +215,28 @@ def _resolve_leaked_glyph_name(glyph_name: str, *, char_width: float | None = No
     return VERIFIED_NON_THAI_GLYPH_NAMES.get(cleaned)
 
 
+def _is_thai_afii_glyph_name(glyph_name: str) -> bool:
+    cleaned = glyph_name.lstrip("/").rstrip(";")
+    m = _AFII_THAI_RE.match(cleaned)
+    if not m:
+        return False
+    num = int(m.group(1))
+    return AFII_THAI_MIN <= num <= AFII_THAI_MAX
+
+
 def recover_leaked_glyph_names(run: RawTextRun) -> RecoveryAction | None:
-    """Recover trailing-semicolon /afii and /f7xx glyph names from raw bytes + /Differences."""
+    """Recover /afii (with or without trailing semicolon) and /f7xx; glyph names from raw bytes + /Differences."""
     font = run.font
     if font is None or font.subtype != "/TrueType":
         return None
     diffs = font.differences
     if not diffs:
         return None
-    has_leaked_semicolon = any(name.endswith(";") for name in diffs.values())
+    has_leaked = any(name.endswith(";") or _is_thai_afii_glyph_name(name) for name in diffs.values())
     tu_map = _parse_single_byte_tounicode(font.to_unicode_cmap, font.to_unicode_sha256)
     tu_20 = tu_map.get(0x20)
     space_doublemap = tu_20 is not None and tu_20 != " "
-    if not has_leaked_semicolon and not (
+    if not has_leaked and not (
         space_doublemap and any(b not in tu_map and name == "/space" for b, name in diffs.items())
     ):
         return None
@@ -244,7 +254,11 @@ def recover_leaked_glyph_names(run: RawTextRun) -> RecoveryAction | None:
             )
             if resolved is not None:
                 chars.append(resolved)
-                if glyph_name.endswith(";") or (space_doublemap and glyph_name == "/space"):
+                if (
+                    glyph_name.endswith(";")
+                    or _is_thai_afii_glyph_name(glyph_name)
+                    or (space_doublemap and glyph_name == "/space")
+                ):
                     recovered_count += 1
                 continue
             chars.append(glyph_name)
@@ -1188,8 +1202,9 @@ def make_type0_outline_model_recovery_rule(
                     chosen = chosen_ortho
 
             # Script-context disambiguation: when surrounded strictly by Thai chars (no ASCII letters)
-            # and Top-3 includes non-Thai lookalikes (e.g. loopless Prompt บ vs U/u), renormalize over
-            # Thai candidates so Latin lookalikes do not dilute probability/margin.
+            # and Top-3 includes ASCII-letter lookalikes (e.g. loopless Prompt บ vs U/u), renormalize
+            # over Thai candidates so Latin letters do not dilute probability/margin. Never discard
+            # punctuation candidates (e.g. ” vs ้).
             ctx_combined = left_ctx + right_ctx
             if (
                 max_sim >= tau_sim
@@ -1198,8 +1213,12 @@ def make_type0_outline_model_recovery_rule(
                 and not any(ch.isascii() and ch.isalpha() for ch in ctx_combined)
             ):
                 thai_cands = [(c, p) for c, p in top3 if _is_thai_unicode_char(c)]
-                non_thai_present = len(thai_cands) < len(top3)
-                if thai_cands and non_thai_present:
+                non_thai_cands = [(c, p) for c, p in top3 if not _is_thai_unicode_char(c)]
+                if (
+                    thai_cands
+                    and non_thai_cands
+                    and all(c.isascii() and c.isalpha() for c, _ in non_thai_cands)
+                ):
                     total_p = sum(p for _, p in thai_cands)
                     if total_p > 0.0:
                         renorm = [(c, p / total_p) for c, p in thai_cands]
@@ -1647,6 +1666,110 @@ def make_truetype_post_uni_recovery_rule() -> RecoveryRule:
     return recover
 
 
+_GID_GLYPH_NAME_RE = re.compile(r"^/G\d+$")
+
+
+def make_type1_gid_outline_recovery_rule(
+    *,
+    model: OutlineModel | None = None,
+    tau_sim: float = DEFAULT_OUTLINE_MIN_SIM,
+    min_prob: float = DEFAULT_OUTLINE_MIN_PROB,
+    min_margin: float = DEFAULT_OUTLINE_MIN_MARGIN,
+) -> RecoveryRule:
+    """Recover /Type1 CFF fonts lacking /ToUnicode whose /Differences encode raw /G<n> glyph IDs."""
+    cache: dict[
+        tuple[str, tuple[tuple[int, str], ...]],
+        tuple[dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]], frozenset[int]] | None,
+    ] = {}
+    cached_model: list[OutlineModel] = []
+
+    def _get_model() -> OutlineModel:
+        if model is not None:
+            return model
+        if not cached_model:
+            cached_model.append(load_default_model())
+        return cached_model[0]
+
+    def recover(run: RawTextRun) -> RecoveryAction | None:
+        font = run.font
+        if font is None or font.subtype != "/Type1" or font.to_unicode_cmap is not None:
+            return None
+        diffs = font.differences
+        if not diffs or not any(_GID_GLYPH_NAME_RE.match(name) for name in diffs.values()):
+            return None
+        cache_key = (font.base_font, tuple(sorted(diffs.items())))
+        if cache_key not in cache:
+            cache[cache_key] = _analyze_type1_macthai_outlines(font, _get_model(), tau_sim)
+        analyzed = cache[cache_key]
+        if analyzed is None:
+            return None
+        by_byte, empty_bytes = analyzed
+
+        chars: list[str] = []
+        recovered_count = 0
+        for byte_val in run.raw_bytes:
+            if byte_val in empty_bytes:
+                chars.append(" ")
+                recovered_count += 1
+                continue
+            entry = by_byte.get(byte_val)
+            gname = diffs.get(byte_val, chr(byte_val))
+            if entry is None:
+                chars.append(gname)
+                continue
+            is_tofu, assigned_char, max_sim, top3, _is_quote = entry
+            if is_tofu:
+                _record_outline_diagnostic(
+                    font,
+                    rule_id=TYPE1_GID_OUTLINE_RULE_ID,
+                    code_key=f"byte:{byte_val}",
+                    status="tofu_box",
+                    reason="tofu_box",
+                    declared_char=gname,
+                    max_sim=0.0,
+                    prob=0.0,
+                    margin=0.0,
+                    top3=[],
+                )
+                chars.append(gname)
+                continue
+            accepted, reason, prob, eff_margin = _passes_outline_gate(
+                max_sim,
+                top3,
+                tau_sim=tau_sim,
+                min_prob=min_prob,
+                min_margin=min_margin,
+            )
+            if accepted and assigned_char:
+                chars.append(assigned_char)
+                recovered_count += 1
+            else:
+                _record_outline_diagnostic(
+                    font,
+                    rule_id=TYPE1_GID_OUTLINE_RULE_ID,
+                    code_key=f"byte:{byte_val}",
+                    status="abstained",
+                    reason=reason,
+                    declared_char=gname,
+                    max_sim=max_sim,
+                    prob=prob,
+                    margin=eff_margin,
+                    top3=top3,
+                )
+                chars.append(gname)
+        if recovered_count == 0:
+            return None
+        return RecoveryAction(
+            rule_id=TYPE1_GID_OUTLINE_RULE_ID,
+            recovered_text="".join(chars),
+            count=recovered_count,
+            font_base_font=font.base_font,
+        )
+
+    return recover
+
+
+recover_type1_gid_outline: RecoveryRule = make_type1_gid_outline_recovery_rule()
 recover_truetype_post_uni: RecoveryRule = make_truetype_post_uni_recovery_rule()
 recover_type0_wingdings: RecoveryRule = make_type0_wingdings_recovery_rule()
 
@@ -1657,6 +1780,7 @@ DEFAULT_RECOVERY_RULES: tuple[RecoveryRule, ...] = (
     recover_type0_nikhahit,
     recover_type0_outline_map,
     recover_type1_macthai_outline,
+    recover_type1_gid_outline,
     recover_type0_outline_model,
     recover_thai_numeral_ascii,
     recover_zapfdingbats_unassigned,

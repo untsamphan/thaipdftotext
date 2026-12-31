@@ -18,6 +18,7 @@ THAI_NUMERAL_ASCII_RULE_ID = "thai_numeral_in_ascii_converted"
 ZAPFDINGBATS_UNASSIGNED_RULE_ID = "zapfdingbats_unassigned_c1_dropped"
 TYPE0_WINGDINGS_GLYF_RULE_ID = "type0_wingdings_glyf_fingerprint"
 TRUETYPE_POST_UNI_RULE_ID = "truetype_post_uni_glyph_name"
+TYPE1_GID_OUTLINE_RULE_ID = "type1_gid_outline_recovery"
 
 DEFAULT_OUTLINE_MIN_SIM = 0.76
 DEFAULT_OUTLINE_MIN_PROB = 0.55

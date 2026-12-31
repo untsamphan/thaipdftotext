@@ -75,7 +75,7 @@ __all__ = [
 
 _PYPDF_TEXT_OPERANDS_LOCK = threading.Lock()
 
-LEAKED_GLYPH_NAME_RE = re.compile(r"/afii[0-9()]+;|/f[0-9a-fA-F()]{2,4};")
+LEAKED_GLYPH_NAME_RE = re.compile(r"/afii[0-9()]+;?|/f[0-9a-fA-F()]{2,4};")
 STANDARD_TYPOGRAPHIC_PUNCTUATION = frozenset("\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u2026")
 SYMBOL_MAPPED_MIN_CHARS = 20
 SYMBOL_MAPPED_MAX_THAI_RATIO = 0.05

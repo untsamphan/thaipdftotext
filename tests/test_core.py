@@ -1658,9 +1658,11 @@ def test_default_recovery_rules_order_contract() -> None:
     from thaipdftotext.recovery import (
         TRUETYPE_POST_UNI_RULE_ID,
         TYPE0_WINGDINGS_GLYF_RULE_ID,
+        TYPE1_GID_OUTLINE_RULE_ID,
         ZAPFDINGBATS_UNASSIGNED_RULE_ID,
         recover_truetype_post_uni,
         recover_type0_wingdings,
+        recover_type1_gid_outline,
         recover_zapfdingbats_unassigned,
     )
 
@@ -1671,12 +1673,14 @@ def test_default_recovery_rules_order_contract() -> None:
         recover_type0_nikhahit,
         recover_type0_outline_map,
         recover_type1_macthai_outline,
+        recover_type1_gid_outline,
         recover_type0_outline_model,
         recover_thai_numeral_ascii,
         recover_zapfdingbats_unassigned,
         recover_truetype_post_uni,
         recover_type0_wingdings,
     )
+    assert TYPE1_GID_OUTLINE_RULE_ID == "type1_gid_outline_recovery"
     assert TRUETYPE_POST_UNI_RULE_ID == "truetype_post_uni_glyph_name"
     assert ZAPFDINGBATS_UNASSIGNED_RULE_ID == "zapfdingbats_unassigned_c1_dropped"
     assert TYPE0_WINGDINGS_GLYF_RULE_ID == "type0_wingdings_glyf_fingerprint"

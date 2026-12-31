@@ -84,8 +84,19 @@ Some extraction warnings reflect **genuine upstream PDF defects or benign layout
   - `pdf/lpteean/tamroy_1_text.pdf`: 28 pages (e.g., `'#®#®®®#®##\n188 974-86603-9-7\n,\n,\n,\n( ).-\n.'`)
   - `pdf/lpteean/tamroy_2_text.pdf`: 28 pages (e.g., `'&(& ((((^\n16 974-87903-9-8\n,00\n( ).'`)
   - `pdf/lpteean/06_นิพพาน.pdf`: 3 pages (raw control-byte stream `\x01\x02\x03\x04...`)
+  - Batch 2 (`teachers_batch2`): `01_chah_gunjaerbhavanaluangpoocha.pdf` (2p), `03_mahabua_forestmonks.pdf` (21p), `06_mun_2625200000unse.pdf` (122p), `14_buddhadasa_pahimmapan_gmail_20180124_1241.pdf` (1p), `15_buddhadasa_unset0000unse_g8f7.pdf` (275p), `16_buddhadasa_unset0000unse_v2r0.pdf` (90p)
 - **Why not auto-fixed:** The PDF text layer contains no recoverable Thai glyphs or character mappings; only Thai OCR on the rendered page images (or replacing with a digital-born PDF) can recover the text.
 - **Downstream handling:** Flag with `ocr_garbage_suspected` and route to external Thai OCR or manual substitution.
+
+### 7. Image-Only & Stylized Display Font Abstentions (Batch 2)
+
+- **Warning:** `blank_extracted_page` + `blank_page_with_xobject` (image-only); `outline_glyph_abstained` (`DBStick-Normal`)
+- **Status:** Notice only — unrecoverable without OCR / intentionally abstained on stylized display glyphs
+- **Observed occurrences:**
+  - `11_kamkhian_dhammayatralampataoreports.pdf`: 60/60 pages image-only (`0` extracted chars).
+  - `12_kamkhian_shortcuttoenlightenment.pdf`: 177/177 pages image-only (`0` extracted chars).
+  - `08_pramote_pm_book.pdf`: 6 pages abstained (11 glyphs) in stylized display font `/JKFPCL+DBStick-Normal` (`max_sim: 0.737–0.903`, `low_prob` / `ood_low_sim`).
+- **Why not auto-fixed:** Image-only pages have no text operators; stylized display outlines fall below confidence/similarity thresholds and are kept abstained rather than guessed.
 
 ### 6. Explicit Alternate Glyph Name Encoding Source Typo (`UPC-Merremia` `uni0E0E.alt1`)
 
