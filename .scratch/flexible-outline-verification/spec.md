@@ -33,7 +33,10 @@ Full experimental results, verified benchmark comparisons, and architectural det
    - Fix `build_datasets.py` CFF width extraction (`gobj.draw(NullPen())` before reading `gobj.width`).
    - Fix `exp4b_true_nonthai_audit.py` to decode `/TrueType` `/Encoding` and `/Type1` Latin fonts in non-Thai PDFs.
    - Fix `exp5_orthographic_tiebreak.py` to strip `TJ < -180` fake spaces and isolate the genuine Pali slice of `DailyPrayer.pdf`.
-2. **Build open-licensed multi-script training bank**: Assemble 100+ open Thai fonts (TLWG + Google Fonts: looped serif, looped sans, loopless, calligraphic, bold/italic) + Latin reference fonts + all `GSUB` positional alternates (`ญ`/`ฐ`, shifted tone/vowel marks) to eliminate the macOS 19-font loopless/calligraphic/PUA training gap.
+2. **Build open-licensed multi-script training bank** (keep binaries strictly local under `.tmp/font_bank/`):
+   - **Tier 1 (`SIL OFL 1.1` / `Apache-2.0`)**: Google Fonts Thai across looped serif/sans (`Sarabun`, `Noto Serif Thai`, `Noto Sans Thai Looped`, `IBM Plex Sans Thai Looped`, `Taviraj`, `Trirong`, `Pridi`, `Maitree`, `Athiti`, `Niramit`, `Fahkwang`), loopless geometric (`Noto Sans Thai`, `IBM Plex Sans Thai`, `Anuphan`, `Prompt`, `Kanit`, `Mitr`, `Bai Jamjuree`, `Chakra Petch`, `K2D`, `KoHo`, `Kodchasan`, `Krub`), and calligraphic/display (`Charm`, `Charmonman`, `Srisakdi`, `Chonburi`, `Sriracha`, `Pattaya`, `Itim`, `Mali`), with Variable Fonts instantiated at `wght=300/400/700`, plus Liberation/Croscore + Google Fonts Latin/monospace/script + negative-only `Noto Sans Symbols/Math`, harvesting all `GSUB` + PUA alternates.
+   - **Tier 2 (`GPLv2+` ablation)**: `fonts-tlwg`, 13 Thai National Fonts (SIPA/DIP, deduplicated against OFL derivatives at `cos > 0.995`), and Unicode-`cmap`-verified JS Fonts (explicitly holding out `JSJindara` during zero-shot benchmarking).
+   - **Excluded**: Proprietary Windows Thai fonts (`AngsanaNew`, `CordiaNew`, `*UPC`, `Leelawadee UI`, `Tahoma`) — keep strictly as held-out evaluation targets in `T1`–`T3` to preserve EULA safety and honest zero-shot generalization.
 3. **Run integrated 5-stage benchmark**: Evaluate `MultiScript (Thai + GSUB + ASCII/punct) + K=3 int8 Proto-MLLR + Uniq + context-conditioned RunScript + 0-KB Ortho Rules` end-to-end, and benchmark Hybrid `K=3` RBF+MLP vs. an offline-trained `int8` tiny 2D depthwise-separable CNN (`~25–50 KB`).
 4. **Optional `[oracle]` extra**: Evaluate integrating `OpenThai2.2-OCR-Text` (Apache-2.0, `~8 MB` ONNX) as an optional offline curation/audit oracle so outline maps and candidate recoveries can be verified automatically without a system PDF renderer.
 
@@ -47,6 +50,7 @@ Full experimental results, verified benchmark comparisons, and architectural det
 1. **Runtime outline parser dependency**: Implement pure-stdlib composite `glyf` + CFF Type 2 charstring decoding (~250–350 lines for CFF) vs. offering `fontTools` as an optional `[outline]` extra (or core dependency).
 2. **Policy for Thai-numeral-in-ASCII fonts (`UPCMNumeric`, `DBChuanPimPSU-Light`, `TEPCChulaNarak`, `TEPCCM-Prasanmit`)**: Preserve `/ToUnicode` ASCII `'0'–'9'` or emit the visually rendered Thai digits `๐–๙` (detected reliably by outline verification).
 3. **Initial Phase A landing target**: Ship Phase A first as an offline audit/curation CLI or module (`[oracle]`/`scripts/`) before enabling runtime recovery in `DEFAULT_RECOVERY_RULES`.
+4. **Shipped model training-license boundary**: Keep shipped `int8` weights strictly `SIL OFL 1.1` / `Apache-2.0` (Tier 1 only) or incorporate Tier 2 `GPLv2+` fonts (`fonts-tlwg`, SIPA, JS Fonts) if ablation proves a significant zero-shot gain on unseen commercial PDF fonts.
 
 ## Shared Definition of Done
 
