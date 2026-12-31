@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # Spec: Encoding Anomaly Detectors & Form XObject Font Collection
 

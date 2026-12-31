@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # Spec: Encoding Recovery & Verification for Watsom 10-PDF Corpus
 
