@@ -29,8 +29,10 @@ thaipdftotext input.pdf --diagnostics-dir .tmp/run1
 
 `thaipdftotext` recursively collects fonts from both page `/Resources` and nested `/Form` XObjects (with cycle protection), inventories `U+FFFD` destination source codes in `ToUnicode` CMaps (`fffd_source_codes` in `fonts.json`), records every deterministic recovery action in `recovery_provenance` (`pages.jsonl`/`summary.json`), and emits per-page anomaly warnings on `stderr` (and in `pages.jsonl`/`summary.json`):
 
-- `unknown_private_use_characters` — unmapped PUA code points preserved verbatim.
-- `replacement_character` — `U+FFFD` characters in extracted text.
+- `unknown_private_use_characters` — unmapped PUA code points preserved verbatim (prints codepoints/counts on `stderr`).
+- `c1_control_character` — C1 control characters (`U+0080–U+009F`) preserved verbatim (prints codepoints/counts on `stderr`).
+- `replacement_character` — `U+FFFD` characters in extracted text (prints `U+FFFD` count on `stderr`).
+- `outline_glyph_abstained` — glyphs abstained during outline verification on that page (prints codepoint/code key and reason on `stderr`).
 - `leaked_glyph_name` — leaked PostScript/AGL glyph-name tokens (`/afii...;`, `/f7xx;`).
 - `symbol_mapped_text_suspected` — high density of Latin-1/symbol/math characters with near-zero Thai Unicode (common when `ToUnicode` CMaps use Mac symbol glyph names).
 - `thai_numeral_in_ascii_converted` — font-level consensus (`>= 3` ASCII digit glyphs `'0'–'9'`, `>= 80%` matching visual Thai numerals `๐–๙`) triggered automatic conversion in `decoded.txt` (`raw.txt` stays untouched).
@@ -60,7 +62,7 @@ src/thaipdftotext/
     MODEL_CARD.md   # Training provenance & verified zero-shot benchmarks
   recovery/         # Raw-byte recovery rules, data loaders, and DEFAULT_RECOVERY_RULES
     data.py         # Rule IDs, verified MacThai/non-Thai maps, packaged JSON loaders
-    rules.py        # FontContext, RawTextRun, RecoveryAction, 8 recovery rules
+    rules.py        # FontContext, RawTextRun, RecoveryAction, 10 recovery rules
   decode.py         # Documented Windows/Mac Thai PUA_TO_THAI mapping
   normalize.py      # Thai Unicode normalization and intracluster-space detection
   cli.py            # CLI entry point
