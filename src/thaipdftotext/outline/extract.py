@@ -327,7 +327,9 @@ def extract_type1_cff_glyphs(font_dict: dict[str, Any]) -> list[dict[str, Any]]:
     cff_enc = getattr(top, "Encoding", None)
     records: list[dict[str, Any]] = []
     seen_gnames: set[str] = set()
+    seen_codes: set[int] = set()
     for code, gname in sorted(diffs.items()):
+        seen_codes.add(code)
         if gname not in cs:
             continue
         seen_gnames.add(gname)
@@ -343,8 +345,9 @@ def extract_type1_cff_glyphs(font_dict: dict[str, Any]) -> list[dict[str, Any]]:
             records.append(rec)
     if isinstance(cff_enc, list):
         for code, gname in enumerate(cff_enc):
-            if gname in seen_gnames or gname not in cs:
+            if code in seen_codes or gname in seen_gnames or gname not in cs:
                 continue
+            seen_codes.add(code)
             seen_gnames.add(gname)
             rec = extract_glyph_record(
                 cs,

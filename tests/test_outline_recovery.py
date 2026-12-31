@@ -806,3 +806,16 @@ def test_differences_space_doublemap_recovery() -> None:
     assert action.rule_id == LEAKED_GLYPH_NAME_RULE_ID
     assert action.recovered_text == "2 T"
     assert action.count == 1
+
+
+def test_type1_cff_differences_takes_precedence_over_internal_encoding_on_lpteean13() -> None:
+    from thaipdftotext.extract import extract_pdf
+
+    sample = Path("pdf/lpteean/13_จิตหลุดพ้น_แล้วญาณย่อมมี.pdf")
+    if not sample.is_file():
+        pytest.skip("lpteean 13 PDF not present")
+    pages, summary = extract_pdf(sample)
+    assert "สงวนสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ.๒๕๒๑" in pages[0]["decoded_text"]
+    assert "ı" not in pages[0]["decoded_text"]
+    assert "outline_glyph_abstained" not in pages[0]["warnings"]
+    assert summary.get("outline_diagnostics") is None
