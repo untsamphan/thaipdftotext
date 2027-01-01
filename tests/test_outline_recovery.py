@@ -31,9 +31,12 @@ from thaipdftotext.outline import (
 from thaipdftotext.recovery import (
     THAI_NUMERAL_ASCII_RULE_ID,
     TYPE0_OUTLINE_MODEL_RULE_ID,
+    TYPE1_GID_OUTLINE_RULE_ID,
     TYPE1_MACTHAI_OUTLINE_RULE_ID,
     make_thai_numeral_ascii_recovery_rule,
+    make_truetype_post_uni_recovery_rule,
     make_type0_outline_model_recovery_rule,
+    make_type1_gid_outline_recovery_rule,
     make_type1_macthai_outline_recovery_rule,
 )
 
@@ -220,6 +223,22 @@ def _build_synth_type0_ttf(*, include_tofu: bool = False, include_ood: bool = Fa
     return buf.getvalue()
 
 
+def test_type0_thai_context_cannot_promote_weak_lookalike(tmp_path: Path) -> None:
+    ttf_bytes = _build_synth_type0_ttf()
+    font = _make_type0_font(ttf_bytes, {1: "ก", 4: "\ufffd"}, "/TEST+LatinInThai")
+    latin = next(rec for rec in extract_type0_glyphs(font) if rec["cid"] == 4)
+    feature = extract_calibrated_hybrid(latin, slant_k=0.0, y_base=0.0, y_cap=0.50)
+    model = _build_proto_model({"U": feature, "u": [0.8 * v for v in feature], "บ": [-v for v in feature]})
+    model.b2[:] = [4.0, 0.0, -4.0]
+    pdf = tmp_path / "latin_in_thai.pdf"
+    _write_single_page_pdf(pdf, font, b"BT /F1 12 Tf 72 350 Td <00010004> Tj ET")
+
+    pages, _ = extract_pdf(pdf, recovery_rules=[make_type0_outline_model_recovery_rule(model=model)])
+
+    assert pages[0]["raw_text"] == "ก\ufffd"
+    assert pages[0]["decoded_text"] == "กU"
+
+
 def test_runtime_type0_unseen_bucket_c_and_raw_text_untouched(tmp_path: Path) -> None:
     ttf_bytes = _build_synth_type0_ttf(include_tofu=True, include_ood=False)
     true_map = {1: "\u0e04", 2: "\u0e4d", 3: "\u0e32", 4: "\u0e16", 5: "\u0e3a"}  # ค ํ า ถ ฺ
@@ -404,6 +423,147 @@ def test_runtime_type1_macthai_cff_unseen_hungarian_recovery(tmp_path: Path) -> 
     assert pages[0]["decoded_text"] == "\u0e01\u0e02\u0e04\u0e07"
     assert summary["schema_version"] == 1
     assert summary["recovery_provenance"]["rules_applied"] == {TYPE1_MACTHAI_OUTLINE_RULE_ID: 4}
+
+
+def _gid_font() -> tuple[DictionaryObject, OutlineModel]:
+    from fontTools.ttLib import TTFont
+
+    fb = FontBuilder(1000, isTTF=False)
+    charstrings = {
+        ".notdef": T2CharStringPen(500, None).getCharString(),
+        "G1": _poly_t2cs([(80, 0), (140, 500), (420, 500), (460, 0), (380, 0), (350, 410), (190, 410), (160, 0)]),
+        "G2": _poly_t2cs([(100, 0), (100, 500), (420, 500), (420, 410), (190, 410), (190, 0)]),
+        "G3": _poly_t2cs([(380, 500), (460, 500), (460, 0), (120, 180), (160, 260), (370, 140)]),
+        "G4": _poly_t2cs([(190, 0), (100, 200), (100, 330), (190, 530), (260, 530), (190, 330), (190, 200), (260, 0)]),
+    }
+    fb.setupGlyphOrder(list(charstrings))
+    fb.setupCharacterMap({})
+    fb.setupCFF("SynthGID", {}, charstrings, {})
+    fb.setupHorizontalMetrics(dict.fromkeys(charstrings, (520, 0)))
+    fb.setupHorizontalHeader(ascent=800, descent=-200)
+    fb.setupNameTable({"familyName": "SynthGID", "styleName": "Regular"})
+    fb.setupOS2()
+    fb.setupPost()
+    raw_otf = io.BytesIO()
+    fb.font.save(raw_otf)
+    ff3 = DecodedStreamObject()
+    with TTFont(raw_otf) as tt:
+        ff3.set_data(tt.reader["CFF "])
+    ff3[NameObject("/Subtype")] = NameObject("/Type1C")
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/SynthGID"),
+        NameObject("/Encoding"): DictionaryObject({
+            NameObject("/Differences"): ArrayObject([
+                NumberObject(1), *(NameObject(f"/G{i}") for i in range(1, 6)), NameObject("/parenright"),
+            ]),
+        }),
+        NameObject("/FontDescriptor"): DictionaryObject({NameObject("/FontFile3"): ff3}),
+    })
+    characters = {1: "ก", 2: "ข", 3: "ง", 4: "("}
+    features = {
+        characters[rec["byte_val"]]: extract_calibrated_hybrid(rec, slant_k=0.0, y_base=0.0, y_cap=0.50)
+        for rec in extract_type1_cff_glyphs(font) if "byte_val" in rec
+    }
+    return font, _build_proto_model(features)
+
+
+def test_type1_gid_recovers_punctuation_with_its_own_outline_score(tmp_path: Path) -> None:
+    font, model = _gid_font()
+    pdf = tmp_path / "gid_punctuation.pdf"
+    _write_single_page_pdf(pdf, font, b"BT /F1 12 Tf 72 350 Td <0104020306> Tj ET")
+
+    pages, summary = extract_pdf(pdf, recovery_rules=[make_type1_gid_outline_recovery_rule(model=model)])
+
+    assert pages[0]["raw_text"] == "/G1/G4/G2/G3)"
+    assert pages[0]["decoded_text"] == "ก(ขง)"
+    assert summary["recovery_provenance"]["rules_applied"] == {TYPE1_GID_OUTLINE_RULE_ID: 4}
+
+
+@pytest.mark.parametrize("embedded", [True, False], ids=["missing-glyph", "missing-program"])
+def test_type1_gid_preserves_and_reports_unresolved_names(tmp_path: Path, embedded: bool) -> None:
+    from thaipdftotext.cli import _format_warning
+
+    font, model = _gid_font()
+    if not embedded:
+        del font[NameObject("/FontDescriptor")]
+    pdf = tmp_path / "unresolved_gid.pdf"
+    operands = b"010505" if embedded else b"0505"
+    _write_single_page_pdf(pdf, font, b"BT /F1 12 Tf 72 350 Td <" + operands + b"> Tj ET")
+
+    pages, summary = extract_pdf(pdf, recovery_rules=[make_type1_gid_outline_recovery_rule(model=model)])
+
+    page = pages[0]
+    assert page["raw_text"] == ("/G1/G5/G5" if embedded else "/G5/G5")
+    assert page["decoded_text"] == ("ก/G5/G5" if embedded else "/G5/G5")
+    assert page["leaked_glyph_name_count"] == summary["leaked_glyph_name_count"] == 2
+    assert "outline_glyph_abstained" in page["warnings"]
+    warning = _format_warning(pdf.name, page, "outline_glyph_abstained")
+    assert all(detail in warning for detail in ("page 1", "/SynthGID", "/G5", "byte:5"))
+
+
+def test_type1_gid_font_recovery_is_independent_of_document_order(tmp_path: Path) -> None:
+    font, model = _gid_font()
+    present = tmp_path / "gid_embedded.pdf"
+    missing = tmp_path / "gid_missing.pdf"
+    content = b"BT /F1 12 Tf 72 350 Td <01> Tj ET"
+    _write_single_page_pdf(present, font, content)
+    del font[NameObject("/FontDescriptor")]
+    _write_single_page_pdf(missing, font, content)
+
+    for order in ((present, missing), (missing, present)):
+        rule = make_type1_gid_outline_recovery_rule(model=model)
+        output = {pdf: extract_pdf(pdf, recovery_rules=[rule])[0][0]["decoded_text"] for pdf in order}
+        assert output == {present: "ก", missing: "/G1"}
+
+
+def _named_truetype_font(embedded_name: str) -> DictionaryObject:
+    from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
+
+    fb = FontBuilder(1000, isTTF=True)
+    fb.setupGlyphOrder([".notdef", embedded_name])
+    fb.setupCharacterMap({})
+    mac_cmap = CmapSubtable.newSubtable(0)
+    mac_cmap.platformID, mac_cmap.platEncID, mac_cmap.language = 1, 0, 0
+    mac_cmap.cmap = {1: embedded_name}
+    fb.font["cmap"].tables.append(mac_cmap)
+    fb.setupGlyf({
+        ".notdef": TTGlyphPen(None).glyph(),
+        embedded_name: _poly_ttglyph([(80, 0), (140, 500), (420, 500), (460, 0), (360, 400), (190, 400)]),
+    })
+    fb.setupHorizontalMetrics({".notdef": (520, 0), embedded_name: (520, 80)})
+    fb.setupHorizontalHeader(ascent=800, descent=-200)
+    fb.setupNameTable({"familyName": "SynthNamed", "styleName": "Regular"})
+    fb.setupOS2()
+    fb.setupPost()
+    buffer = io.BytesIO()
+    fb.font.save(buffer)
+    ff2 = DecodedStreamObject()
+    ff2.set_data(buffer.getvalue())
+    cmap = DecodedStreamObject()
+    cmap.set_data(_cmap_1byte({1: "\uf71b"}))
+    return DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/TrueType"),
+        NameObject("/BaseFont"): NameObject("/SynthNamed"),
+        NameObject("/ToUnicode"): cmap,
+        NameObject("/FontDescriptor"): DictionaryObject({NameObject("/FontFile2"): ff2}),
+    })
+
+
+def test_truetype_recovery_uses_each_documents_embedded_font(tmp_path: Path) -> None:
+    expected = {tmp_path / "ko.pdf": "ก", tmp_path / "kho.pdf": "ข", tmp_path / "missing.pdf": "\uf71b"}
+    for pdf, name in zip(expected, ("uni0E01.alt1", "uni0E02.alt1", "uni0E01.alt1")):
+        font = _named_truetype_font(name)
+        if pdf.name == "missing.pdf":
+            del font[NameObject("/FontDescriptor")]
+        _write_single_page_pdf(pdf, font, b"BT /F1 12 Tf 72 350 Td <01> Tj ET")
+
+    for order in (list(expected), list(reversed(expected))):
+        rule = make_truetype_post_uni_recovery_rule()
+        output = {pdf: extract_pdf(pdf, recovery_rules=[rule])[0][0]["decoded_text"] for pdf in order}
+        assert output == expected
 
 
 def test_sample_02_preserves_f71b_tofu_box_with_default_rules(tmp_path: Path) -> None:

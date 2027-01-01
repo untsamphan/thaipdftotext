@@ -64,6 +64,8 @@ def _format_warning(pdf_name: str, page: dict[str, object], warning: str) -> str
                 code_key = str(item.get("code_key", ""))
                 reason = str(item.get("reason", ""))
                 label = f"{codepoint} [{code_key}]" if codepoint else code_key
+                if item.get("glyph_name"):
+                    label = f"{item['font_base_font']} {label}"
                 parts.append(f"{label}: {reason}" if reason else label)
             if parts:
                 return f"{prefix} ({', '.join(parts)})"

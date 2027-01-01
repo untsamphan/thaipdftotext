@@ -653,6 +653,27 @@ def test_cli_diagnostics_include_default_recovery_provenance(
         }
 
 
+def test_recover_leaked_afii_name_without_semicolon(tmp_path: Path) -> None:
+    writer = PdfWriter()
+    font = writer._add_object(_make_differences_cmap_font(
+        writer, "/TEST+BareAFII", [0x41, "/afii59681", "/parenright"], _macthai_cmap({0x42: ord(")")})
+    ))
+    page = writer.add_blank_page(width=400, height=400)
+    page[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})})
+    stream = DecodedStreamObject()
+    stream.set_data(b"BT /F1 12 Tf 72 350 Td <4142> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    pdf = tmp_path / "bare_afii.pdf"
+    with pdf.open("wb") as handle:
+        writer.write(handle)
+
+    pages, summary = extract_pdf(pdf)
+
+    assert pages[0]["raw_text"] == "/afii59681)"
+    assert pages[0]["decoded_text"] == "ก)"
+    assert summary["recovery_provenance"]["rules_applied"] == {LEAKED_GLYPH_NAME_RULE_ID: 1}
+
+
 def test_recover_leaked_glyph_names_positive_with_digit_mangling(tmp_path: Path) -> None:
     writer = PdfWriter()
     page = writer.add_blank_page(width=400, height=400)

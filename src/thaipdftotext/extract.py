@@ -30,6 +30,7 @@ from thaipdftotext.normalize import find_intracluster_spaces
 from thaipdftotext.recovery import (
     DEFAULT_RECOVERY_RULES,
     THAI_NUMERAL_ASCII_RULE_ID,
+    TYPE1_GID_OUTLINE_RULE_ID,
     VERIFIED_NON_THAI_GLYPH_NAMES,
     FontContext,
     OutlineDiagnosticsSink,
@@ -45,6 +46,7 @@ from thaipdftotext.recovery import (
     reset_active_outline_diagnostics,
     set_active_outline_diagnostics,
 )
+from thaipdftotext.recovery.rules import _font_analysis_scope, _FontAnalysisCache
 from thaipdftotext.ttf import _extract_type0_fontfile2_bytes, _resolve_dict
 
 __all__ = [
@@ -327,8 +329,8 @@ def _merge_outline_diagnostics(inventory: dict[str, Any], sink: OutlineDiagnosti
     by_font: dict[tuple[str, str | None], dict[str, Any]] = {}
     for entry in inventory.values():
         by_font[(str(entry.get("base_font", "")), entry.get("to_unicode_sha256"))] = entry
-    for font_id, diag in sink.items():
-        target = by_font.get(font_id)
+    for (base_font, cmap_sha, _), diag in sink.items():
+        target = by_font.get((base_font, cmap_sha))
         if target is None:
             continue
         existing = target.setdefault(
@@ -357,6 +359,7 @@ def extract_page(
     *,
     recovery_rules: Sequence[RecoveryRule] = DEFAULT_RECOVERY_RULES,
     run_observer: Callable[[RawTextRun], None] | None = None,
+    _font_analysis_cache: _FontAnalysisCache | None = None,
 ) -> dict[str, Any]:
     """Extract one PDF page with raw/decoded text, font inventory, and anomaly warnings."""
     font_keys = _collect_fonts(page, inventory)
@@ -500,11 +503,12 @@ def extract_page(
                 used_fonts_needing_map_review.add(name or "unknown")
 
     outline_diag_sink: OutlineDiagnosticsSink = {}
-    diag_token = set_active_outline_diagnostics(outline_diag_sink)
-    try:
-        raw = page.extract_text(visitor_text=visitor, visitor_operand_before=before, visitor_operand_after=after) or ""
-    finally:
-        reset_active_outline_diagnostics(diag_token)
+    with _font_analysis_scope(_font_analysis_cache):
+        diag_token = set_active_outline_diagnostics(outline_diag_sink)
+        try:
+            raw = page.extract_text(visitor_text=visitor, visitor_operand_before=before, visitor_operand_after=after) or ""
+        finally:
+            reset_active_outline_diagnostics(diag_token)
     _merge_outline_diagnostics(inventory, outline_diag_sink)
     decoded_source = _extract_with_recovered_runs(page, recovered_overrides) if recovered_runs > 0 else raw
     decoded = decode_glyphs(decoded_source)
@@ -513,9 +517,13 @@ def extract_page(
     reserved_thai = count_codepoints("".join(char for char in decoded if is_reserved_thai_codepoint(char)))
     replacement_character_count = decoded.count("\ufffd")
     outline_abstained_glyphs: list[dict[str, str]] = []
-    for (font_base_font, _sha), diag in outline_diag_sink.items():
+    unresolved_gid_count = 0
+    for (font_base_font, _sha, _identity), diag in outline_diag_sink.items():
+        is_gid = diag["rule_id"] == TYPE1_GID_OUTLINE_RULE_ID
         for code_key, g_diag in diag.get("glyphs", {}).items():
-            if g_diag.get("status") == "abstained":
+            if is_gid:
+                unresolved_gid_count += g_diag["occurrences"]
+            if is_gid or g_diag.get("status") == "abstained":
                 declared = g_diag.get("declared_char")
                 item: dict[str, str] = {
                     "font_base_font": font_base_font,
@@ -524,10 +532,12 @@ def extract_page(
                 }
                 if isinstance(declared, str) and declared:
                     item["codepoint"] = f"U+{ord(declared[0]):04X}" if len(declared) == 1 else declared
+                if is_gid:
+                    item["glyph_name"] = declared
                 outline_abstained_glyphs.append(item)
     spacing_issues = find_intracluster_spaces(decoded)
     anomaly = _encoding_anomaly_counts(decoded)
-    leaked_glyph_name_count = anomaly["leaked_glyph_name_count"]
+    leaked_glyph_name_count = anomaly["leaked_glyph_name_count"] + unresolved_gid_count
     non_ws_count = anomaly["non_ws_count"]
     thai_count = anomaly["thai_count"]
     symbol_mapped_char_count = anomaly["symbol_mapped_char_count"]
@@ -624,6 +634,7 @@ def extract_pdf(
     pdf_hash = hashlib.sha256(pdf_bytes).hexdigest()
     reader = PdfReader(path)
     inventory: dict[str, Any] = {}
+    font_analysis_cache: _FontAnalysisCache = {}
     pages: list[dict[str, Any]] = []
     warning_counts: Counter[str] = Counter()
     unknown_pua_totals: Counter[str] = Counter()
@@ -643,6 +654,7 @@ def extract_pdf(
             inventory,
             recovery_rules=recovery_rules,
             run_observer=run_observer,
+            _font_analysis_cache=font_analysis_cache,
         )
         pages.append(data)
         warning_counts.update(data["warnings"])

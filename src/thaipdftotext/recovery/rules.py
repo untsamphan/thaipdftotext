@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import contextvars
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypeVar, cast
+
+from pypdf._cmap import _parse_encoding
+from pypdf.generic import DictionaryObject
 
 from thaipdftotext.cmap import _parse_single_byte_tounicode, _parse_tounicode_maps
 from thaipdftotext.decode import (
@@ -92,11 +96,38 @@ _DIGIT_GLYPH_NAMES: dict[str, str] = {
     "nine": "9",
 }
 
-OutlineDiagnosticsSink = dict[tuple[str, str | None], dict[str, Any]]
+OutlineDiagnosticsSink = dict[tuple[str, str | None, int], dict[str, Any]]
 _ACTIVE_OUTLINE_DIAGNOSTICS: contextvars.ContextVar[OutlineDiagnosticsSink | None] = contextvars.ContextVar(
     "thaipdftotext_active_outline_diagnostics",
     default=None,
 )
+_FontAnalysis = TypeVar("_FontAnalysis")
+_FontAnalysisCache = dict[tuple[object, int], tuple[dict[str, Any], Any]]
+_ACTIVE_FONT_ANALYSIS: contextvars.ContextVar[_FontAnalysisCache | None] = contextvars.ContextVar(
+    "thaipdftotext_font_analysis", default=None
+)
+
+
+@contextmanager
+def _font_analysis_scope(cache: _FontAnalysisCache | None) -> Iterator[None]:
+    token = _ACTIVE_FONT_ANALYSIS.set({} if cache is None else cache)
+    try:
+        yield
+    finally:
+        _ACTIVE_FONT_ANALYSIS.reset(token)
+
+
+def _cached_font_analysis(
+    font: FontContext, rule_key: object, analyze: Callable[[], _FontAnalysis]
+) -> _FontAnalysis:
+    cache = _ACTIVE_FONT_ANALYSIS.get()
+    if cache is None:
+        return analyze()
+    key = (rule_key, id(font.font_dict))
+    if key not in cache:
+        # Keep the resolved object alive for as long as its identity is a cache key.
+        cache[key] = (font.font_dict, analyze())
+    return cast(_FontAnalysis, cache[key][1])
 
 
 def set_active_outline_diagnostics(
@@ -508,7 +539,7 @@ def _record_outline_diagnostic(
     sink = _ACTIVE_OUTLINE_DIAGNOSTICS.get()
     if sink is None:
         return
-    font_id = (font.base_font, font.to_unicode_sha256)
+    font_id = (font.base_font, font.to_unicode_sha256, id(font.font_dict))
     entry = sink.setdefault(
         font_id,
         {
@@ -533,6 +564,9 @@ def _record_outline_diagnostic(
             "margin": round(float(margin), 4),
             "top3": _serialize_top3_candidates(top3),
         }
+    if rule_id == TYPE1_GID_OUTLINE_RULE_ID:
+        glyph = glyphs[code_key]
+        glyph["occurrences"] = glyph.get("occurrences", 0) + 1
 
 
 def _is_thai_cross_script_split(
@@ -618,18 +652,18 @@ def _is_suspect_type0_cmap(
     """Return True if a /Type0 font shows U+FFFD, unmapped PUA, reserved Thai, leaked syllables, suspicious U+0E33 without U+0E4D, or unmapped codes."""
     has_sara_am = False
     has_nikhahit = False
-    for val in two_byte_map.values():
-        if val == "\ufffd":
+    for mapped in two_byte_map.values():
+        if mapped == "\ufffd":
             return True
-        if val == "\u0e33":
+        if mapped == "\u0e33":
             has_sara_am = True
-        elif val == "\u0e4d":
+        elif mapped == "\u0e4d":
             has_nikhahit = True
-        if _has_unmapped_pua_char(val):
+        if _has_unmapped_pua_char(mapped):
             return True
-        if _has_reserved_thai_char(val):
+        if _has_reserved_thai_char(mapped):
             return True
-        if len(val) > 1 and any(_is_thai_unicode_char(ch) for ch in val):
+        if len(mapped) > 1 and any(_is_thai_unicode_char(ch) for ch in mapped):
             return True
     if has_sara_am and not has_nikhahit:
         return True
@@ -797,13 +831,13 @@ def _macthai_extended_candidate(tu_val: str | None) -> tuple[int, str] | None:
     return mac_byte, ext_char
 
 
-def _analyze_type1_macthai_outlines(
+def _analyze_type1_cff_outlines(
     font: FontContext,
     model: OutlineModel,
     tau_sim: float,
     one_byte_map: dict[int, str] | None = None,
 ) -> tuple[dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]], frozenset[int]] | None:
-    """Run Stages 0-3 Hungarian verification on an unseen /Type1 CFF MacThai font.
+    """Analyze Type 1 CFF outlines, using MacThai assignment only with encoding evidence.
 
     Returns (by_byte, empty_bytes) where by_byte maps byte_val ->
     (is_tofu, assigned_char, max_sim, top3_ranked, is_double_quote_outline) and empty_bytes
@@ -858,15 +892,15 @@ def _analyze_type1_macthai_outlines(
                         by_byte_q[byte_val] = (True, "", 0.0, [], False)
             return by_byte_q, empty_bytes
 
-    thai_votes = 0
-    for fx in sub_feats:
-        ranked, ms = predict_ensemble(model, fx, fx)
-        if ms >= tau_sim and ranked and is_thai_char(ranked[0][0]):
-            thai_votes += 1
+    predictions = [predict_ensemble(model, fx, fx) for fx in sub_feats]
+    thai_votes = sum(ms >= tau_sim and bool(ranked) and is_thai_char(ranked[0][0]) for ranked, ms in predictions)
     if thai_votes < max(3, int(0.6 * len(sub_recs))):
         return None
 
-    solved = solve_type1_cff_hungarian(model, sub_recs, sub_feats, y_base, y_cap)
+    if one_byte_map is None:
+        solved = [(ranked[0][0], ms, ranked[:3]) for ranked, ms in predictions]
+    else:
+        solved = solve_type1_cff_hungarian(model, sub_recs, sub_feats, y_base, y_cap)
     by_byte: dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]] = {}
     for idx, sol in zip(non_tofu_indices, solved):
         byte_val = recs[idx].get("byte_val")
@@ -915,7 +949,7 @@ def make_type1_macthai_outline_recovery_rule(
 
         cache_key = (font.to_unicode_sha256, font.base_font)
         if cache_key not in cache:
-            cache[cache_key] = _analyze_type1_macthai_outlines(
+            cache[cache_key] = _analyze_type1_cff_outlines(
                 font, _get_model(), tau_sim, one_byte_map=one_byte_map
             )
         analyzed = cache[cache_key]
@@ -1052,10 +1086,7 @@ def make_type0_outline_model_recovery_rule(
     force_verify: bool = False,
 ) -> RecoveryRule:
     """Build a Stage 0-4 confidence/margin-gated outline recovery rule for unseen /Type0 fonts."""
-    cache: dict[
-        tuple[str | None, str],
-        dict[int, tuple[bool, float, list[tuple[str, float]]]],
-    ] = {}
+    rule_key = object()
     cached_model: list[OutlineModel] = []
 
     def _get_model() -> OutlineModel:
@@ -1078,10 +1109,9 @@ def make_type0_outline_model_recovery_rule(
         if not force_verify and not _is_suspect_type0_cmap(two_byte_map, single_map, raw_bytes):
             return None
 
-        cache_key = (font.to_unicode_sha256, font.base_font)
-        if cache_key not in cache:
-            cache[cache_key] = _analyze_type0_font_outlines(font, two_byte_map, _get_model(), tau_sim)
-        analysis = cache[cache_key]
+        analysis = _cached_font_analysis(
+            font, rule_key, lambda: _analyze_type0_font_outlines(font, two_byte_map, _get_model(), tau_sim)
+        )
         if not analysis:
             return None
 
@@ -1182,50 +1212,21 @@ def make_type0_outline_model_recovery_rule(
                 parts.append(fallback)
                 continue
 
-            # Stage 4: deterministic 0-KB Thai orthographic tie-breaking on low-margin Top-3 ties.
+            # Context can flag an ambiguous outline without transferring confidence to another candidate.
             chosen = pred_char
-            gate_top3 = top3
             margin = float(top3[0][1] - top3[1][1]) if len(top3) > 1 else float(top3[0][1])
             left_ctx = "".join(parts)[-4:]
             right_ctx = "".join(
                 (tok_val if tok_val is not None else "") for _, tok_val in tokens[pos + 1 : pos + 5]
             )
             if margin < ortho_margin_gate and len(top3) > 1 and (left_ctx or right_ctx):
-                chosen_ortho = choose_orthographic_candidate(
+                chosen = choose_orthographic_candidate(
                     top3,
                     [(left_ctx, right_ctx)],
                     margin_gate=ortho_margin_gate,
                     top_k=3,
                     weight=0.75,
                 )
-                if chosen_ortho != dec_val and (chosen_ortho != pred_char or max_sim >= tau_sim):
-                    chosen = chosen_ortho
-
-            # Script-context disambiguation: when surrounded strictly by Thai chars (no ASCII letters)
-            # and Top-3 includes ASCII-letter lookalikes (e.g. loopless Prompt บ vs U/u), renormalize
-            # over Thai candidates so Latin letters do not dilute probability/margin. Never discard
-            # punctuation candidates (e.g. ” vs ้).
-            ctx_combined = left_ctx + right_ctx
-            if (
-                max_sim >= tau_sim
-                and len(top3) > 1
-                and any(_is_thai_unicode_char(ch) for ch in ctx_combined)
-                and not any(ch.isascii() and ch.isalpha() for ch in ctx_combined)
-            ):
-                thai_cands = [(c, p) for c, p in top3 if _is_thai_unicode_char(c)]
-                non_thai_cands = [(c, p) for c, p in top3 if not _is_thai_unicode_char(c)]
-                if (
-                    thai_cands
-                    and non_thai_cands
-                    and all(c.isascii() and c.isalpha() for c, _ in non_thai_cands)
-                ):
-                    total_p = sum(p for _, p in thai_cands)
-                    if total_p > 0.0:
-                        renorm = [(c, p / total_p) for c, p in thai_cands]
-                        if len(renorm) == 1:
-                            renorm.append(("", 0.0))
-                        gate_top3 = renorm
-                        chosen = renorm[0][0]
 
             # Re-verify after Stage 4 if it selected the existing value.
             if dec_val is not None and len(dec_val) == 1 and chosen == dec_val:
@@ -1234,13 +1235,15 @@ def make_type0_outline_model_recovery_rule(
 
             accepted, reason, prob, eff_margin = _passes_outline_gate(
                 max_sim,
-                gate_top3,
+                top3,
                 tau_sim=tau_sim,
                 min_prob=min_prob,
                 min_margin=min_margin,
             )
+            if accepted and chosen != pred_char:
+                accepted, reason = False, "context_candidate_unverified"
             if accepted:
-                parts.append(chosen)
+                parts.append(pred_char)
                 recovered_count += 1
             else:
                 _record_outline_diagnostic(
@@ -1590,12 +1593,9 @@ def make_type0_wingdings_recovery_rule(
 
 def make_truetype_post_uni_recovery_rule() -> RecoveryRule:
     """Recover unmapped PUA / C1 control bytes in /TrueType fonts via embedded cmap uniXXXX(.altN) names."""
-    cache: dict[tuple[str, str | None], dict[int, str]] = {}
+    rule_key = object()
 
     def _font_mac_uni_map(font: FontContext) -> dict[int, str]:
-        cache_key = (font.base_font, font.to_unicode_sha256)
-        if cache_key in cache:
-            return cache[cache_key]
         mapping: dict[int, str] = {}
         try:
             import io
@@ -1618,7 +1618,6 @@ def make_truetype_post_uni_recovery_rule() -> RecoveryRule:
                 tt.close()
         except Exception:  # noqa: BLE001
             mapping = {}
-        cache[cache_key] = mapping
         return mapping
 
     def recover(run: RawTextRun) -> RecoveryAction | None:
@@ -1637,7 +1636,7 @@ def make_truetype_post_uni_recovery_rule() -> RecoveryRule:
                 break
         if not needs_fix:
             return None
-        uni_map = _font_mac_uni_map(font)
+        uni_map = _cached_font_analysis(font, rule_key, lambda: _font_mac_uni_map(font))
         if not uni_map:
             return None
         parts: list[str] = []
@@ -1677,10 +1676,8 @@ def make_type1_gid_outline_recovery_rule(
     min_margin: float = DEFAULT_OUTLINE_MIN_MARGIN,
 ) -> RecoveryRule:
     """Recover /Type1 CFF fonts lacking /ToUnicode whose /Differences encode raw /G<n> glyph IDs."""
-    cache: dict[
-        tuple[str, tuple[tuple[int, str], ...]],
-        tuple[dict[int, tuple[bool, str, float, list[tuple[str, float]], bool]], frozenset[int]] | None,
-    ] = {}
+    rule_key = object()
+    encoding_key = object()
     cached_model: list[OutlineModel] = []
 
     def _get_model() -> OutlineModel:
@@ -1695,29 +1692,43 @@ def make_type1_gid_outline_recovery_rule(
         if font is None or font.subtype != "/Type1" or font.to_unicode_cmap is not None:
             return None
         diffs = font.differences
-        if not diffs or not any(_GID_GLYPH_NAME_RE.match(name) for name in diffs.values()):
+        if not any(_GID_GLYPH_NAME_RE.fullmatch(diffs.get(byte, "")) for byte in run.raw_bytes):
             return None
-        cache_key = (font.base_font, tuple(sorted(diffs.items())))
-        if cache_key not in cache:
-            cache[cache_key] = _analyze_type1_macthai_outlines(font, _get_model(), tau_sim)
-        analyzed = cache[cache_key]
-        if analyzed is None:
-            return None
-        by_byte, empty_bytes = analyzed
+        analyzed = _cached_font_analysis(font, rule_key, lambda: _analyze_type1_cff_outlines(font, _get_model(), tau_sim))
+        by_byte, empty_bytes = analyzed if analyzed is not None else ({}, frozenset())
 
         chars: list[str] = []
         recovered_count = 0
         for byte_val in run.raw_bytes:
+            gname = diffs.get(byte_val, chr(byte_val))
+            if not _GID_GLYPH_NAME_RE.fullmatch(gname):
+                # Replay replaces the whole operand. Preserve pypdf's encoding for adjacent named glyphs.
+                encoding = _cached_font_analysis(
+                    font, encoding_key, lambda: _parse_encoding(cast(DictionaryObject, font.font_dict))
+                )
+                chars.append(encoding.get(byte_val, gname) if isinstance(encoding, dict) else gname)
+                continue
             if byte_val in empty_bytes:
                 chars.append(" ")
                 recovered_count += 1
                 continue
             entry = by_byte.get(byte_val)
-            gname = diffs.get(byte_val, chr(byte_val))
             if entry is None:
+                _record_outline_diagnostic(
+                    font,
+                    rule_id=TYPE1_GID_OUTLINE_RULE_ID,
+                    code_key=f"byte:{byte_val}",
+                    status="abstained",
+                    reason="font_analysis_unavailable" if analyzed is None else "glyph_outline_unavailable",
+                    declared_char=gname,
+                    max_sim=0.0,
+                    prob=0.0,
+                    margin=0.0,
+                    top3=[],
+                )
                 chars.append(gname)
                 continue
-            is_tofu, assigned_char, max_sim, top3, _is_quote = entry
+            is_tofu, _, max_sim, top3, _is_quote = entry
             if is_tofu:
                 _record_outline_diagnostic(
                     font,
@@ -1740,8 +1751,8 @@ def make_type1_gid_outline_recovery_rule(
                 min_prob=min_prob,
                 min_margin=min_margin,
             )
-            if accepted and assigned_char:
-                chars.append(assigned_char)
+            if accepted:
+                chars.append(top3[0][0])
                 recovered_count += 1
             else:
                 _record_outline_diagnostic(
