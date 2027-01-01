@@ -168,6 +168,7 @@ class RawTextRun:
     cm: tuple[float, ...]
     tm: tuple[float, ...]
     scope_path: tuple[str, ...]
+    following_tj_bytes: tuple[bytes, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -644,10 +645,20 @@ def _has_reserved_thai_char(text: str) -> bool:
     return any(is_reserved_thai_codepoint(ch) for ch in text)
 
 
+def _is_space_before_sara_aa(values: list[str | None], pos: int) -> bool:
+    if values[pos] != " " or pos + 1 >= len(values):
+        return False
+    next_value = values[pos + 1]
+    return next_value == "า" or (
+        next_value in ("่", "้", "๊", "๋") and pos + 2 < len(values) and values[pos + 2] == "า"
+    )
+
+
 def _is_suspect_type0_cmap(
     two_byte_map: dict[int, str],
     single_map: dict[int, str],
     raw_bytes: bytes,
+    following_values: tuple[str | None, ...] = (),
 ) -> bool:
     """Return True if a /Type0 font shows U+FFFD, unmapped PUA, reserved Thai, leaked syllables, suspicious U+0E33 without U+0E4D, or unmapped codes."""
     has_sara_am = False
@@ -668,20 +679,11 @@ def _is_suspect_type0_cmap(
     if has_sara_am and not has_nikhahit:
         return True
     tokens = _tokenize_type0_run(raw_bytes, two_byte_map, single_map)
-    for idx, (code, val) in enumerate(tokens):
-        if code is not None and val is None:
-            return True
-        if val == " " and idx + 1 < len(tokens):
-            nxt = tokens[idx + 1][1]
-            if nxt == "\u0e32" or (
-                nxt is not None
-                and len(nxt) == 1
-                and 0x0E48 <= ord(nxt) <= 0x0E4B
-                and idx + 2 < len(tokens)
-                and tokens[idx + 2][1] == "\u0e32"
-            ):
-                return True
-    return False
+    values = [val for _, val in tokens] + list(following_values)
+    return any(
+        code is not None and (val is None or _is_space_before_sara_aa(values, idx))
+        for idx, (code, val) in enumerate(tokens)
+    )
 
 
 def _is_macthai_candidate_cmap(one_byte_map: dict[int, str]) -> bool:
@@ -1106,7 +1108,12 @@ def make_type0_outline_model_recovery_rule(
         single_map, two_byte_map = _parse_tounicode_maps(font.to_unicode_cmap, font.to_unicode_sha256)
         if not two_byte_map:
             return None
-        if not force_verify and not _is_suspect_type0_cmap(two_byte_map, single_map, raw_bytes):
+        following_values = tuple(
+            val
+            for prefix in run.following_tj_bytes
+            for _, val in _tokenize_type0_run(prefix, two_byte_map, single_map)
+        )[:2]
+        if not force_verify and not _is_suspect_type0_cmap(two_byte_map, single_map, raw_bytes, following_values):
             return None
 
         analysis = _cached_font_analysis(
@@ -1117,6 +1124,7 @@ def make_type0_outline_model_recovery_rule(
 
         # Pre-tokenize run into (code, declared_val) pairs so Stage 4 has left/right context.
         tokens = _tokenize_type0_run(raw_bytes, two_byte_map, single_map)
+        values = [val for _, val in tokens] + list(following_values)
         cmap_has_reserved_thai = any(_has_reserved_thai_char(v) for v in two_byte_map.values())
 
         parts: list[str] = []
@@ -1166,24 +1174,14 @@ def make_type0_outline_model_recovery_rule(
             # tokens (unmapped, U+FFFD, unmapped PUA, leaked multi-char Thai syllables, or
             # Bucket C single-glyph sara-am mismaps) so clean glyphs in stylized/loopless
             # fonts are never corrupted.
+            is_space_before_sara_aa = _is_space_before_sara_aa(values, pos)
             if not force_verify:
-                is_space_before_sara_am = False
-                if val == " " and pos + 1 < len(tokens):
-                    nxt = tokens[pos + 1][1]
-                    if nxt == "\u0e32" or (
-                        nxt is not None
-                        and len(nxt) == 1
-                        and 0x0E48 <= ord(nxt) <= 0x0E4B
-                        and pos + 2 < len(tokens)
-                        and tokens[pos + 2][1] == "\u0e32"
-                    ):
-                        is_space_before_sara_am = True
                 is_suspect_token = (
                     val is None
                     or val == "\ufffd"
                     or _has_unmapped_pua_char(val)
                     or _has_reserved_thai_char(val)
-                    or is_space_before_sara_am
+                    or (is_space_before_sara_aa and pred_char == "ํ")
                     or any(0x2300 <= ord(ch) <= 0x23FF for ch in val)
                     or (len(val) > 1 and any(_is_thai_unicode_char(ch) for ch in val))
                     or (val == "\u0e33" and pred_char in ("\u0e32", "\u0e4d"))
@@ -1216,9 +1214,8 @@ def make_type0_outline_model_recovery_rule(
             chosen = pred_char
             margin = float(top3[0][1] - top3[1][1]) if len(top3) > 1 else float(top3[0][1])
             left_ctx = "".join(parts)[-4:]
-            right_ctx = "".join(
-                (tok_val if tok_val is not None else "") for _, tok_val in tokens[pos + 1 : pos + 5]
-            )
+            right_limit = pos + 5 if is_space_before_sara_aa else min(pos + 5, len(tokens))
+            right_ctx = "".join(tok_val or "" for tok_val in values[pos + 1 : right_limit])
             if margin < ortho_margin_gate and len(top3) > 1 and (left_ctx or right_ctx):
                 chosen = choose_orthographic_candidate(
                     top3,

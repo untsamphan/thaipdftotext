@@ -178,13 +178,17 @@ def _make_type0_font(ttf_bytes: bytes, tounicode_map: dict[int, str], base_font:
     )
 
 
-def _build_synth_type0_ttf(*, include_tofu: bool = False, include_ood: bool = False) -> bytes:
+def _build_synth_type0_ttf(
+    *, include_tofu: bool = False, include_ood: bool = False, include_space: bool = False
+) -> bytes:
     fb = FontBuilder(1000, isTTF=True)
     glyph_order = [".notdef", "g_kho", "g_nik", "g_aa", "g_tho", "g_phinthu"]
     if include_tofu:
         glyph_order.append("g_tofu")
     if include_ood:
         glyph_order.append("g_ood")
+    if include_space:
+        glyph_order.append("space")
     fb.setupGlyphOrder(glyph_order)
     fb.setupCharacterMap({})
     glyf: dict[str, Any] = {
@@ -211,6 +215,8 @@ def _build_synth_type0_ttf(*, include_tofu: bool = False, include_ood: bool = Fa
         glyf["g_ood"] = _poly_ttglyph(
             [(50, 200), (150, 450), (230, 120), (310, 480), (400, 80), (470, 300), (420, 340), (360, 180), (270, 420), (190, 180)]
         )
+    if include_space:
+        glyf["space"] = TTGlyphPen(None).glyph()
     fb.setupGlyf(glyf)
     metrics = {g: (0 if g in ("g_nik", "g_phinthu") else 520, 0) for g in glyph_order}
     fb.setupHorizontalMetrics(metrics)
@@ -221,6 +227,39 @@ def _build_synth_type0_ttf(*, include_tofu: bool = False, include_ood: bool = Fa
     buf = io.BytesIO()
     fb.font.save(buf)
     return buf.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("show_text", "expected", "recovered"),
+    [
+        (b"[<00040002> -17 <0003>] TJ", "ทํา", True),
+        (b"[<00040002> -17 <0005> 6 <0003>] TJ", "ทํ้า", True),
+        (b"[<00040006> -17 <0003>] TJ", "ท า", False),
+        (b"[<00040002>] TJ [<0003>] TJ", "ท า", False),
+        (b"[<00040002> -500 <0003>] TJ", "ท า", False),
+    ],
+    ids=["sara-aa", "tone-then-sara-aa", "genuine-space", "separate-tj", "word-gap"],
+)
+def test_type0_nikhahit_in_split_tj(
+    tmp_path: Path, show_text: bytes, expected: str, recovered: bool
+) -> None:
+    ttf_bytes = _build_synth_type0_ttf(include_space=True)
+    true_map = {2: "ํ", 3: "า", 4: "ท", 5: "้", 6: " "}
+    font = _make_type0_font(ttf_bytes, {**true_map, 2: " "}, "/TEST+SplitNikhahit")
+    features = {
+        true_map[rec["cid"]]: extract_calibrated_hybrid(rec, slant_k=0.0, y_base=0.0, y_cap=0.50)
+        for rec in extract_type0_glyphs(font)
+        if rec["cid"] in true_map
+    }
+    model = _build_proto_model(features)
+    pdf = tmp_path / "split-nikhahit.pdf"
+    _write_single_page_pdf(pdf, font, b"BT /F1 12 Tf 72 350 Td " + show_text + b" ET")
+
+    pages, summary = extract_pdf(pdf, recovery_rules=[make_type0_outline_model_recovery_rule(model=model)])
+
+    assert pages[0]["raw_text"] == expected.replace("ํ", " ")
+    assert pages[0]["decoded_text"] == expected
+    assert summary["recovery_provenance"]["rules_applied"] == ({TYPE0_OUTLINE_MODEL_RULE_ID: 1} if recovered else {})
 
 
 def test_type0_thai_context_cannot_promote_weak_lookalike(tmp_path: Path) -> None:

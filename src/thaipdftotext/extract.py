@@ -84,7 +84,11 @@ SYMBOL_MAPPED_MAX_THAI_RATIO = 0.05
 SYMBOL_MAPPED_MIN_RATIO = 0.30
 OCR_GARBAGE_MIN_CHARS = 10
 OCR_GARBAGE_MIN_PUNCT_RATIO = 0.35
+_CONTENTS_DOT_LEADER_RE = re.compile(r"(?m)(?<=[A-Za-z])[ \t]*(\.{4,})(?=[ \t]*[0-9]+[ \t]*\r?$)")
+_UNEXPECTED_C0_RE = re.compile(r"[\x00-\x08\x0b\x0e-\x1f]")  # Allow tabs, newlines, and page breaks.
 UPWARD_JUMP_FONT_SIZE_FACTOR = 1.5
+# Keep cross-operand lookahead within tight kerning (at most 0.05 em).
+_TJ_LOOKAHEAD_MAX_ADJUSTMENT = 50
 
 
 def _is_thai_char(char: str) -> bool:
@@ -124,6 +128,15 @@ def _encoding_anomaly_counts(decoded: str) -> dict[str, int]:
         "symbol_mapped_char_count": symbol_mapped_char_count,
         "punct_sym_count": punct_sym_count,
     }
+
+
+def _suspect_ocr_garbage(decoded: str, non_ws_count: int, punct_sym_count: int) -> bool:
+    if non_ws_count < OCR_GARBAGE_MIN_CHARS or punct_sym_count / non_ws_count < OCR_GARBAGE_MIN_PUNCT_RATIO:
+        return False
+    # Dot leaders between Latin text and a page number are layout, not evidence of OCR errors.
+    leader_dots = sum(len(match[1]) for match in _CONTENTS_DOT_LEADER_RE.finditer(decoded))
+    remaining = non_ws_count - leader_dots
+    return remaining >= OCR_GARBAGE_MIN_CHARS and (punct_sym_count - leader_dots) / remaining >= OCR_GARBAGE_MIN_PUNCT_RATIO
 
 
 def _write_json(path: Path, value: Any) -> None:
@@ -185,6 +198,28 @@ def _operand_raw_bytes(value: Any) -> bytes:
     if isinstance(value, bytes):
         return bytes(value)
     return str(value).encode("latin-1")
+
+
+def _tj_lookahead(strings: Sequence[Any], start: int) -> tuple[bytes, ...]:
+    """Capture prefixes for two following glyphs, preserving string boundaries."""
+    prefixes: list[bytes] = []
+    adjustment = 0.0
+    for idx in range(start, len(strings)):
+        value = strings[idx]
+        if isinstance(value, (int, float)):
+            adjustment += abs(float(value))
+            if adjustment > _TJ_LOOKAHEAD_MAX_ADJUSTMENT:
+                break
+        elif isinstance(value, (str, bytes)) and not isinstance(value, NameObject):
+            prefix = _operand_raw_bytes(value)[:4]
+            if prefix:
+                prefixes.append(prefix)
+                if len(prefixes) == 2 or len(prefix) == 4:
+                    break
+                adjustment = 0.0
+        else:
+            break
+    return tuple(prefixes)
 
 
 class _ScopeFrame:
@@ -433,27 +468,26 @@ def extract_page(
         cm_tuple = tuple(float(x) for x in cm) if need_runs else ()
         tm_tuple = tuple(float(x) for x in tm) if need_runs else ()
         str_idx = 0
-        for value in strings:
+        for operand_idx, value in enumerate(strings):
             if isinstance(value, (str, bytes)) and not isinstance(value, NameObject):
-                raw_bytes = (
-                    value.original_bytes
-                    if hasattr(value, "original_bytes")
-                    else bytes(value)
-                    if isinstance(value, bytes)
-                    else value.encode("utf-8")
-                )
+                raw_bytes = _operand_raw_bytes(value)
                 source_bytes += len(raw_bytes)
                 if raw_bytes:
                     has_bytes = True
                 if need_runs:
                     run = RawTextRun(
                         operator=op_name,
-                        raw_bytes=_operand_raw_bytes(value),
+                        raw_bytes=raw_bytes,
                         font=font_ctx,
                         font_size=frame.font_size,
                         cm=cm_tuple,
                         tm=tm_tuple,
                         scope_path=frame.scope_path,
+                        following_tj_bytes=(
+                            _tj_lookahead(strings, operand_idx + 1)
+                            if operator == b"TJ" and font_ctx is not None and font_ctx.subtype == "/Type0"
+                            else ()
+                        ),
                     )
                     if run_observer is not None:
                         run_observer(run)
@@ -513,6 +547,7 @@ def extract_page(
     decoded_source = _extract_with_recovered_runs(page, recovered_overrides) if recovered_runs > 0 else raw
     decoded = decode_glyphs(decoded_source)
     unknown_pua = count_codepoints("".join(char for char in decoded if is_pua(char)))
+    c0_controls = count_codepoints("".join(_UNEXPECTED_C0_RE.findall(decoded)))
     c1_controls = count_codepoints("".join(char for char in decoded if is_c1_control(char)))
     reserved_thai = count_codepoints("".join(char for char in decoded if is_reserved_thai_codepoint(char)))
     replacement_character_count = decoded.count("\ufffd")
@@ -546,6 +581,8 @@ def extract_page(
     warnings: list[str] = []
     if unknown_pua:
         warnings.append("unknown_private_use_characters")
+    if c0_controls:
+        warnings.append("c0_control_character")
     if c1_controls:
         warnings.append("c1_control_character")
     if reserved_thai:
@@ -572,11 +609,7 @@ def extract_page(
         and (symbol_mapped_char_count / non_ws_count) >= SYMBOL_MAPPED_MIN_RATIO
     ):
         warnings.append("symbol_mapped_text_suspected")
-    if (
-        non_ws_count >= OCR_GARBAGE_MIN_CHARS
-        and thai_count == 0
-        and (punct_sym_count / non_ws_count) >= OCR_GARBAGE_MIN_PUNCT_RATIO
-    ):
+    if thai_count == 0 and _suspect_ocr_garbage(decoded, non_ws_count, punct_sym_count):
         warnings.append("ocr_garbage_suspected")
 
     positions = [run for run in runs if run["raw_text"].strip()]
@@ -602,6 +635,7 @@ def extract_page(
         "decoded_text_sha256": hashlib.sha256(decoded.encode("utf-8")).hexdigest(),
         "font_keys": font_keys,
         "unknown_pua_counts": unknown_pua,
+        "c0_control_counts": c0_controls,
         "c1_control_counts": c1_controls,
         "reserved_thai_counts": reserved_thai,
         "replacement_character_count": replacement_character_count,
@@ -638,6 +672,7 @@ def extract_pdf(
     pages: list[dict[str, Any]] = []
     warning_counts: Counter[str] = Counter()
     unknown_pua_totals: Counter[str] = Counter()
+    c0_control_totals: Counter[str] = Counter()
     c1_control_totals: Counter[str] = Counter()
     reserved_thai_totals: Counter[str] = Counter()
     leaked_glyph_name_total = 0
@@ -659,6 +694,7 @@ def extract_pdf(
         pages.append(data)
         warning_counts.update(data["warnings"])
         unknown_pua_totals.update(data["unknown_pua_counts"])
+        c0_control_totals.update(data["c0_control_counts"])
         c1_control_totals.update(data["c1_control_counts"])
         reserved_thai_totals.update(data["reserved_thai_counts"])
         leaked_glyph_name_total += data["leaked_glyph_name_count"]
@@ -682,6 +718,7 @@ def extract_pdf(
         "fonts": len(inventory),
         "warning_counts": dict(sorted(warning_counts.items())),
         "unknown_pua_counts": dict(sorted(unknown_pua_totals.items())),
+        "c0_control_counts": dict(sorted(c0_control_totals.items())),
         "c1_control_counts": dict(sorted(c1_control_totals.items())),
         "reserved_thai_counts": dict(sorted(reserved_thai_totals.items())),
         "leaked_glyph_name_count": leaked_glyph_name_total,

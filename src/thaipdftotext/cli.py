@@ -10,6 +10,13 @@ from pathlib import Path
 from thaipdftotext.extract import extract_pdf
 from thaipdftotext.normalize import normalize_thai_text
 
+_CHARACTER_COUNT_FIELDS = {
+    "unknown_private_use_characters": "unknown_pua_counts",
+    "c0_control_character": "c0_control_counts",
+    "c1_control_character": "c1_control_counts",
+    "reserved_thai_codepoint": "reserved_thai_counts",
+}
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -39,13 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _format_warning(pdf_name: str, page: dict[str, object], warning: str) -> str:
     prefix = f"warning: {pdf_name}: page {page['pdf_page']}: {warning}"
-    if warning == "unknown_private_use_characters":
-        counts = page["unknown_pua_counts"]
-        if isinstance(counts, dict) and counts:
-            detail = ", ".join(f"{code}: {count}" for code, count in counts.items())
-            return f"{prefix} ({detail})"
-    elif warning == "c1_control_character":
-        counts = page.get("c1_control_counts")
+    if warning in _CHARACTER_COUNT_FIELDS:
+        counts = page.get(_CHARACTER_COUNT_FIELDS[warning])
         if isinstance(counts, dict) and counts:
             detail = ", ".join(f"{code}: {count}" for code, count in counts.items())
             return f"{prefix} ({detail})"

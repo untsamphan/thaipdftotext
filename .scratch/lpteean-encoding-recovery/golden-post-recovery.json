@@ -19,6 +19,7 @@
       "symbol_mapped_char_count": 92,
       "unknown_pua_counts": {},
       "warning_counts": {
+        "c0_control_character": 2,
         "used_font_without_to_unicode": 54
       }
     },
@@ -65,6 +66,7 @@
       "symbol_mapped_char_count": 0,
       "unknown_pua_counts": {},
       "warning_counts": {
+        "c0_control_character": 3,
         "ocr_garbage_suspected": 3,
         "used_font_without_to_unicode": 3
       }

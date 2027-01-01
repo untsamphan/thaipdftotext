@@ -1877,7 +1877,7 @@ def test_is_reserved_thai_codepoint() -> None:
         assert is_reserved_thai_codepoint(chr(cp)) is False
 
 
-def test_reserved_thai_codepoint_warning(tmp_path: Path) -> None:
+def test_reserved_thai_codepoint_warning(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     writer = PdfWriter()
     page = writer.add_blank_page(width=400, height=400)
     cmap_text = (
@@ -1903,9 +1903,56 @@ def test_reserved_thai_codepoint_warning(tmp_path: Path) -> None:
     assert "reserved_thai_codepoint" in pages[0]["warnings"]
     assert pages[0]["reserved_thai_counts"] == {"U+0E3D": 1, "U+0E3E": 1}
     assert summary["reserved_thai_counts"] == {"U+0E3D": 1, "U+0E3E": 1}
+    assert main([str(pdf_path)]) == 0
+    assert capsys.readouterr().err == (
+        "warning: reserved_thai.pdf: page 1: reserved_thai_codepoint (U+0E3D: 1, U+0E3E: 1)\n"
+    )
 
 
-def test_ocr_garbage_suspected_warning(tmp_path: Path) -> None:
+def test_unexpected_c0_controls_are_preserved_and_warned_per_page(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    writer = PdfWriter()
+    cmap_text = (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        "3 beginbfchar\n<01> <0018>\n<02> <0009>\n<03> <0E01>\nendbfchar\nendcmap\n"
+    )
+    font = _make_type1_differences_cmap_font(writer, "/TEST+Control", [0x01, "/a", "/b", "/c"], cmap_text)
+    font_ref = writer._add_object(font)
+    for stream in (b"<01020103>", b"<0203>"):
+        page = writer.add_blank_page(width=400, height=400)
+        content = DecodedStreamObject()
+        content.set_data(b"BT /F1 12 Tf 72 350 Td " + stream + b" Tj ET")
+        page[NameObject("/Contents")] = writer._add_object(content)
+        page[NameObject("/Resources")] = DictionaryObject(
+            {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
+        )
+    pdf_path = tmp_path / "c0-controls.pdf"
+    with pdf_path.open("wb") as fh:
+        writer.write(fh)
+
+    assert main([str(pdf_path)]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == "\x18\t\x18ก\f\tก"
+    assert captured.err == "warning: c0-controls.pdf: page 1: c0_control_character (U+0018: 2)\n"
+
+    pages, summary = extract_pdf(pdf_path)
+    assert pages[0]["raw_text"] == pages[0]["decoded_text"] == "\x18\t\x18ก"
+    assert [page["c0_control_counts"] for page in pages] == [{"U+0018": 2}, {}]
+    assert summary["c0_control_counts"] == {"U+0018": 2}
+    assert summary["warning_counts"]["c0_control_character"] == 1
+
+
+@pytest.mark.parametrize(
+    ("text", "suspected"),
+    [
+        (b"1*5 * . 9 .0 . ; ,, ?? /^ ^^", True),
+        (b"I Looking at Buddhism .......................................................................1", False),
+    ],
+    ids=["punctuation-noise", "contents-with-dot-leader"],
+)
+def test_ocr_garbage_suspected_warning(tmp_path: Path, text: bytes, suspected: bool) -> None:
     writer = PdfWriter()
     page = writer.add_blank_page(width=400, height=400)
     font = DictionaryObject(
@@ -1918,7 +1965,7 @@ def test_ocr_garbage_suspected_warning(tmp_path: Path) -> None:
     )
     font_ref = writer._add_object(font)
     content = DecodedStreamObject()
-    content.set_data(b"BT /F1 12 Tf 72 350 Td (1*5 * . 9 .0 . ; ,, ?? /^ ^^) Tj ET")
+    content.set_data(b"BT /F1 12 Tf 72 350 Td (" + text + b") Tj ET")
     page[NameObject("/Contents")] = writer._add_object(content)
     page[NameObject("/Resources")] = DictionaryObject(
         {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
@@ -1929,8 +1976,9 @@ def test_ocr_garbage_suspected_warning(tmp_path: Path) -> None:
         writer.write(fh)
 
     pages, summary = extract_pdf(pdf_path)
-    assert "ocr_garbage_suspected" in pages[0]["warnings"]
-    assert summary["warning_counts"]["ocr_garbage_suspected"] == 1
+    assert pages[0]["decoded_text"] == text.decode("ascii")
+    assert ("ocr_garbage_suspected" in pages[0]["warnings"]) == suspected
+    assert summary["warning_counts"].get("ocr_garbage_suspected", 0) == int(suspected)
 
 
 def test_is_suspect_type0_cmap_triggers_for_reserved_sara_am_and_space_aa() -> None:
