@@ -27,4 +27,15 @@ The clean controls are visually reviewed pages with pinned extraction hashes. Th
 | *กรรมของคนไทย ทำกันไว้เอง*, starter book 08, PDF page 76 | Thai prose, Pali terms in Thai script, and Thai numerals on a page with no warnings. |
 | *Handbook for Mankind*, batch 2 book 14, PDF page 3 | An English contents page with dot leaders. It retains the layout warning for an upward jump. |
 
+## Recovery regressions
+
+The same offline suite replays the original audited cases. Page numbers refer to the PDF page index starting at one.
+
+| PDF case | Expected behavior |
+| --- | --- |
+| Starter book 01 and batch 2 books 02, 04, and 05, page 2 | The raw extraction retains the gap. Recovery reads the Nikhahit across the `TJ` split and the normalized output contains `จัดทำขึ้น`. |
+| Batch 2 book 07 | Page 4 preserves the parentheses identifying the author of the Ajahn Mun biography. Each page reports the glyph name, font, and source byte for its unresolved numbered glyphs. |
+| Batch 2 book 09 | The extractor preserves 35 `U+0018` characters and reports the correct count on each of the 27 affected pages. |
+| Batch 2 book 10 | The normalized output matches the independently replayed reference for the 2,931 semicolon-less AFII repairs. |
+
 For corpus expansion, choose editions that exercise a distinct encoding or layout behavior and pair them with readable controls that could trigger the same recovery or warning. Identify the printed language and credits from the edition itself or its catalog, and record the download evidence for that particular file.

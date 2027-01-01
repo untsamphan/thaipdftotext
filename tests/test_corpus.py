@@ -18,6 +18,7 @@ import pytest
 from pypdf import PdfReader
 
 from thaipdftotext.extract import extract_page, extract_pdf
+from thaipdftotext.normalize import normalize_thai_text
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LOCAL_CORPUS_DIR = REPO_ROOT / "pdf" / "watsom"
@@ -58,6 +59,9 @@ def _teacher_corpus_enabled() -> bool:
         "THAIPDFTOTEXT_TEACHER_CORPUS_DIR" in os.environ
         or any((TEACHER_CORPUS_DIR / book["corpus"]).is_dir() for book in TEACHER_BOOKS)
     )
+
+
+requires_teacher_corpus = pytest.mark.skipif(not _teacher_corpus_enabled(), reason=_TEACHER_SKIP_REASON)
 
 
 def _load_book_names(golden_path: Path = POST_RECOVERY_GOLDEN_PATH) -> list[str]:
@@ -150,7 +154,7 @@ def _teacher_book_id(book: dict[str, Any]) -> str:
     return f"{book['corpus']}/{book['filename']}"
 
 
-@pytest.mark.skipif(not _teacher_corpus_enabled(), reason=_TEACHER_SKIP_REASON)
+@requires_teacher_corpus
 @pytest.mark.parametrize("book", TEACHER_BOOKS, ids=_teacher_book_id)
 def test_teacher_pdf_matches_verified_download(book: dict[str, Any]) -> None:
     path = TEACHER_CORPUS_DIR / book["corpus"] / book["filename"]
@@ -162,7 +166,7 @@ def test_teacher_pdf_matches_verified_download(book: dict[str, Any]) -> None:
     assert len(PdfReader(path).pages) == expected["pages"]
 
 
-@pytest.mark.skipif(not _teacher_corpus_enabled(), reason=_TEACHER_SKIP_REASON)
+@requires_teacher_corpus
 @pytest.mark.parametrize("book", [book for book in TEACHER_BOOKS if book.get("control")], ids=_teacher_book_id)
 def test_teacher_clean_control_preserves_text(book: dict[str, Any]) -> None:
     reader = PdfReader(TEACHER_CORPUS_DIR / book["corpus"] / book["filename"])
@@ -173,3 +177,71 @@ def test_teacher_clean_control_preserves_text(book: dict[str, Any]) -> None:
     assert page["raw_text_sha256"] == control["text_sha256"]
     assert page["recovery_provenance"]["recovered_runs"] == 0
     assert page["warnings"] == control["warnings"]
+
+
+@requires_teacher_corpus
+@pytest.mark.parametrize(
+    "book_path",
+    [
+        pytest.param("teachers_starter/01_ajahn_chah_key_to_mind_power.pdf", id="starter-01"),
+        pytest.param("teachers_batch2/02_chah_dhammaluangpoocha.pdf", id="batch2-02"),
+        pytest.param("teachers_batch2/04_mahabua_jaiplormdhammaluangtamahabua.pdf", id="batch2-04"),
+        pytest.param("teachers_batch2/05_mahabua_dhammaluangtamahabua.pdf", id="batch2-05"),
+    ],
+)
+def test_teacher_split_tj_recovers_nikhahit(book_path: str) -> None:
+    reader = PdfReader(TEACHER_CORPUS_DIR / book_path)
+    page = extract_page(reader.pages[1], 2, {})
+    # These four PDFs map the same embedded Nikhahit outline to a space before a TJ split.
+    assert "จัดท าขึ้น" in page["raw_text"]
+    normalized = normalize_thai_text(page["decoded_text"])
+    assert "จัดทำขึ้น" in normalized
+    assert "จัดท าขึ้น" not in normalized
+
+
+@requires_teacher_corpus
+def test_teacher_biography_preserves_parentheses_and_reports_unresolved_glyphs() -> None:
+    pdf = TEACHER_CORPUS_DIR / "teachers_batch2/07_mun_biography_ajahn_mun_bhuridatto_by_ajahn_.pdf"
+    pages, summary = extract_pdf(pdf)
+    page_four_text = " ".join(pages[3]["decoded_text"].split())
+    assert "ผู้เขียน (ท่านอาจารย์พระมหาบัว ญาณสัมปันโน)" in page_four_text
+
+    unresolved_count = 0
+    for page in pages:
+        names = re.findall(r"/G[0-9]+", page["decoded_text"])
+        reported = {item["glyph_name"] for item in page["outline_abstained_glyphs"] if "glyph_name" in item}
+        assert set(names) == reported, f"PDF page {page['pdf_page']}"
+        assert len(names) == page["leaked_glyph_name_count"]
+        if names:
+            assert {"outline_glyph_abstained", "leaked_glyph_name"} <= set(page["warnings"])
+            for item in page["outline_abstained_glyphs"]:
+                if "glyph_name" in item:
+                    assert item["font_base_font"] and re.fullmatch(r"byte:[0-9]+", item["code_key"])
+        unresolved_count += len(names)
+    assert summary["leaked_glyph_name_count"] == unresolved_count == 3499
+
+
+@requires_teacher_corpus
+def test_teacher_legacy_controls_are_preserved_and_warned_per_page() -> None:
+    pdf = TEACHER_CORPUS_DIR / "teachers_batch2/09_pramote_lppramote96.pdf"
+    pages, summary = extract_pdf(pdf)
+    for page in pages:
+        count = page["raw_text"].count("\x18")
+        assert page["decoded_text"].count("\x18") == count, f"PDF page {page['pdf_page']}"
+        assert page["c0_control_counts"] == ({"U+0018": count} if count else {})
+        assert ("c0_control_character" in page["warnings"]) == bool(count)
+    assert summary["c0_control_counts"] == {"U+0018": 35}
+    assert summary["warning_counts"]["c0_control_character"] == 27
+
+
+@requires_teacher_corpus
+def test_teacher_afii_names_without_semicolons_recover_to_thai() -> None:
+    pdf = TEACHER_CORPUS_DIR / "teachers_batch2/10_pramote_lppramote95.pdf"
+    pages, summary = extract_pdf(pdf)
+    assert any(re.search(r"/afii59681(?![0-9;])", page["raw_text"]) for page in pages)
+    assert summary["leaked_glyph_name_count"] == 0
+    normalized = "\f".join(normalize_thai_text(page["decoded_text"]) for page in pages)
+    # Reference: ce126aa output after replacing exactly the 2,931 leaked /afii59681 tokens with ก.
+    assert hashlib.sha256(normalized.encode("utf-8")).hexdigest() == (
+        "c0c1a4d07ff8b92567a1a4984bcadb2af78b5130f7ae5a432e9e74f4480a57f1"
+    )
