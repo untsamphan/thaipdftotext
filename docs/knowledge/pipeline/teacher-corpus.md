@@ -39,3 +39,16 @@ The same offline suite replays the original audited cases. Page numbers refer to
 | Batch 2 book 10 | The normalized output matches the independently replayed reference for the 2,931 semicolon-less AFII repairs. |
 
 For corpus expansion, choose editions that exercise a distinct encoding or layout behavior and pair them with readable controls that could trigger the same recovery or warning. Identify the printed language and credits from the edition itself or its catalog, and record the download evidence for that particular file.
+
+## Corpus CI
+
+The [push workflow](../../../.github/workflows/ci.yml) runs the separate corpus job on `main` using a GitHub-hosted macOS runner. The runner needs macOS for the two Ayuthaya font tests. The job checks the Watsom and LP Teean PDFs against their post-recovery goldens and checks the teacher PDFs against the provenance manifest. It then runs the full suite with corpus tests enabled and rejects any skips in the pytest JUnit report.
+
+Create a ZIP from the repository root using the local benchmark PDFs. Use the exact filenames and directory layout in the tracked goldens and manifest.
+
+```sh
+zip -q .tmp/corpus.zip pdf/watsom/*.pdf pdf/lpteean/*.pdf \
+  .tmp/teachers_starter/*.pdf .tmp/teachers_batch2/*.pdf
+```
+
+Store the ZIP in authorized private storage. In GitHub's `corpus` environment, limit deployments to `main` and set the secret `THAIPDFTOTEXT_CORPUS_URL` to an HTTPS download URL accessible to the runner. The URL must work without an interactive sign-in. A missing URL, missing PDF, or checksum mismatch fails the job before pytest starts.

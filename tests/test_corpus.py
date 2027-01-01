@@ -71,6 +71,7 @@ def _load_book_names(golden_path: Path = POST_RECOVERY_GOLDEN_PATH) -> list[str]
     return sorted(data["books"].keys())
 
 
+@pytest.mark.corpus
 @pytest.mark.skipif(not _corpus_enabled(), reason=_CORPUS_SKIP_REASON)
 @pytest.mark.parametrize("book_name", _load_book_names())
 def test_watsom_corpus_matches_post_recovery_golden(book_name: str) -> None:
@@ -102,6 +103,7 @@ def test_watsom_corpus_matches_post_recovery_golden(book_name: str) -> None:
     assert summary["recovery_provenance"] == expected["recovery_provenance"]
 
 
+@pytest.mark.corpus
 @pytest.mark.skipif(not _lpteean_corpus_enabled(), reason=_LPTEEAN_SKIP_REASON)
 @pytest.mark.parametrize("book_name", _load_book_names(LPTEEAN_GOLDEN_PATH))
 def test_lpteean_corpus_matches_post_recovery_golden(book_name: str) -> None:
@@ -154,6 +156,7 @@ def _teacher_book_id(book: dict[str, Any]) -> str:
     return f"{book['corpus']}/{book['filename']}"
 
 
+@pytest.mark.corpus
 @requires_teacher_corpus
 @pytest.mark.parametrize("book", TEACHER_BOOKS, ids=_teacher_book_id)
 def test_teacher_pdf_matches_verified_download(book: dict[str, Any]) -> None:
@@ -166,6 +169,7 @@ def test_teacher_pdf_matches_verified_download(book: dict[str, Any]) -> None:
     assert len(PdfReader(path).pages) == expected["pages"]
 
 
+@pytest.mark.corpus
 @requires_teacher_corpus
 @pytest.mark.parametrize("book", [book for book in TEACHER_BOOKS if book.get("control")], ids=_teacher_book_id)
 def test_teacher_clean_control_preserves_text(book: dict[str, Any]) -> None:
@@ -179,6 +183,7 @@ def test_teacher_clean_control_preserves_text(book: dict[str, Any]) -> None:
     assert page["warnings"] == control["warnings"]
 
 
+@pytest.mark.corpus
 @requires_teacher_corpus
 @pytest.mark.parametrize(
     "book_path",
@@ -199,6 +204,7 @@ def test_teacher_split_tj_recovers_nikhahit(book_path: str) -> None:
     assert "จัดท าขึ้น" not in normalized
 
 
+@pytest.mark.corpus
 @requires_teacher_corpus
 def test_teacher_biography_preserves_parentheses_and_reports_unresolved_glyphs() -> None:
     pdf = TEACHER_CORPUS_DIR / "teachers_batch2/07_mun_biography_ajahn_mun_bhuridatto_by_ajahn_.pdf"
@@ -221,6 +227,7 @@ def test_teacher_biography_preserves_parentheses_and_reports_unresolved_glyphs()
     assert summary["leaked_glyph_name_count"] == unresolved_count == 3499
 
 
+@pytest.mark.corpus
 @requires_teacher_corpus
 def test_teacher_legacy_controls_are_preserved_and_warned_per_page() -> None:
     pdf = TEACHER_CORPUS_DIR / "teachers_batch2/09_pramote_lppramote96.pdf"
@@ -234,6 +241,7 @@ def test_teacher_legacy_controls_are_preserved_and_warned_per_page() -> None:
     assert summary["warning_counts"]["c0_control_character"] == 27
 
 
+@pytest.mark.corpus
 @requires_teacher_corpus
 def test_teacher_afii_names_without_semicolons_recover_to_thai() -> None:
     pdf = TEACHER_CORPUS_DIR / "teachers_batch2/10_pramote_lppramote95.pdf"

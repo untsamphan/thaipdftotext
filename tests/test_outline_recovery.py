@@ -890,6 +890,7 @@ def test_cli_format_warning_includes_codepoints_and_counts() -> None:
     )
 
 
+@pytest.mark.corpus
 def test_type0_symbol_offset_cross_verification_on_lpteean15() -> None:
     from thaipdftotext.extract import extract_pdf
 
@@ -950,6 +951,7 @@ def test_zapfdingbats_unassigned_c1_dropped_and_scoped() -> None:
     assert recover_zapfdingbats_unassigned(RawTextRun(**{**run.__dict__, "font": tu_font})) is None
 
 
+@pytest.mark.corpus
 def test_zapfdingbats_unassigned_on_bodhidharma_p33() -> None:
     from thaipdftotext.extract import extract_pdf
     from thaipdftotext.recovery import ZAPFDINGBATS_UNASSIGNED_RULE_ID
@@ -1008,6 +1010,7 @@ def test_differences_space_doublemap_recovery() -> None:
     assert action.count == 1
 
 
+@pytest.mark.corpus
 def test_type1_cff_differences_takes_precedence_over_internal_encoding_on_lpteean13() -> None:
     from thaipdftotext.extract import extract_pdf
 
@@ -1024,6 +1027,7 @@ def test_type1_cff_differences_takes_precedence_over_internal_encoding_on_lpteea
     assert summary["recovery_provenance"]["rules_applied"].get("type1_cff_empty_space") == 1
 
 
+@pytest.mark.corpus
 def test_dailyprayer_wingdings_glyf_recovery() -> None:
     from thaipdftotext.extract import extract_pdf
     from thaipdftotext.recovery import TYPE0_WINGDINGS_GLYF_RULE_ID
@@ -1040,6 +1044,7 @@ def test_dailyprayer_wingdings_glyf_recovery() -> None:
     assert "\u2756\u2756\u2756\u2756\u2756" in pages[255]["decoded_text"]
 
 
+@pytest.mark.corpus
 def test_macthai_cp874_outline_cross_verification_on_lpteean14() -> None:
     from thaipdftotext.extract import extract_pdf
 
@@ -1085,6 +1090,7 @@ def test_afii59728_59729_disambiguated_by_pdf_char_width() -> None:
     assert _pdf_char_width({}, 4) is None
 
 
+@pytest.mark.corpus
 def test_afii59728_59729_widths_regression_on_watsom_books() -> None:
     from thaipdftotext.extract import extract_pdf
 

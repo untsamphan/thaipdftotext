@@ -1,0 +1,72 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Ruff, mypy, unit and packaging tests
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python3 -m pip install -e '.[dev]' 'setuptools>=61.0'
+      - name: Ruff
+        run: .venv/bin/ruff check --no-cache src tests scripts/stage_corpus.py
+      - name: mypy
+        run: .venv/bin/mypy --cache-dir .tmp/mypy src tests scripts/stage_corpus.py
+      - name: Unit and packaging tests
+        run: .venv/bin/pytest -q -rs --strict-markers -m 'not corpus' -o cache_dir=.tmp/pytest-cache --basetemp=.tmp/pytest
+
+  corpus:
+    name: Verified corpus tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 30
+    environment: corpus
+    env:
+      THAIPDFTOTEXT_RUN_CORPUS: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python3 -m pip install -e '.[dev]' 'setuptools>=61.0'
+      - name: Download and verify corpus PDFs
+        env:
+          CORPUS_ARCHIVE_URL: ${{ secrets.THAIPDFTOTEXT_CORPUS_URL }}
+        run: |
+          : "${CORPUS_ARCHIVE_URL:?Set THAIPDFTOTEXT_CORPUS_URL in the corpus environment}"
+          mkdir -p .tmp
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --retry 2 --connect-timeout 15 --max-time 180 --output .tmp/corpus.zip -- "$CORPUS_ARCHIVE_URL"
+          .venv/bin/python3 scripts/stage_corpus.py .tmp/corpus.zip
+      - name: Run full suite and reject skips
+        run: |
+          .venv/bin/pytest -q -rs --strict-markers -o cache_dir=.tmp/pytest-cache --basetemp=.tmp/pytest \
+            --junitxml=.tmp/corpus-results.xml
+          .venv/bin/python3 - <<'PY'
+          from xml.etree import ElementTree
+
+          results = ElementTree.parse('.tmp/corpus-results.xml')
+          skipped = [case.attrib['name'] for case in results.findall('.//testcase[skipped]')]
+          if skipped:
+              raise SystemExit('Corpus run skipped tests:\n' + '\n'.join(skipped))
+          PY

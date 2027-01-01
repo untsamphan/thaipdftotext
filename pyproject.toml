@@ -32,6 +32,7 @@ thaipdftotext = ["nikhahit_fingerprints.json", "type0_outline_map.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["corpus: requires PDFs from the local regression corpus"]
 
 [tool.ruff]
 line-length = 120

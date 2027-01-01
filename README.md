@@ -84,7 +84,7 @@ Both `raw.txt` and `decoded.txt` flow through `pypdf`'s own layout engine: when 
 
 ```bash
 # Fast unit, outline verification, rule-ordering, and packaging tests
-.venv/bin/pytest -q
+.venv/bin/pytest -q -m 'not corpus'
 
 # Opt-in Watsom, LP Teean, and teacher-corpus tests
 THAIPDFTOTEXT_RUN_CORPUS=1 .venv/bin/pytest tests/test_corpus.py -v
@@ -93,6 +93,8 @@ THAIPDFTOTEXT_RUN_CORPUS=1 .venv/bin/pytest tests/test_corpus.py -v
 Pre-recovery and post-recovery corpus baselines (hashes and counts only, zero copyrighted text) live at `.scratch/watsom-encoding-recovery/golden-baseline.json`, `.scratch/watsom-encoding-recovery/golden-post-recovery.json`, and `.scratch/lpteean-encoding-recovery/golden-post-recovery.json`.
 
 The [teacher corpus provenance guide](docs/knowledge/pipeline/teacher-corpus.md) lists verified editions and explains how to enable checks for all 24 teacher PDFs and the Thai and English clean controls.
+
+GitHub Actions runs Ruff, mypy, and the unit and wheel-packaging tests on pushes. The separate corpus job runs on pushes to `main`. It verifies the PDF checksums before running the full suite and fails on any skipped test. See [corpus CI setup](docs/knowledge/pipeline/teacher-corpus.md#corpus-ci).
 
 ## Knowledge Base (OKF v0.2)
 
