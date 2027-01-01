@@ -1,0 +1,619 @@
+{
+  "schema_version": 1,
+  "description": "Deduplicated candidate list of downloadable Thai Dhamma PDFs across 8 teachers for batch corpus testing. Verified/checksum-pinned editions live in teacher-corpus.json.",
+  "book_count": 59,
+  "in_teacher_corpus_count": 18,
+  "candidate_count": 41,
+  "books": [
+    {
+      "teachers": [
+        "อาจารย์ชา สุภัทโท (หลวงพ่อชา)"
+      ],
+      "title": "อุปลมณี",
+      "note": "194.1 MB",
+      "link_label": "PDF",
+      "url": "https://www.jayasaro.panyaprateep.org/files/books/2017/000062/%E0%B8%AD%E0%B8%B8%E0%B8%9B%E0%B8%A5%E0%B8%A1%E0%B8%93%E0%B8%B5.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "อาจารย์ชา สุภัทโท (หลวงพ่อชา)"
+      ],
+      "title": "กุญแจภาวนา",
+      "note": "2.0 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/KeyToMindPowerLuangpooCha/KeyToMindPower_LuangpooCha.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_starter/01_ajahn_chah_key_to_mind_power.pdf"
+    },
+    {
+      "teachers": [
+        "อาจารย์ชา สุภัทโท (หลวงพ่อชา)"
+      ],
+      "title": "ข้อคิด ธรรมะ จากหลวงปู่ชา สุภัทโท",
+      "note": "0.9 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/DhammaLuangPooCha/Dhamma-LuangPooCha.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/02_chah_dhammaluangpoocha.pdf"
+    },
+    {
+      "teachers": [
+        "อาจารย์ชา สุภัทโท (หลวงพ่อชา)"
+      ],
+      "title": "หนังสือ 4 เล่ม ของพระโพธิญาณเถร (หลวงพ่อชา สุภัทโท)",
+      "note": "`LP_Cha1.pdf`–`LP_Cha4.pdf`, 0.1–0.3 MB/เล่ม",
+      "link_label": "รายการไฟล์ (Archive.org)",
+      "url": "https://archive.org/details/LP_Cha_book01",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "อาจารย์ชา สุภัทโท (หลวงพ่อชา)"
+      ],
+      "title": "The Teachings of Ajahn Chah",
+      "note": "ภาษาอังกฤษ, 3.6 MB",
+      "link_label": "PDF (ajahnchah.org)",
+      "url": "https://www.ajahnchah.org/pdf/the_teachings_of_ajahn_chah_web.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "อาจารย์ชา สุภัทโท (หลวงพ่อชา)"
+      ],
+      "title": "ชุดหนังสือธรรมะเพิ่มเติมบนเว็บไซต์มรดกธรรม",
+      "note": "5 ไฟล์ PDF, 0.6–1.4 MB",
+      "link_label": "หน้าดาวน์โหลด (ajahnchah.memorial)",
+      "url": "https://www.ajahnchah.memorial/dhamma-media-books",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ไพศาล วิสาโล"
+      ],
+      "title": "สู่ความงดงามสดใส สุดท้ายก็จากลา",
+      "note": "6.7 MB",
+      "link_label": "PDF (visalo.org)",
+      "url": "https://www.visalo.org/book/WordaPdf/SuKwam.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_starter/02_paisan_visalo_sukwam.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ไพศาล วิสาโล"
+      ],
+      "title": "Embracing Death",
+      "note": "ภาษาอังกฤษ, 5.8 MB",
+      "link_label": "PDF (visalo.org)",
+      "url": "https://www.visalo.org/book/WordaPdf/EmbracingDeath.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ไพศาล วิสาโล"
+      ],
+      "title": "ปลูกโลกดีงาม",
+      "note": "52.0 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/pluklokdingam/pluklokdingam.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ไพศาล วิสาโล"
+      ],
+      "title": "ปลูกต้นไม้ ปลูกธรรมะ",
+      "note": "92.2 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/Pluktonmaiplukthamma/Pluktonmaiplukthamma.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มั่น ภูริทัตโต"
+      ],
+      "title": "ตามรอยองค์หลวงปู่มั่น ภูริทัตโต",
+      "note": "14.4 MB",
+      "link_label": "PDF (luangpumun-cbt.org)",
+      "url": "http://www.luangpumun-cbt.org/luangpumun-cbt.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มั่น ภูริทัตโต"
+      ],
+      "title": "ประวัติพระอาจารย์มั่น ภูริทัตตเถระ ฉบับสมบูรณ์",
+      "note": "24.1 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/pothiyarn-ajahn-mun-bhuridatto-full-biography-thai-ebook-PDF/pothiyarn-ajahn-mun-bhuridatto-full-biography-thai-ebook-PDF.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มั่น ภูริทัตโต",
+        "พระอาจารย์มหาบัว ญาณสัมปันโน (หลวงตามหาบัว)"
+      ],
+      "title": "ประวัติท่านพระอาจารย์มั่น ภูริทัตตเถระ (โดยหลวงตามหาบัว)",
+      "note": "1.3 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/biography-ajahn-mun-bhuridatto-by-ajahn-maha-bua-thai-pdf/biography-ajahn-mun-bhuridatto-by-ajahn-maha-bua-thai-pdf.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/07_mun_biography_ajahn_mun_bhuridatto_by_ajahn_.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มั่น ภูริทัตโต"
+      ],
+      "title": "มุตโตทัย และ ปฏิปัตติปุจฉาวิสัชนา",
+      "note": "1.2 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/biography-ajahn-mun-bhuridatto-mutothai-pathipatipujsha/biography-ajahn-mun-bhuridatto-mutothai-pathipatipujsha.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_starter/03_ajahn_mun_muttothai.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มั่น ภูริทัตโต"
+      ],
+      "title": "ประวัติพระอาจารย์มั่น ภูริทัตโต และมุตโตทัย",
+      "note": "1.4 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/biography-ajahn-mun-bhuridatto-and-mutothai-ramlokwonwan-pdf/biography-ajahn-mun-bhuridatto-and-mutothai-ramlokwonwan-pdf.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มั่น ภูริทัตโต"
+      ],
+      "title": "หลวงปู่มั่น ภูริทัตโต ประวัติ ข้อวัตรและปฏิปทา",
+      "note": "12.2 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/biography-ajahn-mun-bhuridatto-by-burapajarn1-thai-pdf/biography-ajahn-mun-bhuridatto-by-burapajarn1-thai-pdf.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มั่น ภูริทัตโต",
+        "พระอาจารย์มหาบัว ญาณสัมปันโน (หลวงตามหาบัว)"
+      ],
+      "title": "ปฏิปทาของพระธุดงคกรรมฐาน",
+      "note": "2.3 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/pathipatha-thai-forest-monk-practice-thai-pdf/pathipatha-thai-forest-monk-practice-thai-pdf.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มหาบัว ญาณสัมปันโน (หลวงตามหาบัว)"
+      ],
+      "title": "ชุดรวมหนังสือหลวงตาพระมหาบัว ญาณสัมปันโน",
+      "note": "31 ไฟล์ PDF: `LT0001.pdf`–`LT0013.pdf` และเล่มอื่น ๆ เช่น หยดน้ำบนใบบัว, ชาติสุดท้าย, กายคตาสติ, ประวัติพระอาจารย์มั่น ฯลฯ",
+      "link_label": "รายการไฟล์ (Archive.org)",
+      "url": "https://archive.org/details/Luangta_book",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มหาบัว ญาณสัมปันโน (หลวงตามหาบัว)"
+      ],
+      "title": "พระไตรปิฎกภาคปฏิบัติ",
+      "note": "0.9 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/TripitakaLuangtaMahaBua/Tripitaka-LuangtaMahaBua.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_starter/04_luangta_mahabua_tripitaka.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มหาบัว ญาณสัมปันโน (หลวงตามหาบัว)"
+      ],
+      "title": "ใจปลอม",
+      "note": "0.9 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/JaiPlormDhammaLuangtaMahaBua/JaiPlorm-DhammaLuangtaMahaBua.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/04_mahabua_jaiplormdhammaluangtamahabua.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์มหาบัว ญาณสัมปันโน (หลวงตามหาบัว)"
+      ],
+      "title": "มัชฌิมากิเลส มัชฌิมาธรรม",
+      "note": "1.0 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/DhammaLuangtaMahaBua/Dhamma_LuangtaMahaBua.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/05_mahabua_dhammaluangtamahabua.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ปราโมทย์ ปาโมชฺโช"
+      ],
+      "title": "วิถีแห่งความรู้แจ้ง (ฉบับรวมเล่มใหม่ 1–2 ภาษาไทย)",
+      "note": "0.3 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/lppramote95/%E0%B8%A7%E0%B8%B4%E0%B8%96%E0%B8%B5%E0%B9%81%E0%B8%AB%E0%B9%88%E0%B8%87%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%A3%E0%B8%B9%E0%B9%89%E0%B9%81%E0%B8%88%E0%B9%89%E0%B8%87%28%E0%B8%89%E0%B8%9A%E0%B8%B1%E0%B8%9A%E0%B8%A3%E0%B8%A7%E0%B8%A1%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%A1%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88%201-2%20%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B9%84%E0%B8%97%E0%B8%A2%29.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/10_pramote_lppramote95.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ปราโมทย์ ปาโมชฺโช"
+      ],
+      "title": "ประมวลธรรมเทศนา หลวงพ่อปราโมทย์ ปาโมชฺโช",
+      "note": "7.6 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/Pramote/Pramote.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_starter/05_lp_pramote_collection.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ปราโมทย์ ปาโมชฺโช"
+      ],
+      "title": "พระธรรมเทศนา",
+      "note": "55.3 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/Phrathammathetsanapramot/Phrathammathetsanapramot.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ปราโมทย์ ปาโมชฺโช"
+      ],
+      "title": "สมถกรรมฐาน",
+      "note": "10.2 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/Samathakammathan/Samathakammathan.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ปราโมทย์ ปาโมชฺโช"
+      ],
+      "title": "กุญแจสู่ความรู้แจ้ง",
+      "note": "0.7 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/lppramote96/%E0%B8%81%E0%B8%B8%E0%B8%8D%E0%B9%81%E0%B8%88%E0%B8%AA%E0%B8%B9%E0%B9%88%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%A3%E0%B8%B9%E0%B9%89%E0%B9%81%E0%B8%88%E0%B9%89%E0%B8%87.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/09_pramote_lppramote96.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ปราโมทย์ ปาโมชฺโช"
+      ],
+      "title": "รวมหนังสือ หลวงพ่อปราโมทย์ ปาโมชฺโช (หลักการดูจิต เจริญสติ)",
+      "note": "6.6 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/PM_Book/Dham2to1.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/08_pramote_pm_book.pdf"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ปราโมทย์ ปาโมชฺโช"
+      ],
+      "title": "Guide To Practice In Buddhism",
+      "note": "19.6 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/GuideToPracticeInBuddhism/GuideToPracticeInBuddhism.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "พระอาจารย์ปราโมทย์ ปาโมชฺโช"
+      ],
+      "title": "Freedom from Suffering",
+      "note": "0.8 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/freedomfromsuffering/freedomfromsuffering.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "ตามรอยหลวงพ่อเทียน",
+      "note": "19.6 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/lpTeeanFootsteps/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%94%E0%B9%91%20-%20%E0%B8%95%E0%B8%B2%E0%B8%A1%E0%B8%A3%E0%B8%AD%E0%B8%A2%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B9%80%E0%B8%97%E0%B8%B5%E0%B8%A2%E0%B8%99.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "เทศน์ให้ทำ (๒๕๔๔)",
+      "note": "13.1 MB, `_text.pdf` / 41.5 MB ต้นฉบับ",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/dhammaTalk2543/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%94%E0%B9%94%20-%20%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B8%99%E0%B9%8C%E0%B9%83%E0%B8%AB%E0%B9%89%E0%B8%97%E0%B8%B3_text.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "เทศน์ให้ทำ '๔๔",
+      "note": "31.9 MB, `_text.pdf` / 91.4 MB ต้นฉบับ",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/dhammaTalk2544/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%94%E0%B9%95%20-%20%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B8%99%E0%B9%8C%E0%B9%83%E0%B8%AB%E0%B9%89%E0%B8%97%E0%B8%B3%20%27%E0%B9%94%E0%B9%94_text.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "ทางลัด...สู่ความพ้นทุกข์ (๒๕๕๐)",
+      "note": "0.7 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/beyondSufferings/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%95%E0%B9%90%20-%20%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%A5%E0%B8%B1%E0%B8%94...%E0%B8%AA%E0%B8%B9%E0%B9%88%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%9E%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B8%E0%B8%81%E0%B8%82%E0%B9%8C.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "ทางลัด...สู่การบรรลุธรรม (๒๕๕๑)",
+      "note": "10.0 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/shortcutToEnlightenment/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%95%E0%B9%91%20-%20%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%A5%E0%B8%B1%E0%B8%94...%E0%B8%AA%E0%B8%B9%E0%B9%88%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9A%E0%B8%A3%E0%B8%A3%E0%B8%A5%E0%B8%B8%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/12_kamkhian_shortcuttoenlightenment.pdf"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "ธรรมะจากหลวงพ่อคำเขียน สุวัณโณ (๒๕๕๔)",
+      "note": "15.5 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/dhammaFromLPKK2554/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%95%E0%B9%94%20-%20%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1%E0%B8%B0%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20%E0%B8%AA%E0%B8%B8%E0%B8%A7%E0%B8%B1%E0%B8%93%E0%B9%82%E0%B8%93.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "ธรรม ธรรมชาติ (๒๕๕๕)",
+      "note": "7.7 MB, `_text.pdf` / 13.5 MB ต้นฉบับ",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/dhammaNature_lpkk/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%95%E0%B9%95%20-%20%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1%20%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1%E0%B8%8A%E0%B8%B2%E0%B8%95%E0%B8%B4_text.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "ตถตา (๒๕๕๗)",
+      "note": "7.0 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/tathata_lpkk/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%95%E0%B9%97%20-%20%E0%B8%95%E0%B8%96%E0%B8%95%E0%B8%B2.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_starter/06_lp_kamkhian_tathata.pdf"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "สนุกป่วย",
+      "note": "21.4 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/FunBeingSickBook/aw_sanook.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "เพชรแห่งธรรม",
+      "note": "3.1 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/DiamondDhamma/whole.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "title": "ความพรั่งพร้อมเพื่อการปฏิบัติธรรม",
+      "note": "1.1 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/InstantlyDhamma/lpkkBookLM.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "ท่านพุทธทาส (พุทธทาสภิกขุ)"
+      ],
+      "title": "คู่มือมนุษย์",
+      "note": "9.7 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/unset0000unse_x1q6/unset0000unse_x1q6.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "ท่านพุทธทาส (พุทธทาสภิกขุ)"
+      ],
+      "title": "Hand Book For Mankind (คู่มือมนุษย์ ภาษาอังกฤษ)",
+      "note": "4.5 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/pahimmapan_gmail_20180124_1241/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%A1%E0%B8%99%E0%B8%B8%E0%B8%A9%E0%B8%A2%E0%B9%8C%20%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B8%97%E0%B8%B2%E0%B8%AA%E0%B8%A0%E0%B8%B4%E0%B8%81%E0%B8%82%E0%B8%B8%20%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B8%AD%E0%B8%B1%E0%B8%87%E0%B8%81%E0%B8%A4%E0%B8%A9.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/14_buddhadasa_pahimmapan_gmail_20180124_1241.pdf"
+    },
+    {
+      "teachers": [
+        "ท่านพุทธทาส (พุทธทาสภิกขุ)"
+      ],
+      "title": "แก่นพุทธศาสน์",
+      "note": "13.1 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/unset0000unse_i3i8/unset0000unse_i3i8.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "ท่านพุทธทาส (พุทธทาสภิกขุ)"
+      ],
+      "title": "ชุมนุมปาฐกถา ชุดพุทธธรรม",
+      "note": "24.2 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/unset0000unse_b6m4/unset0000unse_b6m4.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "ท่านพุทธทาส (พุทธทาสภิกขุ)"
+      ],
+      "title": "เกิดมาทำไม",
+      "note": "11.4 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/unset0000unse_g8f7/unset0000unse_g8f7.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/15_buddhadasa_unset0000unse_g8f7.pdf"
+    },
+    {
+      "teachers": [
+        "ท่านพุทธทาส (พุทธทาสภิกขุ)"
+      ],
+      "title": "วิวาทะเรื่อง \"จิตว่าง\" (ม.ร.ว.คึกฤทธิ์ ปราโมช กับท่านพุทธทาสภิกขุ)",
+      "note": "5.4 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/unset0000unse_v2r0/unset0000unse_v2r0.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_batch2/16_buddhadasa_unset0000unse_v2r0.pdf"
+    },
+    {
+      "teachers": [
+        "ท่านพุทธทาส (พุทธทาสภิกขุ)"
+      ],
+      "title": "วิถีแห่งการเข้าถึงพุทธธรรม",
+      "note": "5.7 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/unset0000unse_o0m4/unset0000unse_o0m4.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "ท่านพุทธทาส (พุทธทาสภิกขุ)"
+      ],
+      "title": "ภูเขาแห่งวิถีพุทธธรรม",
+      "note": "2.8 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/unset0000unse_u2j2/unset0000unse_u2j2.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "ท่านพุทธทาส (พุทธทาสภิกขุ)"
+      ],
+      "title": "ภาษาคน–ภาษาธรรม",
+      "note": "3.5 MB",
+      "link_label": "PDF (Archive.org)",
+      "url": "https://archive.org/download/unset0000unse_k9n9/unset0000unse_k9n9.pdf",
+      "status": "in_teacher_corpus",
+      "corpus_ref": "teachers_starter/07_buddhadasa_phasa_khon_phasa_tham.pdf"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "๒๐๐ ปี กรมพระปรมานุชิตฯ กับสังคมไทย",
+      "note": "21.0 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/490-Bicentennial_Paramanujita_Jinorasa_and_Thai_Society.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "กรณีเงื่อนงำ: พระพุทธเจ้าปรินิพพานด้วยโรคอะไร?",
+      "note": "15.5 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/004-The_Riddle_What_Caused_the_Buddhas_Death.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "กรณีเงื่อนงำ: พระพุทธเจ้าปรินิพพานด้วยโรคอะไร? (ฉบับตัดสั้น)",
+      "note": "9.9 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/005-The_Riddle_What_Caused_the_Buddhas_Death_(abridged_edition",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "กรรม-นรกสวรรค์ สำหรับคนรุ่นใหม่",
+      "note": "15.9 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/karma_heaven_and_hell_for_the_young_generation.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "กรรมกับโรคพันธุกรรม ในทัศนะพระพุทธศาสนา",
+      "note": "4.2 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/karma_and_genetically_inherited_diseases_in_buddhist_view.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "กรรมของคนไทย ทำกันไว้เอง",
+      "note": "1.9 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/self-inflicted_kharma_of_thai_people_(it_is_time_to_amend_kharma",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "A Buddhist Solution for the Twenty-First Century",
+      "note": "0.6 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/491.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "A Brief Introduction to the Buddha-Dhamma",
+      "note": "0.5 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/a_brief_introduction_to_the_buddha_dhamma.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "Buddhism and Education",
+      "note": "0.6 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/buddhism_and_education.pdf",
+      "status": "candidate"
+    },
+    {
+      "teachers": [
+        "หลวงพ่อประยุทธ์ ปยุตฺโต (สมเด็จพระพุทธโฆษาจารย์)"
+      ],
+      "title": "Beyond Tolerance and Pleasure",
+      "note": "0.1 MB",
+      "link_label": "PDF",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/beyond_tolerance_and_pleasure.pdf",
+      "status": "candidate"
+    }
+  ]
+}

@@ -2003,3 +2003,34 @@ def test_resolve_uni_glyph_name_alt_suffix() -> None:
     assert _resolve_uni_glyph_name("uni0E0F.alt1") == "\u0e0f"
     assert _resolve_uni_glyph_name("uni0E2C.alt1") == "\u0e2c"
     assert _resolve_uni_glyph_name("uni0E3A.alt1") == "\u0e3a"
+
+
+def test_teacher_candidates_manifest_is_valid_and_synced() -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    candidates_path = repo_root / "docs" / "knowledge" / "pipeline" / "teacher-candidates.json"
+    corpus_path = repo_root / "docs" / "knowledge" / "pipeline" / "teacher-corpus.json"
+    candidates = json.loads(candidates_path.read_text(encoding="utf-8"))
+    corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
+
+    books = candidates["books"]
+    assert candidates["schema_version"] == 1
+    assert candidates["book_count"] == len(books)
+    urls = [b["url"] for b in books]
+    assert len(urls) == len(set(urls)), "Duplicate URLs in teacher-candidates.json"
+
+    verified_urls = {b["url"]: f"{b['corpus']}/{b['filename']}" for b in corpus["books"]}
+    in_corpus = 0
+    for b in books:
+        assert b["teachers"] and isinstance(b["teachers"], list)
+        assert b["title"].strip()
+        assert b["url"].startswith(("http://", "https://"))
+        assert b["status"] in ("candidate", "in_teacher_corpus")
+        if b["url"] in verified_urls:
+            assert b["status"] == "in_teacher_corpus"
+            assert b["corpus_ref"] == verified_urls[b["url"]]
+            in_corpus += 1
+        else:
+            assert b["status"] == "candidate"
+            assert "corpus_ref" not in b
+    assert candidates["in_teacher_corpus_count"] == in_corpus
+    assert candidates["candidate_count"] == len(books) - in_corpus
