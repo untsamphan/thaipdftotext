@@ -1,0 +1,30 @@
+---
+type: Technical Concept
+title: Teacher Corpus Provenance
+description: Source and verification records for the 24 PDFs in the teacher-corpus audit.
+tags: [pdf, corpus, provenance, regression]
+status: active
+---
+
+# Teacher Corpus Provenance
+
+The [manifest](./teacher-corpus.json) records the eight starter and sixteen batch 2 PDFs from the audit. Each entry identifies the exact download URL, title, author, subject, document languages, and the evidence used to identify the edition. Historical filenames retain their original search labels so existing local copies still work. Use the `author` and `subject` fields for attribution. An empty `author` list records an unconfirmed volume-level credit. A corporate name can credit the group that prepared a collection. Languages describe the document as read on the page, including substantive sections in a second language. The `coverage` field describes the observed extraction case for each file.
+
+For example, the cover of `03_mahabua_forestmonks.pdf` credits Luang Por Phut Thaniyo. The catalog lists Maha Bua among the book's subjects. In `07_mun_biography_ajahn_mun_bhuridatto_by_ajahn_.pdf`, Maha Bua identifies himself as the author and Ajahn Mun is the subject. [ForestMonks catalog](https://archive.org/metadata/ForestMonks)
+
+## Download verification
+
+On 2027-01-01 UTC, all 24 listed URLs returned HTTP 200 on a full HTTPS GET with certificate verification and redirects enabled. Each response began with `%PDF-` and matched its local corpus file byte for byte. The records include the response host, file size, SHA-256, and page count parsed with `pypdf`. Batch 2 book 10 initially returned HTTP 500 and matched on retry. The verification date identifies when the URLs were checked.
+
+To check a URL again, use `curl --fail --location --output` and compare the PDF's SHA-256 to `download_verification.sha256`. Store the books under `.tmp/teachers_starter/` and `.tmp/teachers_batch2/` using the manifest filenames. Set `THAIPDFTOTEXT_TEACHER_CORPUS_DIR` to the parent of those two directories to use a different location. With `THAIPDFTOTEXT_RUN_CORPUS=1`, pytest verifies the local PDF identities and controls offline alongside the Watsom and LP Teean goldens.
+
+## Clean controls
+
+The clean controls are visually reviewed pages with pinned extraction hashes. The tests require raw and decoded text to agree, zero recovered runs, and the recorded page warnings.
+
+| PDF control | What it checks |
+| --- | --- |
+| *กรรมของคนไทย ทำกันไว้เอง*, starter book 08, PDF page 76 | Thai prose, Pali terms in Thai script, and Thai numerals on a page with no warnings. |
+| *Handbook for Mankind*, batch 2 book 14, PDF page 3 | An English contents page with dot leaders. It retains the layout warning for an upward jump. |
+
+For corpus expansion, choose editions that exercise a distinct encoding or layout behavior and pair them with readable controls that could trigger the same recovery or warning. Identify the printed language and credits from the edition itself or its catalog, and record the download evidence for that particular file.

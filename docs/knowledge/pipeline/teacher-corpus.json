@@ -1,0 +1,557 @@
+{
+  "schema_version": 1,
+  "download_verified_on_utc": "2027-01-01",
+  "download_verification_method": "Full HTTPS GET with redirects and certificate verification. The response had a PDF header and matched the local PDF byte for byte. SHA-256, file size, and the pypdf page count identify that edition.",
+  "books": [
+    {
+      "corpus": "teachers_starter",
+      "filename": "01_ajahn_chah_key_to_mind_power.pdf",
+      "title": "กุญแจภาวนา",
+      "author": [
+        "หลวงปู่ชา สุภัทโท"
+      ],
+      "subject": "Meditation instruction at Wat Nong Pah Pong",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF cover credits Ajahn Chah and identifies the talk. Thai text on PDF page 2 and in the body.",
+      "coverage": "Shifted Type 0 ToUnicode and a Nikhahit split across TJ operands on page 2.",
+      "url": "https://archive.org/download/KeyToMindPowerLuangpooCha/KeyToMindPower_LuangpooCha.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn790000.ca.archive.org",
+        "bytes": 2072624,
+        "sha256": "ce7655ceded7bcc951feb873ed606a665a22d18f2bb47ea87d7f9a80628be847",
+        "pages": 64
+      }
+    },
+    {
+      "corpus": "teachers_starter",
+      "filename": "02_paisan_visalo_sukwam.pdf",
+      "title": "สู่ความงดงามสดใส สุดท้ายก็ลาจาก",
+      "author": [
+        "พระไพศาล วิสาโล"
+      ],
+      "subject": "Buddhist reflections on impermanence and parting",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF pages 4–5 give the title and author. The text is Thai with Pali quotations.",
+      "coverage": "Ambiguous Type 0 outlines, preserved abstentions, and intracluster spaces.",
+      "url": "https://www.visalo.org/book/WordaPdf/SuKwam.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "www.visalo.org",
+        "bytes": 7070147,
+        "sha256": "3f2dd36f01a5d430ff09b6a9754c5e80cda330f9a1bb9a11c7209355fc5795bc",
+        "pages": 118
+      }
+    },
+    {
+      "corpus": "teachers_starter",
+      "filename": "03_ajahn_mun_muttothai.pdf",
+      "title": "มุตโตทัย และ ปฏิปัตติปุจฉาวิสัชนา",
+      "author": [
+        "พระอาจารย์มั่น ภูริทัตโต"
+      ],
+      "subject": "Collected meditation teachings and questions and answers",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF cover gives the title. The preface on pages 2–4 attributes the teachings to Ajahn Mun and names monks who transcribed them.",
+      "coverage": "Legacy TrueType glyph names with remaining font-map diagnostics.",
+      "url": "https://archive.org/download/biography-ajahn-mun-bhuridatto-mutothai-pathipatipujsha/biography-ajahn-mun-bhuridatto-mutothai-pathipatipujsha.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760002.eu.archive.org",
+        "bytes": 1265847,
+        "sha256": "0ec1d6332c48b0c848f71233d1a2ce0f6bb9e2f9f3410574201b593cd9b68fb5",
+        "pages": 125
+      }
+    },
+    {
+      "corpus": "teachers_starter",
+      "filename": "04_luangta_mahabua_tripitaka.pdf",
+      "title": "พระไตรปิฎกภาคปฏิบัติ",
+      "author": [
+        "หลวงตามหาบัว ญาณสัมปันโน"
+      ],
+      "subject": "Practical Buddhist teachings from selected sermons",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF cover credits Maha Bua for the sermons. Page 2 describes the selection.",
+      "coverage": "Shifted Type 0 ToUnicode in Thai text and combining marks.",
+      "url": "https://archive.org/download/TripitakaLuangtaMahaBua/Tripitaka-LuangtaMahaBua.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760008.eu.archive.org",
+        "bytes": 965740,
+        "sha256": "e86392e2c08f7037252b9c805808722f843f63e2ef67826b2a880dfdc378dba1",
+        "pages": 66
+      }
+    },
+    {
+      "corpus": "teachers_starter",
+      "filename": "05_lp_pramote_collection.pdf",
+      "title": "ประมวลธรรมเทศนา",
+      "author": [
+        "พระปราโมทย์ ปาโมชฺโช"
+      ],
+      "subject": "Collected sermons on Buddhist practice and mindfulness",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF cover and page 3 preface attribute the sermons to Pramote.",
+      "coverage": "MacThai CFF outline recovery, Thai digits, and unresolved short-tail display glyphs.",
+      "url": "https://archive.org/download/Pramote/Pramote.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760100.eu.archive.org",
+        "bytes": 7994813,
+        "sha256": "1ea98ec20ee42696ca0f28aa573b3506393ded578316132f9b2cb44e75bde4a2",
+        "pages": 321
+      }
+    },
+    {
+      "corpus": "teachers_starter",
+      "filename": "06_lp_kamkhian_tathata.pdf",
+      "title": "ตถตา",
+      "author": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "subject": "Talks on Buddhist practice and suchness",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF pages 2–4 describe the publication and identify Kham Khian’s talks.",
+      "coverage": "Type 0 Sara Am mismaps, Thai digits, and literal intracluster spaces.",
+      "url": "https://archive.org/download/tathata_lpkk/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%95%E0%B9%97%20-%20%E0%B8%95%E0%B8%96%E0%B8%95%E0%B8%B2.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn790000.ca.archive.org",
+        "bytes": 7321761,
+        "sha256": "334bb76f43e2ad8555ef8dd1aa151f801733ab1029709578b13c110b5f65e122",
+        "pages": 137
+      }
+    },
+    {
+      "corpus": "teachers_starter",
+      "filename": "07_buddhadasa_phasa_khon_phasa_tham.pdf",
+      "title": "ภาษาคน-ภาษาธรรม",
+      "author": [
+        "พุทธทาสภิกขุ"
+      ],
+      "subject": "Everyday language and the language of Dhamma",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "Rendered title page 3 and the Thammasat University Libraries catalog agree on the author and Thai title.",
+      "coverage": "Thai scan with a noisy embedded text layer.",
+      "url": "https://archive.org/download/unset0000unse_k9n9/unset0000unse_k9n9.pdf",
+      "metadata_url": "https://archive.org/metadata/unset0000unse_k9n9",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn720903.ca.archive.org",
+        "bytes": 3696220,
+        "sha256": "101a4e578412a25390e7f22c266cfbceff2b373f3badda9cc93396eae25b07b5",
+        "pages": 94
+      }
+    },
+    {
+      "corpus": "teachers_starter",
+      "filename": "08_payutto_self_inflicted_karma.pdf",
+      "title": "กรรมของคนไทย ทำกันไว้เอง (ถึงเวลา มาแก้กรรมกันเสียที)",
+      "author": [
+        "ป. อ. ปยุตฺโต"
+      ],
+      "subject": "Karma in Thai society and Buddhist ethics",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF page 3 copyright credit and the Wat Nyanavesakavan book catalog. Thai body text includes Pali terms.",
+      "coverage": "Clean control on PDF page 76 for Thai text, Pali terms written in Thai script, and Thai numerals.",
+      "url": "https://www.watnyanaves.net/uploads/File/books/pdf/self-inflicted_kharma_of_thai_people_(it_is_time_to_amend_kharma).pdf",
+      "metadata_url": "https://www.watnyanaves.net/th/book_detail/551",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "www.watnyanaves.net",
+        "bytes": 1941120,
+        "sha256": "a3afd8888be3a8d7dcf4196ee8e886a5bb8acb23cd9dcbdbfce2d6521d618129",
+        "pages": 80
+      },
+      "control": {
+        "pdf_page": 76,
+        "text_sha256": "e7436764d028d8e233e28d42ec4e2458157de7a5e9dc93e9217a4cb8dd687d57",
+        "warnings": []
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "01_chah_gunjaerbhavanaluangpoocha.pdf",
+      "title": "กุญแจภาวนา",
+      "author": [
+        "หลวงปู่ชา สุภัทโท"
+      ],
+      "subject": "Meditation instruction at Wat Nong Pah Pong",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "Rendered PDF cover credits Ajahn Chah and identifies the same talk as starter book 01.",
+      "coverage": "Alternate scan of the talk in starter book 01. Sparse, noisy text distinguishes the editions.",
+      "url": "https://archive.org/download/GunjaerBhavanaLuangpooCha/Gunjaer%20Bhavana%20-%20LuangpooCha.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760008.eu.archive.org",
+        "bytes": 641514,
+        "sha256": "1d9c9457e19826712c2a879e613af063bf1b30f62441a044033afbb56e8e8afd",
+        "pages": 66
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "02_chah_dhammaluangpoocha.pdf",
+      "title": "ข้อคิดธรรมะจากหลวงปู่ชา",
+      "author": [
+        "หลวงปู่ชา สุภัทโท"
+      ],
+      "subject": "Collected teachings and anecdotes from Ajahn Chah",
+      "languages": [
+        "th",
+        "en"
+      ],
+      "metadata_evidence": "PDF cover attributes the teachings to Ajahn Chah. The compiler describes the excerpts on page 2. Pages 4–5 contain English and Thai respectively.",
+      "coverage": "Type 0 Nikhahit mismatch across TJ operands on PDF page 2.",
+      "url": "https://archive.org/download/DhammaLuangPooCha/Dhamma-LuangPooCha.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn710803.ca.archive.org",
+        "bytes": 902290,
+        "sha256": "8dc980af44848a6218f480c5219532570a8bf3fe8b2fe89243fa986493ce975c",
+        "pages": 34
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "03_mahabua_forestmonks.pdf",
+      "title": "สัมมาสมาธิและปฏิปทาของครูบาอาจารย์",
+      "author": [
+        "หลวงพ่อพุธ ฐานิโย"
+      ],
+      "subject": "Right concentration and the practice of Thai Forest teachers",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF cover and preface name Luang Por Phut Thaniyo. The ForestMonks catalog credits him and lists Maha Bua among the subjects.",
+      "coverage": "Thai scan with punctuation and symbol noise in the embedded text layer.",
+      "url": "https://archive.org/download/ForestMonks/%E0%B8%AA%E0%B8%B1%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%AA%E0%B8%A1%E0%B8%B2%E0%B8%98%E0%B8%B4%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%9B%E0%B8%8F%E0%B8%B4%E0%B8%9B%E0%B8%97%E0%B8%B2%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%A3%E0%B8%B9%E0%B8%9A%E0%B8%B2%E0%B8%AD%E0%B8%B2%E0%B8%88%E0%B8%B2%E0%B8%A3%E0%B8%A2%E0%B9%8C%20-%20%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%9E%E0%B8%B8%E0%B8%98%20%E0%B8%90%E0%B8%B2%E0%B8%99%E0%B8%B4%E0%B9%82%E0%B8%A2_Forest%20Monks.pdf",
+      "metadata_url": "https://archive.org/metadata/ForestMonks",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760009.eu.archive.org",
+        "bytes": 2849366,
+        "sha256": "2940eff15e7d8201a20a0f8dfa12db18ff8d35bd522a4477826fc5861fab3ffb",
+        "pages": 36
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "04_mahabua_jaiplormdhammaluangtamahabua.pdf",
+      "title": "ใจปลอม",
+      "author": [
+        "หลวงตามหาบัว ญาณสัมปันโน"
+      ],
+      "subject": "Buddhist teaching on the mind",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF cover credits Maha Bua and names Wat Pa Ban Tat. Thai body text begins on page 4.",
+      "coverage": "Type 0 Nikhahit mismatch across TJ operands on PDF page 2.",
+      "url": "https://archive.org/download/JaiPlormDhammaLuangtaMahaBua/JaiPlorm-DhammaLuangtaMahaBua.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn790008.ca.archive.org",
+        "bytes": 893297,
+        "sha256": "26a78adaaa9cb1054eb90c9cfadb6c2a629826cf58d55b59957a7c9fde228703",
+        "pages": 42
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "05_mahabua_dhammaluangtamahabua.pdf",
+      "title": "มัชฌิมากิเลส มัชฌิมาธรรม",
+      "author": [
+        "หลวงตามหาบัว ญาณสัมปันโน"
+      ],
+      "subject": "Defilements and the middle way in Buddhist practice",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF cover attributes the teachings to Maha Bua. Page 2 identifies the edition as selected sermon material.",
+      "coverage": "Type 0 Nikhahit mismatch across TJ operands on PDF page 2 with the same glyph outline as batch 2 books 02 and 04.",
+      "url": "https://archive.org/download/DhammaLuangtaMahaBua/Dhamma_LuangtaMahaBua.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn710801.ca.archive.org",
+        "bytes": 1006133,
+        "sha256": "5870e983b607c6a7b25d63b6cf4e2291b0c8b633166fd313713f54cc57a2356a",
+        "pages": 42
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "06_mun_2625200000unse.pdf",
+      "title": "อนุสรณ์ในงานพระราชทานเพลิงศพ คุณหญิงทรงสุรเดช (ห่วง พันธุมเสน)",
+      "author": [],
+      "subject": "Cremation memorial for Khun Ying Song Suradet (Huang Phanthumsen), with Buddhist material",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "Rendered cover and pages 5–6 identify the honoree. The Thammasat University Libraries catalog lists subjects and leaves the volume-level creator unspecified.",
+      "coverage": "Thai memorial scan with a noisy embedded text layer.",
+      "url": "https://archive.org/download/2625200000unse/2625200000unse.pdf",
+      "metadata_url": "https://archive.org/metadata/2625200000unse",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760102.eu.archive.org",
+        "bytes": 8786663,
+        "sha256": "d25f4c9e431ac54d716899798620dc8b58608777935b5115bb2c472b19995aec",
+        "pages": 146
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "07_mun_biography_ajahn_mun_bhuridatto_by_ajahn_.pdf",
+      "title": "ประวัติท่านพระอาจารย์มั่น ภูริทัตตเถระ",
+      "author": [
+        "หลวงตามหาบัว ญาณสัมปันโน"
+      ],
+      "subject": "Biography and practice of Ajahn Mun Bhuridatta",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF cover names Ajahn Mun as the subject. The author identifies himself as Maha Bua on page 4.",
+      "coverage": "Type 1 numbered glyph names, mixed punctuation, and unresolved glyph warnings.",
+      "url": "https://archive.org/download/biography-ajahn-mun-bhuridatto-by-ajahn-maha-bua-thai-pdf/biography-ajahn-mun-bhuridatto-by-ajahn-maha-bua-thai-pdf.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn790000.ca.archive.org",
+        "bytes": 1355890,
+        "sha256": "f98411569dd46d9c21344fb4f19434e3d2d35ec1b20ca97b980e6f387c49b4c3",
+        "pages": 280
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "08_pramote_pm_book.pdf",
+      "title": "เรียนธรรมคู่เพื่อรู้ธรรมหนึ่ง",
+      "author": [
+        "พระปราโมทย์ ปาโมชฺโช"
+      ],
+      "subject": "Paired teachings and meditation practice",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF page 2 credits Pramote and the contents on page 3 confirms the title. The archive item describes a collection containing this PDF.",
+      "coverage": "MacThai CFF recovery and display-font abstentions across two subsets.",
+      "url": "https://archive.org/download/PM_Book/Dham2to1.pdf",
+      "metadata_url": "https://archive.org/metadata/PM_Book",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760008.eu.archive.org",
+        "bytes": 6891110,
+        "sha256": "10ac2370f64789246ab14e861e8938e436dbf47bdf7d86827dc5c7ab960bafad",
+        "pages": 45
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "09_pramote_lppramote96.pdf",
+      "title": "กุญแจสู่ความรู้แจ้ง",
+      "author": [
+        "พระปราโมทย์ ปาโมชฺโช"
+      ],
+      "subject": "Collected Dhamma talks on practice and insight",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF page 2 gives the title and author. Page 3 identifies the material as Pramote’s talks.",
+      "coverage": "Unexpected U+0018 controls in otherwise readable Thai text.",
+      "url": "https://archive.org/download/lppramote96/%E0%B8%81%E0%B8%B8%E0%B8%8D%E0%B9%81%E0%B8%88%E0%B8%AA%E0%B8%B9%E0%B9%88%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%A3%E0%B8%B9%E0%B9%89%E0%B9%81%E0%B8%88%E0%B9%89%E0%B8%87.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn790000.ca.archive.org",
+        "bytes": 775235,
+        "sha256": "e559f6d5d90888c48140e90d87df27dd0f7c1c4599e3665a4ce13436bb34f516",
+        "pages": 32
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "10_pramote_lppramote95.pdf",
+      "title": "วิถีแห่งความรู้แจ้ง",
+      "author": [
+        "พระปราโมทย์ ปาโมชฺโช"
+      ],
+      "subject": "Awareness and the Buddhist path to insight",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF page 1 credits Pramote. The Archive.org item lists multiple language editions. The downloaded file is the Thai combined edition.",
+      "coverage": "Semicolon-less Thai AFII glyph names.",
+      "url": "https://archive.org/download/lppramote95/%E0%B8%A7%E0%B8%B4%E0%B8%96%E0%B8%B5%E0%B9%81%E0%B8%AB%E0%B9%88%E0%B8%87%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%A3%E0%B8%B9%E0%B9%89%E0%B9%81%E0%B8%88%E0%B9%89%E0%B8%87%28%E0%B8%89%E0%B8%9A%E0%B8%B1%E0%B8%9A%E0%B8%A3%E0%B8%A7%E0%B8%A1%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%A1%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88%201-2%20%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B9%84%E0%B8%97%E0%B8%A2%29.pdf",
+      "metadata_url": "https://archive.org/metadata/lppramote95",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn790000.ca.archive.org",
+        "bytes": 295736,
+        "sha256": "0d566d7ad34b2aa8b429e3188af8f50dde6ff8a26e549e46839c619f8cb479ef",
+        "pages": 38,
+        "note": "Initial GET returned HTTP 500. The same source URL succeeded on retry and matched the local PDF."
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "11_kamkhian_dhammayatralampataoreports.pdf",
+      "title": "รายงานสรุปโครงการธรรมยาตราเพื่อชีวิตและธรรมชาติ ลุ่มน้ำลำปะทาว",
+      "author": [
+        "ชมรมเด็กรักนกและคณะทำงาน"
+      ],
+      "subject": "Lam Pathao watershed Dhamma Yatra project report",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "Rendered cover credits the club and working group. The preface on page 2 is signed by the working group.",
+      "coverage": "Image-only Thai report without an extractable text layer.",
+      "url": "https://archive.org/download/DhammaYatraLampataoReports/finalReport2543.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760003.eu.archive.org",
+        "bytes": 1917311,
+        "sha256": "a40314d153ebe0e1fa3b28a25a79a1a6bfead530bbf796139b1d16d76d3c82d2",
+        "pages": 60
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "12_kamkhian_shortcuttoenlightenment.pdf",
+      "title": "ทางลัด...สู่การบรรลุธรรม",
+      "author": [
+        "หลวงพ่อคำเขียน สุวัณโณ"
+      ],
+      "subject": "Buddhist mindfulness practice and awakening",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "Rendered cover credits Kham Khian. The contents on page 2 and the archive catalog corroborate the language and work.",
+      "coverage": "Image-only Thai book without an extractable text layer.",
+      "url": "https://archive.org/download/shortcutToEnlightenment/%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%99%20-%20%E0%B9%92%E0%B9%95%E0%B9%95%E0%B9%91%20-%20%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%A5%E0%B8%B1%E0%B8%94...%E0%B8%AA%E0%B8%B9%E0%B9%88%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9A%E0%B8%A3%E0%B8%A3%E0%B8%A5%E0%B8%B8%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1.pdf",
+      "metadata_url": "https://archive.org/metadata/shortcutToEnlightenment",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760107.eu.archive.org",
+        "bytes": 10478047,
+        "sha256": "d1f757a0b9c2db8da4024e092570ca5717b618ec0b6a8d4dfb91e0853da30add",
+        "pages": 177
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "13_kamkhian_dhammayatra10thanniversarybook.pdf",
+      "title": "๑๐ ปีธรรมยาตราลุ่มน้ำลำปะทาว",
+      "author": [
+        "โครงการธรรมยาตราลุ่มน้ำลำปะทาว"
+      ],
+      "subject": "Ten years of the Lam Pathao watershed Dhamma Yatra",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "PDF page 3 credits the project with preparing the collective volume. Paisal Visalo signs the preface on page 8.",
+      "coverage": "MacThai CFF text alongside Thai digits encoded as ASCII.",
+      "url": "https://archive.org/download/DhammaYatra10thAnniversaryBook/dhammayatra10.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn711303.ca.archive.org",
+        "bytes": 5789547,
+        "sha256": "37ee5e2683918dfbcf9ce3bbeb7bf7b2f878f9c7786394681ec8dda84907e151",
+        "pages": 87
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "14_buddhadasa_pahimmapan_gmail_20180124_1241.pdf",
+      "title": "Handbook for Mankind",
+      "author": [
+        "พุทธทาสภิกขุ"
+      ],
+      "subject": "An introduction to Buddhist principles for lay readers",
+      "languages": [
+        "en"
+      ],
+      "metadata_evidence": "PDF cover credits Buddhadasa. The preface and contents on pages 2–3 are in English.",
+      "coverage": "Clean control on PDF page 3 for an English table of contents with dot leaders.",
+      "url": "https://archive.org/download/pahimmapan_gmail_20180124_1241/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%A1%E0%B8%99%E0%B8%B8%E0%B8%A9%E0%B8%A2%E0%B9%8C%20%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B8%97%E0%B8%B2%E0%B8%AA%E0%B8%A0%E0%B8%B4%E0%B8%81%E0%B8%82%E0%B8%B8%20%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B8%AD%E0%B8%B1%E0%B8%87%E0%B8%81%E0%B8%A4%E0%B8%A9.pdf",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760001.eu.archive.org",
+        "bytes": 4759748,
+        "sha256": "28aaf7e04f796a3d1c374782db2fd3d3752ed9df1d2dd9a0f879ee1e293c6a54",
+        "pages": 144
+      },
+      "control": {
+        "pdf_page": 3,
+        "text_sha256": "89f62bb27444aded8ce1c2295a23151af6e083a6122f204fb575bbc006272ce9",
+        "warnings": [
+          "content_stream_upward_jump"
+        ]
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "15_buddhadasa_unset0000unse_g8f7.pdf",
+      "title": "เกิดมาทำไม",
+      "author": [
+        "พุทธทาสภิกขุ"
+      ],
+      "subject": "Buddhist talks on the purpose of life, issued as a memorial for Thipsuda Suwannarak",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "Rendered title page 3 and the Thammasat University Libraries catalog give the author and memorial context.",
+      "coverage": "Thai scan with a noisy embedded text layer.",
+      "url": "https://archive.org/download/unset0000unse_g8f7/unset0000unse_g8f7.pdf",
+      "metadata_url": "https://archive.org/metadata/unset0000unse_g8f7",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760105.eu.archive.org",
+        "bytes": 11994558,
+        "sha256": "d6d4e963f38217734a6404aae95a96c6c10070fd90a071af5ac00f56f5ba248e",
+        "pages": 296
+      }
+    },
+    {
+      "corpus": "teachers_batch2",
+      "filename": "16_buddhadasa_unset0000unse_v2r0.pdf",
+      "title": "วิวาทะ ระหว่าง ม.ร.ว.คึกฤทธิ์ ปราโมช กับท่านพุทธทาสภิกขุ ในเรื่อง “จิตว่าง”",
+      "author": [
+        "ม.ร.ว. คึกฤทธิ์ ปราโมช",
+        "พุทธทาสภิกขุ"
+      ],
+      "subject": "Debate about the empty mind, republished in the cremation memorial for Sap Na Songkhla",
+      "languages": [
+        "th"
+      ],
+      "metadata_evidence": "The Thammasat University Libraries catalog credits both debate participants. Rendered cover identifies the memorial edition.",
+      "coverage": "Thai scan with a noisy embedded text layer.",
+      "url": "https://archive.org/download/unset0000unse_v2r0/unset0000unse_v2r0.pdf",
+      "metadata_url": "https://archive.org/metadata/unset0000unse_v2r0",
+      "download_verification": {
+        "http_status": 200,
+        "response_host": "dn760105.eu.archive.org",
+        "bytes": 5705443,
+        "sha256": "949d74284f968c3798daeacb332c5973ca8e2a2be924e66a6f68e94423fc7c66",
+        "pages": 108
+      }
+    }
+  ]
+}
