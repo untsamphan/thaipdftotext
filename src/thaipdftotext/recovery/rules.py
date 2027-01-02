@@ -83,6 +83,7 @@ _UNI_GLYPH_NAME_RE = re.compile(r"^uni((?:[0-9A-Fa-f]{4})+)(?:\.[A-Za-z0-9_]+)?$
 _STANDARD_TYPOGRAPHIC_PUNCT = frozenset("\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u2026")
 _ASCII_DIGITS = frozenset("0123456789")
 _THAI_DIGITS = frozenset(chr(cp) for cp in range(0x0E50, 0x0E5A))
+_THAI_CROSS_SCRIPT_MIN_SIM = 0.90
 _DIGIT_GLYPH_NAMES: dict[str, str] = {
     "zero": "0",
     "one": "1",
@@ -570,12 +571,64 @@ def _record_outline_diagnostic(
         glyph["occurrences"] = glyph.get("occurrences", 0) + 1
 
 
+def _is_ascii_alpha_char(ch: str) -> bool:
+    return len(ch) == 1 and ch.isascii() and ch.isalpha()
+
+
+def _is_thai_cmap_without_ascii_alpha(
+    two_byte_map: dict[int, str],
+    single_map: dict[int, str],
+) -> bool:
+    """Return True when a /Type0 CMap maps >=10 distinct Thai chars and no ASCII letters."""
+    all_values = (*two_byte_map.values(), *single_map.values())
+    if any(_is_ascii_alpha_char(ch) for val in all_values for ch in val):
+        return False
+    thai_chars = {val for val in two_byte_map.values() if len(val) == 1 and _is_thai_unicode_char(val)}
+    return len(thai_chars) >= 10
+
+
+def _has_thai_only_run_context(left_ctx: str, right_ctx: str) -> bool:
+    """Return True when surrounding run context contains Thai chars and no ASCII letters or digits."""
+    ctx = left_ctx + right_ctx
+    return any(_is_thai_unicode_char(ch) for ch in ctx) and not any(ch.isascii() and ch.isalnum() for ch in ctx)
+
+
+def _passes_thai_cmap_ascii_lookalike_gate(
+    max_sim: float,
+    top3: list[tuple[str, float]],
+    *,
+    min_prob: float,
+    min_margin: float,
+    min_sim: float = _THAI_CROSS_SCRIPT_MIN_SIM,
+) -> bool:
+    """Accept a Thai top-1 candidate when only ASCII lookalikes split its top-3 probability mass."""
+    if max_sim < min_sim or len(top3) <= 1 or not _is_thai_unicode_char(top3[0][0]):
+        return False
+    if not all(_is_thai_unicode_char(c) or _is_ascii_alpha_char(c) for c, _ in top3):
+        return False
+    probs = [float(p) for _, p in top3]
+    raw_sum = sum(probs)
+    if any(p < 0.0 for p in probs) or raw_sum <= 0.0 or raw_sum > 1.0 + 1e-6:
+        return False
+    ascii_mass = sum(p for (c, _), p in zip(top3[1:], probs[1:]) if _is_ascii_alpha_char(c))
+    if ascii_mass <= 0.0:
+        return False
+    denom = 1.0 - ascii_mass
+    if denom <= 0.0:
+        return False
+    thai_probs = [min(1.0, p / denom) for (c, _), p in zip(top3, probs) if not _is_ascii_alpha_char(c)]
+    top_prob = thai_probs[0]
+    residual = max(0.0, 1.0 - sum(thai_probs))
+    competitor = max(thai_probs[1], residual) if len(thai_probs) > 1 else residual
+    return top_prob >= min_prob and (top_prob - competitor) >= min_margin
+
+
 def _is_thai_cross_script_split(
     max_sim: float,
     ranked: list[tuple[str, float]],
     *,
     min_margin: float,
-    min_sim: float = 0.90,
+    min_sim: float = _THAI_CROSS_SCRIPT_MIN_SIM,
 ) -> bool:
     """Return True when a high-sim Thai prediction only loses softmax mass to non-Thai lookalikes.
 
@@ -1126,6 +1179,7 @@ def make_type0_outline_model_recovery_rule(
         tokens = _tokenize_type0_run(raw_bytes, two_byte_map, single_map)
         values = [val for _, val in tokens] + list(following_values)
         cmap_has_reserved_thai = any(_has_reserved_thai_char(v) for v in two_byte_map.values())
+        thai_cmap_without_ascii_alpha = _is_thai_cmap_without_ascii_alpha(two_byte_map, single_map)
 
         parts: list[str] = []
         recovered_count = 0
@@ -1237,6 +1291,20 @@ def make_type0_outline_model_recovery_rule(
                 min_prob=min_prob,
                 min_margin=min_margin,
             )
+            if (
+                not accepted
+                and chosen == pred_char
+                and thai_cmap_without_ascii_alpha
+                and (val is None or val == "\ufffd")
+                and _has_thai_only_run_context(left_ctx, right_ctx)
+                and _passes_thai_cmap_ascii_lookalike_gate(
+                    max_sim,
+                    top3,
+                    min_prob=min_prob,
+                    min_margin=min_margin,
+                )
+            ):
+                accepted, reason = True, "accepted_thai_cmap_ascii_lookalike"
             if accepted and chosen != pred_char:
                 accepted, reason = False, "context_candidate_unverified"
             if accepted:

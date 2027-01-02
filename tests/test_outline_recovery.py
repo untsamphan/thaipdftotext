@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -276,6 +277,93 @@ def test_type0_thai_context_cannot_promote_weak_lookalike(tmp_path: Path) -> Non
 
     assert pages[0]["raw_text"] == "ก\ufffd"
     assert pages[0]["decoded_text"] == "กU"
+
+
+@pytest.mark.parametrize(
+    ("extra_cmap", "run_bytes", "target_probs", "expected_raw", "expected_decoded", "recovered"),
+    [
+        ({}, b"<00010004>", [0.3584, 0.3169, 0.1248, 0.10, 0.0999], "ก\ufffd", "กบ", True),
+        ({20: "A"}, b"<00010004>", [0.3584, 0.3169, 0.1248, 0.10, 0.0999], "ก\ufffd", "ก\ufffd", False),
+        ({}, b"<00010004>", [0.32, 0.20, 0.18, 0.20, 0.10], "ก\ufffd", "ก\ufffd", False),
+        ({}, b"<0004>", [0.3584, 0.3169, 0.1248, 0.10, 0.0999], "\ufffd", "\ufffd", False),
+    ],
+    ids=[
+        "thai-only-recovers",
+        "mixed-script-abstains",
+        "low-residual-prob-abstains",
+        "no-thai-context-abstains",
+    ],
+)
+def test_type0_thai_cmap_ascii_lookalike_gate(
+    tmp_path: Path,
+    extra_cmap: dict[int, str],
+    run_bytes: bytes,
+    target_probs: list[float],
+    expected_raw: str,
+    expected_decoded: str,
+    recovered: bool,
+) -> None:
+    ttf_bytes = _build_synth_type0_ttf()
+    thai_map = {10 + i: chr(0x0E01 + i) for i in range(10)}
+    tounicode = {1: "ก", 4: "\ufffd", **thai_map, **extra_cmap}
+    font = _make_type0_font(ttf_bytes, tounicode, "/TEST+ThaiOnlyLookalike")
+    glyph = next(rec for rec in extract_type0_glyphs(font) if rec["cid"] == 4)
+    feature = extract_calibrated_hybrid(glyph, slant_k=0.0, y_base=0.0, y_cap=0.50)
+    # Build a 5-class model whose softmax at `feature` matches `target_probs` (บ, U, u, จ, ง).
+    model = _build_proto_model({"บ": feature, "U": feature, "u": feature, "จ": feature, "ง": feature})
+    prob_by_class = dict(zip(("บ", "U", "u", "จ", "ง"), target_probs))
+    for idx, cls in enumerate(model.classes):
+        model.b2[idx] = 2.0 * math.log(prob_by_class[cls])
+    for row in model.W2:
+        row[:] = [0.0] * len(row)
+    pdf = tmp_path / "thai_only_lookalike.pdf"
+    _write_single_page_pdf(pdf, font, b"BT /F1 12 Tf 72 350 Td " + run_bytes + b" Tj ET")
+
+    diag_dir = tmp_path / "diag"
+    pages, summary = extract_pdf(
+        pdf,
+        diagnostics_dir=diag_dir,
+        recovery_rules=[make_type0_outline_model_recovery_rule(model=model)],
+    )
+
+    assert pages[0]["raw_text"] == expected_raw
+    assert pages[0]["decoded_text"] == expected_decoded
+    assert summary["recovery_provenance"]["rules_applied"] == ({TYPE0_OUTLINE_MODEL_RULE_ID: 1} if recovered else {})
+    if not recovered:
+        fonts_json = json.loads((diag_dir / "fonts.json").read_text(encoding="utf-8"))
+        font_entry = next(f for f in fonts_json.values() if "ThaiOnlyLookalike" in f["base_font"])
+        diag = font_entry["outline_diagnostics"]["glyphs"]["cid:4"]
+        assert diag["prob"] == pytest.approx(diag["top3"][0]["prob"], abs=1e-4)
+        expected_margin = diag["top3"][0]["prob"] - diag["top3"][1]["prob"]
+        assert diag["margin"] == pytest.approx(expected_margin, abs=1e-4)
+
+
+def test_thai_cmap_ascii_lookalike_gate_checks_single_map_and_min_sim() -> None:
+    from thaipdftotext.recovery.rules import (
+        _is_thai_cmap_without_ascii_alpha,
+        _passes_thai_cmap_ascii_lookalike_gate,
+    )
+
+    thai_map = {10 + i: chr(0x0E01 + i) for i in range(10)}
+    assert _is_thai_cmap_without_ascii_alpha(thai_map, {0x20: " "}) is True
+    assert _is_thai_cmap_without_ascii_alpha(thai_map, {0x41: "A"}) is False
+    # Multi-char strings should not satisfy the >=10 distinct Thai char threshold.
+    leaked_map = {10 + i: f"ก{i}" for i in range(10)}
+    assert _is_thai_cmap_without_ascii_alpha(leaked_map, {}) is False
+
+    top3 = [("บ", 0.3584), ("U", 0.3169), ("u", 0.1248)]
+    assert _passes_thai_cmap_ascii_lookalike_gate(0.90, top3, min_prob=0.55, min_margin=0.15) is True
+    assert _passes_thai_cmap_ascii_lookalike_gate(0.89, top3, min_prob=0.55, min_margin=0.15) is False
+    # Multi-Thai top3 must account for residual probability mass outside top3.
+    # Renormalized: บ=0.5571, จ=0.0286, residual=0.4143 -> margin 0.1429 < 0.15.
+    assert (
+        _passes_thai_cmap_ascii_lookalike_gate(
+            0.95, [("บ", 0.39), ("U", 0.30), ("จ", 0.02)], min_prob=0.55, min_margin=0.15
+        )
+        is False
+    )
+    # Unnormalized inputs above 1.0 must abstain instead of clamping to fake confidence.
+    assert _passes_thai_cmap_ascii_lookalike_gate(0.95, [("บ", 0.6), ("U", 0.5)], min_prob=0.55, min_margin=0.15) is False
 
 
 def test_runtime_type0_unseen_bucket_c_and_raw_text_untouched(tmp_path: Path) -> None:
